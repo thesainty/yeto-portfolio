@@ -341,34 +341,42 @@ document.addEventListener("DOMContentLoaded", () => {
   const yearEl = document.getElementById("year");
   if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 
-  renderFacecards("all");
-  renderServices();
-  renderExperience();
-  initFilters();
-  initMobileMenu();
-  initEarlierRolesToggle();
-  initDialog();
-  initCopyEmail();
-  initContactForm();
-  initSfxToggle();
-  initHudCanvas();
-  initDosTerminal();
-  initJavaShowcaseAnimation();
-  initHosakuMicrobeAnimation();
-  initThemeSwitcher();
-  initCardTiltAndMagnetics();
-  initCommandPalette();
-  initMissionPresets();
-  initLogoKeycapAnimation();
-  initAboutLoadoutFeatures();
-  initGameOsRouter();
-  initCrtPreloader();
-  initHudCursor();
-  initOverdriveEasterEgg();
-  initPowerFeatures11To20();
-  initFiveExtraFeatures();
-  initSevenFinalFeatures();
-  initGsapAnimations();
+  const safeInit = (fn) => {
+    try {
+      fn();
+    } catch (err) {
+      console.warn("[YETO-OS] Module init warning:", fn.name, err);
+    }
+  };
+
+  safeInit(() => renderFacecards("all"));
+  safeInit(renderServices);
+  safeInit(renderExperience);
+  safeInit(initFilters);
+  safeInit(initMobileMenu);
+  safeInit(initEarlierRolesToggle);
+  safeInit(initDialog);
+  safeInit(initCopyEmail);
+  safeInit(initContactForm);
+  safeInit(initSfxToggle);
+  safeInit(initHudCanvas);
+  safeInit(initDosTerminal);
+  safeInit(initJavaShowcaseAnimation);
+  safeInit(initHosakuMicrobeAnimation);
+  safeInit(initThemeSwitcher);
+  safeInit(initCardTiltAndMagnetics);
+  safeInit(initCommandPalette);
+  safeInit(initMissionPresets);
+  safeInit(initLogoKeycapAnimation);
+  safeInit(initAboutLoadoutFeatures);
+  safeInit(initGameOsRouter);
+  safeInit(initCrtPreloader);
+  safeInit(initHudCursor);
+  safeInit(initOverdriveEasterEgg);
+  safeInit(initPowerFeatures11To20);
+  safeInit(initFiveExtraFeatures);
+  safeInit(initSevenFinalFeatures);
+  safeInit(initGsapAnimations);
 });
 
 let toastTimer = null;
@@ -490,7 +498,7 @@ function initGameOsRouter() {
       }
     }
 
-    window.scrollTo({ top: 0, behavior: "instant" });
+    window.scrollTo(0, 0);
 
     // Re-measure canvases & trigger decode reveal inside the newly visible screen
     requestAnimationFrame(() => {
@@ -2619,7 +2627,11 @@ function initHosakuMicrobeAnimation() {
         const rw = m.size * 2.1;
         const rh = m.size * 0.85;
         ctx.beginPath();
-        ctx.roundRect(-rw / 2, -rh / 2, rw, rh, rh / 2);
+        if (typeof ctx.roundRect === "function") {
+          ctx.roundRect(-rw / 2, -rh / 2, rw, rh, rh / 2);
+        } else {
+          ctx.rect(-rw / 2, -rh / 2, rw, rh);
+        }
         ctx.fillStyle = `rgba(74, 222, 128, ${0.3 * pulse})`;
         ctx.fill();
         ctx.strokeStyle = `rgba(134, 239, 172, ${0.88 * pulse})`;

@@ -7194,6 +7194,236 @@ body.zen-mode .site-footer {
   }
 }
 
+/* ==========================================================================
+   iOS Safari & Mobile Ergonomics Hardening
+   ========================================================================== */
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+}
+
+.os-viewport,
+.os-view {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.site-header,
+.mobile-dock,
+.brand-drawer,
+.cebu-radar-popover,
+.zen-exit-pill,
+.fps-pill {
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.opening-splash {
+  height: 100vh;
+  height: 100dvh;
+  padding-top: calc(1rem + env(safe-area-inset-top, 0px));
+  padding-bottom: calc(1.2rem + env(safe-area-inset-bottom, 0px));
+}
+
+.quest-rail-wrap {
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+}
+
+.quest-node {
+  scroll-snap-align: center;
+}
+
+.revolver-viewport {
+  -webkit-perspective: 1100px;
+  -webkit-transform-style: preserve-3d;
+}
+
+.revolver-card {
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+@media (max-width: 720px) {
+  .header-inner {
+    min-height: 64px;
+    gap: 0.5rem;
+  }
+
+  .hud-portfolio-pill,
+  .cmd-trigger,
+  .theme-switcher {
+    display: none !important;
+  }
+
+  .brand-mark {
+    gap: 0.5rem;
+  }
+
+  .keycap-grid {
+    grid-template-columns: repeat(3, 17px);
+    grid-template-rows: repeat(2, 17px);
+    gap: 2.5px;
+  }
+
+  .brand-word {
+    font-size: 1.08rem;
+  }
+
+  .brand-surname {
+    font-size: 0.56rem;
+    letter-spacing: 0.16em;
+  }
+
+  .sfx-toggle {
+    padding: 0.36rem 0.58rem;
+    font-size: 0.64rem;
+  }
+
+  /* Prevent iOS Safari auto-zoom on form input focus */
+  .form-field input,
+  .form-field select,
+  .form-field textarea,
+  .dos-input {
+    font-size: 16px !important;
+  }
+
+  /* 15s Opening Splash clean fit on iPhone screens */
+  .splash-stage {
+    gap: 0.95rem;
+  }
+
+  .splash-hud-corner {
+    display: none;
+  }
+
+  .splash-keycaps {
+    grid-template-columns: repeat(3, 38px);
+    grid-template-rows: repeat(2, 38px);
+    gap: 5px;
+  }
+
+  .s-cap {
+    font-size: 1.1rem;
+    border-radius: 9px;
+  }
+
+  .splash-yeto {
+    font-size: 2.45rem;
+  }
+
+  .splash-surname {
+    font-size: 0.85rem;
+    letter-spacing: 0.22em;
+    padding-left: 0.22em;
+  }
+
+  .splash-reel-item {
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+  }
+
+  .splash-motto {
+    font-size: 0.64rem;
+    letter-spacing: 0.12em;
+  }
+
+  /* Hero & Terminal mobile alignment */
+  .hero {
+    padding-top: 1.5rem;
+  }
+
+  .hero-hud-stats {
+    gap: 0.5rem;
+  }
+
+  .hud-stat {
+    padding: 0.55rem 0.6rem;
+  }
+
+  .hud-stat-val {
+    font-size: 1.08rem;
+  }
+
+  .hud-stat-key {
+    font-size: 0.56rem;
+  }
+
+  .dos-titlebar {
+    padding: 0.55rem 0.7rem;
+  }
+
+  /* Skills 3D Revolver mobile fit */
+  .skill-revolver-stage {
+    min-height: 410px;
+    padding: 3.1rem 0.5rem 2.7rem;
+  }
+
+  .revolver-viewport {
+    height: 270px;
+  }
+
+  .revolver-card {
+    width: min(215px, 70vw);
+    height: 256px;
+    padding: 1rem;
+  }
+
+  .reactor-hud-bar {
+    top: 10px;
+    left: 10px;
+    right: 10px;
+  }
+
+  .reactor-hud-tag {
+    font-size: 0.56rem;
+  }
+
+  /* About Sub-tabs & Experience Flip Card mobile fit */
+  .about-subtabs {
+    width: 100%;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .about-subtabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .about-subtab {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .quest-flip-card {
+    min-height: 245px;
+  }
+
+  .hosaku-bioscope.is-interactive {
+    height: 215px;
+  }
+
+  /* Footer clean stack above iOS safe area dock */
+  .footer-inner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.1rem;
+  }
+
+  .footer-links {
+    flex-wrap: wrap;
+    gap: 0.65rem 1rem;
+  }
+
+  .site-footer {
+    padding-bottom: calc(6.2rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
