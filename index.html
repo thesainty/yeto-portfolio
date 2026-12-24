@@ -19,13 +19,15 @@
   <meta property="og:image" content="assets/yeto-profile.jpg" />
   <meta property="og:type" content="website" />
   <link rel="icon" type="image/svg+xml" href="assets/yeto-aberasturi-logo.svg" />
+  <link rel="apple-touch-icon" href="assets/yeto-aberasturi-logo.svg" />
+  <link rel="manifest" href="manifest.json" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,700;0,900;1,800;1,900&family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css?v=20261225-3" />
+  <link rel="stylesheet" href="styles.css?v=20261225-5" />
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -234,6 +236,13 @@
       </div>
     </div>
   </header>
+
+  <!-- #1 Mobile Screen Indicator Micro-Pill (visible < 720px) -->
+  <div class="mobile-screen-bar" id="mobile-screen-bar" aria-live="polite">
+    <span class="msb-index" id="msb-index">01 / 05</span>
+    <span class="msb-name" id="msb-name">HOME DECK</span>
+    <span class="msb-hint">SWIPE ⇄</span>
+  </div>
 
   <main id="main" class="os-viewport">
     <!-- SCREEN 1: HOME -->
@@ -616,7 +625,10 @@
           </div>
 
           <div class="scope-est-foot">
-            <p class="scope-est-summary" id="scope-est-summary">Included: Logo System &amp; Brand Guidelines</p>
+            <details class="scope-mobile-details" open>
+              <summary class="scope-details-toggle">Included Deliverables</summary>
+              <p class="scope-est-summary" id="scope-est-summary">Included: Logo System &amp; Brand Guidelines</p>
+            </details>
             <button type="button" class="btn-hud btn-blue" id="scope-attach-btn">
               <span>Attach Scope to Contact Brief →</span>
             </button>
@@ -990,9 +1002,20 @@
             </div>
           </div>
 
+          <!-- #4 Compact Mobile Quick-Actions Speed-Dial Bar -->
+          <div class="mobile-speed-dial" aria-label="Quick contact actions">
+            <a class="msd-btn" href="tel:+639262233333">📞 Call</a>
+            <a class="msd-btn" href="mailto:yeto.aberasturi@gmail.com">✉ Email</a>
+            <button type="button" class="msd-btn" id="msd-vcard-btn">🪪 Save .vcf</button>
+            <button type="button" class="msd-btn" id="msd-qr-btn">◈ Share QR</button>
+          </div>
+
           <div class="contact-buttons">
             <a class="btn-hud btn-red btn-lg" href="mailto:yeto.aberasturi@gmail.com?subject=Project%20Inquiry%20%E2%80%94%20YETO%20Portfolio">
               <span>Email Yeto Directly ↗</span>
+            </a>
+            <a class="btn-hud btn-blue btn-lg" href="https://www.facebook.com/Yeto.Ph" target="_blank" rel="noopener noreferrer">
+              <span>Message on Facebook ↗</span>
             </a>
             <button class="btn-hud btn-ghost btn-lg" type="button" id="copy-email-btn" data-email="yeto.aberasturi@gmail.com">
               Copy Email
@@ -1366,6 +1389,7 @@
         <button class="cmd-esc" type="button" id="shortcuts-close">ESC</button>
       </div>
       <div class="shortcuts-body">
+        <div class="shortcut-row"><kbd>/</kbd><span>Open Floating Mini-Terminal Quick Command Bar</span></div>
         <div class="shortcut-row"><kbd>1 – 5</kbd><span>Jump Directly to Home / Work / Skills / About / Contact</span></div>
         <div class="shortcut-row"><kbd>← / →</kbd><span>Switch Previous / Next Game-OS Screen</span></div>
         <div class="shortcut-row"><kbd>T</kbd><span>Cycle HUD Theme (Blue / Emerald / Crimson)</span></div>
@@ -1399,29 +1423,67 @@
     </div>
   </div>
 
-  <!-- #3 Quick Share / QR Code Business Card Modal -->
-  <dialog class="cmd-dialog" id="qr-dialog" aria-label="Share YETO Portfolio QR Code">
+  <!-- #1 Floating Mini-Terminal Quick Command Bar (/ key) -->
+  <form class="mini-terminal-bar" id="mini-terminal-bar" hidden>
+    <span class="mtb-prompt">C:\YETO&gt;</span>
+    <input
+      type="text"
+      class="mtb-input"
+      id="mtb-input"
+      autocomplete="off"
+      placeholder="Type: home, work, skills, about, hosaku, contact, replay, zen, fps..."
+      aria-label="Quick command input"
+    />
+    <button type="button" class="mtb-close" id="mtb-close">ESC</button>
+  </form>
+
+  <!-- #3 3D Flippable Digital Business Card & QR Modal -->
+  <dialog class="cmd-dialog" id="qr-dialog" aria-label="YETO Digital Business Card and QR Code">
     <div class="cmd-shell">
       <div class="cmd-input-wrap">
         <span class="cmd-prefix">◈</span>
-        <strong class="modal-head-title">SHARE PORTFOLIO &amp; QR CODE</strong>
+        <strong class="modal-head-title">3D DIGITAL BUSINESS CARD · TAP TO FLIP</strong>
         <button class="cmd-esc" type="button" id="qr-close">ESC</button>
       </div>
-      <div class="qr-body">
-        <div class="qr-card-frame">
-          <img
-            src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&bgcolor=0B1020&color=F8FAFC&qzone=2&data=https://yeto-portfolio.netlify.app"
-            alt="QR Code for yeto-portfolio.netlify.app"
-            width="172"
-            height="172"
-            loading="lazy"
-          />
+      <div class="qr-card-body">
+        <div class="bizcard-scene" id="bizcard-scene" title="Click or tap card to flip 180°">
+          <div class="bizcard-inner" id="bizcard-inner">
+            <div class="bizcard-face bizcard-front">
+              <div class="bc-top">
+                <span class="bc-keycaps" aria-hidden="true">
+                  <i>Y</i><i>E</i><i>T</i><i>O</i><i class="is-g">A</i><i class="is-c">↗</i>
+                </span>
+                <span class="bc-flip-hint">↻ TAP FOR QR</span>
+              </div>
+              <div class="bc-mid">
+                <strong class="bc-name">YETO ABERASTURI</strong>
+                <span class="bc-role">Creative Director · Graphic Designer · App Developer</span>
+              </div>
+              <div class="bc-foot">
+                <span>yeto.aberasturi@gmail.com</span>
+                <span>0926-22-33333 · Cebu City, PH</span>
+              </div>
+            </div>
+            <div class="bizcard-face bizcard-back">
+              <img
+                src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&bgcolor=0B1020&color=F8FAFC&qzone=2&data=https://yeto-portfolio.netlify.app"
+                alt="QR Code for yeto-portfolio.netlify.app"
+                width="144"
+                height="144"
+                loading="lazy"
+              />
+              <div class="bc-back-meta">
+                <strong>yeto-portfolio.netlify.app</strong>
+                <span>AKYAT · TOGETHER, WE RISE</span>
+                <em>↻ TAP TO FLIP FRONT</em>
+              </div>
+            </div>
+          </div>
         </div>
-        <div class="qr-info">
-          <span class="mono-blue">SCAN ON MOBILE OR COPY LINK</span>
-          <strong class="qr-url">https://yeto-portfolio.netlify.app</strong>
-          <p class="qr-sub">Jacinto “Yeto” Aberasturi Jr. · Creative Director &amp; App Developer · Cebu City, PH</p>
+
+        <div class="qr-btn-row" style="justify-content:center;">
           <button type="button" class="btn-hud btn-blue" id="qr-copy-url-btn">Copy Portfolio URL</button>
+          <button type="button" class="btn-hud btn-ghost" id="qr-native-share-btn">Share via Phone ↗</button>
         </div>
       </div>
     </div>
@@ -1441,7 +1503,7 @@
   <div class="hud-toast" id="hud-toast" role="status" aria-live="polite" hidden></div>
 
   <!-- Bundled Local GSAP 3 for instant zero-CDN iOS Safari animations -->
-  <script src="assets/gsap.min.js?v=20261225-3" defer></script>
-  <script src="app.js?v=20261225-3" defer></script>
+  <script src="assets/gsap.min.js?v=20261225-5" defer></script>
+  <script src="app.js?v=20261225-5" defer></script>
 </body>
 </html>

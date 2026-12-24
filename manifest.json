@@ -1,0 +1,17 @@
+{
+  "name": "YETO ABERASTURI — Creative Director & App Developer",
+  "short_name": "YETO® OS",
+  "description": "5-Screen Dark-Mode Game-OS Portfolio of Jacinto 'Yeto' Aberasturi Jr., Cebu City.",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#070910",
+  "theme_color": "#070910",
+  "icons": [
+    {
+      "src": "assets/yeto-aberasturi-logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

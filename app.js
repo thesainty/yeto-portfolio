@@ -411,6 +411,9 @@ function initGameOsRouter() {
       const active = btn.dataset.aboutTab === target;
       btn.classList.toggle("is-active", active);
       btn.setAttribute("aria-selected", String(active));
+      if (active && window.innerWidth <= 720) {
+        btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      }
     });
     aboutPanes.forEach((pane) => {
       pane.classList.toggle("is-active", pane.dataset.aboutPane === target);
@@ -456,8 +459,19 @@ function initGameOsRouter() {
     const changed = target !== currentView;
     currentView = target;
 
-    // #4 Dynamic Ambient Aura per Screen
+    // #4 Dynamic Ambient Aura per Screen + Mobile Screen Bar Sync
     document.documentElement.setAttribute("data-active-view", target);
+    const msbIndex = document.getElementById("msb-index");
+    const msbName = document.getElementById("msb-name");
+    const screenNames = {
+      home: "HOME DECK",
+      work: "WORK ARCHIVE",
+      services: "3D SKILL REVOLVER",
+      about: "ABOUT YETO",
+      contact: "ORBITAL COMMS",
+    };
+    if (msbIndex) msbIndex.textContent = `0${Math.max(1, nextIdx + 1)} / 05`;
+    if (msbName) msbName.textContent = screenNames[target] || target.toUpperCase();
 
     if (changed) fireCyberWipe(dir);
 
@@ -512,7 +526,7 @@ function initGameOsRouter() {
 
   window.navigateYetoView = (view, subTab) => navigate(view, subTab, true);
 
-  // Intercept internal hash links cleanly for instant Game-OS switching
+  // Intercept internal hash links cleanly for instant Game-OS switching + Active Dock Double-Tap Scroll-to-Top
   document.addEventListener("click", (e) => {
     const link = e.target.closest('a[href^="#"]');
     if (!link) return;
@@ -526,6 +540,10 @@ function initGameOsRouter() {
       hash === "facecard-grid"
     ) {
       e.preventDefault();
+      if (link.closest("#mobile-dock") && hash === currentView) {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
       playHudBlip(760, 0.045);
       navigate(hash, null, true);
     }
@@ -564,7 +582,11 @@ function initGameOsRouter() {
     "touchstart",
     (e) => {
       if (e.touches.length !== 1) return;
-      touchIgnored = Boolean(e.target.closest(".quest-rail, input, textarea, select, canvas, .brand-drawer"));
+      touchIgnored = Boolean(
+        e.target.closest(
+          ".quest-rail-wrap, .skill-revolver-stage, .dos-chips, .filter-bar, .scope-chip-grid, .pillar-tabs, .preset-chips, .about-subtabs, input, textarea, select, canvas, .brand-drawer"
+        )
+      );
       touchStartX = e.touches[0].clientX;
       touchStartY = e.touches[0].clientY;
     },
@@ -1026,6 +1048,30 @@ function renderServices() {
 
   window.addEventListener("resize", layoutRevolver);
 
+  // Mobile Feature #6: Direct Touch Swipe on 3D Skill Revolver
+  let revTouchX = 0;
+  deckWrap.addEventListener(
+    "touchstart",
+    (e) => {
+      if (e.touches.length === 1) revTouchX = e.touches[0].clientX;
+    },
+    { passive: true }
+  );
+  deckWrap.addEventListener(
+    "touchend",
+    (e) => {
+      if (!e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - revTouchX;
+      if (Math.abs(dx) > 42) {
+        selectedIdx = dx < 0 ? (selectedIdx + 1) % SERVICES.length : (selectedIdx - 1 + SERVICES.length) % SERVICES.length;
+        plasmaSurge = 0.85;
+        playHudBlip(dx < 0 ? 800 : 660, 0.045);
+        updateAll();
+      }
+    },
+    { passive: true }
+  );
+
   if (deployBtn) {
     deployBtn.addEventListener("click", () => {
       const list = SERVICES.filter((s) => equipped.has(s.id));
@@ -1193,6 +1239,9 @@ function renderExperience() {
     syncTourBtn();
     playHudBlip(740, 0.045);
     renderTrack();
+    if (window.innerWidth <= 720) {
+      nodesEl.querySelector(".quest-node.is-active")?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    }
   });
 
   if (prevBtn) {
@@ -1478,6 +1527,24 @@ function initDialog() {
 
   closeBtn.addEventListener("click", closeDrawer);
   backdrop.addEventListener("click", closeDrawer);
+
+  // Mobile Feature #3: Swipe-Right to Dismiss Brand Spotlight Drawer
+  let drTouchX = 0;
+  drawer.addEventListener(
+    "touchstart",
+    (e) => {
+      if (e.touches.length === 1) drTouchX = e.touches[0].clientX;
+    },
+    { passive: true }
+  );
+  drawer.addEventListener(
+    "touchend",
+    (e) => {
+      if (!e.changedTouches.length) return;
+      if (e.changedTouches[0].clientX - drTouchX > 65) closeDrawer();
+    },
+    { passive: true }
+  );
 }
 
 /* ==========================================================================
@@ -4059,6 +4126,135 @@ function initSevenFinalFeatures() {
     playHudBlip(880, 0.05);
     showHudToast("✓ PORTFOLIO URL COPIED");
   });
+
+  // Mobile Feature #5: Native iOS / Android Web Share Sheet
+  document.getElementById("qr-native-share-btn")?.addEventListener("click", async () => {
+    const shareData = {
+      title: "YETO ABERASTURI® — Creative Director & App Developer",
+      text: "Check out Yeto Aberasturi's interactive Game-OS portfolio.",
+      url: "https://yeto-portfolio.netlify.app",
+    };
+    if (navigator.share) {
+      try {
+        await navigator.share(shareData);
+        return;
+      } catch { /* user cancelled */ }
+    }
+    try { await navigator.clipboard.writeText(shareData.url); } catch { /* ignore */ }
+    showHudToast("✓ LINK COPIED (SHARE READY)");
+  });
+
+  // Mobile Feature #4: Speed-Dial shortcuts for .vcf & Share QR
+  document.getElementById("msd-vcard-btn")?.addEventListener("click", () => {
+    document.getElementById("download-vcard-btn")?.click();
+  });
+  document.getElementById("msd-qr-btn")?.addEventListener("click", () => {
+    document.getElementById("open-qr-btn")?.click();
+  });
+
+  // Mobile Feature #7: Auto-collapse Scope Estimator details on narrow phones
+  if (window.innerWidth <= 720) {
+    document.querySelector(".scope-mobile-details")?.removeAttribute("open");
+  }
+
+  // Final Feature #1: Floating Mini-Terminal Quick Command Bar (/ key)
+  const mtbForm = document.getElementById("mini-terminal-bar");
+  const mtbInput = document.getElementById("mtb-input");
+  const mtbClose = document.getElementById("mtb-close");
+
+  const closeMtb = () => {
+    if (!mtbForm) return;
+    mtbForm.hidden = true;
+    mtbInput?.blur();
+  };
+
+  mtbClose?.addEventListener("click", closeMtb);
+  mtbForm?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const raw = (mtbInput?.value || "").trim().toLowerCase();
+    if (mtbInput) mtbInput.value = "";
+    closeMtb();
+    if (!raw) return;
+
+    if (["home", "work", "skills", "services", "about", "contact"].includes(raw)) {
+      window.navigateYetoView?.(raw === "skills" ? "services" : raw);
+    } else if (raw === "hosaku") {
+      window.navigateYetoView?.("about", "hosaku");
+    } else if (raw === "experience" || raw === "journey") {
+      window.navigateYetoView?.("about", "experience");
+    } else if (raw === "replay" || raw === "intro") {
+      window.replayYetoIntro?.();
+    } else if (raw === "zen") {
+      window.toggleYetoZen?.();
+    } else if (raw === "fps") {
+      window.toggleYetoFps?.();
+    } else if (raw === "xray") {
+      window.toggleYetoXray?.();
+    } else if (raw === "matrix") {
+      window.toggleYetoMatrix?.();
+    } else if (raw === "overdrive") {
+      window.triggerYetoOverdrive?.();
+    } else if (raw.startsWith("theme ")) {
+      const th = raw.replace("theme ", "").trim();
+      document.querySelector(`.theme-dot[data-theme="${th}"]`)?.click();
+    } else {
+      showHudToast(`UNKNOWN CMD: "${raw}"`);
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    const tag = (e.target.tagName || "").toLowerCase();
+    if (e.key === "Escape" && mtbForm && !mtbForm.hidden) {
+      closeMtb();
+      return;
+    }
+    if (tag === "input" || tag === "textarea" || tag === "select") return;
+    if (e.key === "/" && !e.ctrlKey && !e.metaKey && mtbForm) {
+      e.preventDefault();
+      mtbForm.hidden = false;
+      mtbInput?.focus();
+      playHudBlip(820, 0.045);
+    }
+  });
+
+  // Final Feature #2: Brand Moodboard Ambient Glow Sync on Work Facecards
+  const auraEl = document.querySelector(".os-ambient-aura");
+  const faceGrid = document.getElementById("facecard-grid");
+  if (auraEl && faceGrid) {
+    faceGrid.addEventListener("mouseover", (e) => {
+      const card = e.target.closest(".facecard");
+      if (!card) return;
+      const accent = card.style.getPropertyValue("--brand-accent");
+      if (accent) auraEl.style.setProperty("--aura-a", `${accent}33`);
+    });
+    faceGrid.addEventListener("mouseleave", () => {
+      auraEl.style.removeProperty("--aura-a");
+    });
+  }
+
+  // Final Feature #3: 3D Flippable Digital Business Card inside QR Modal
+  const bizScene = document.getElementById("bizcard-scene");
+  const bizInner = document.getElementById("bizcard-inner");
+  bizScene?.addEventListener("click", () => {
+    bizInner?.classList.toggle("is-flipped");
+    playHudBlip(840, 0.05);
+  });
+
+  // Final Feature #4: Subtle Mobile Device Gyroscope Parallax
+  if (window.innerWidth <= 900 && "DeviceOrientationEvent" in window) {
+    window.addEventListener(
+      "deviceorientation",
+      (ev) => {
+        if (ev.gamma === null || ev.beta === null) return;
+        const gx = Math.max(-18, Math.min(18, ev.gamma)) * 0.45;
+        const gy = Math.max(-18, Math.min(18, ev.beta - 45)) * 0.35;
+        if (auraEl) {
+          auraEl.style.transform = `translate3d(${gx.toFixed(1)}px, ${gy.toFixed(1)}px, 0)`;
+        }
+      },
+      { passive: true }
+    );
+  }
 
   // #4 Live FPS Engine Telemetry Pill (Shift+F)
   const fpsPill = document.getElementById("fps-pill");
