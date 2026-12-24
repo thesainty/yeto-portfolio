@@ -7424,17 +7424,10 @@ body {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-
-  .hud-canvas,
-  .cursor-glow {
-    display: none;
-  }
+/* Promote 3D splash & keycaps to GPU layer on iOS WebKit */
+.opening-splash,
+.s-cap,
+.revolver-card,
+.quest-flip-card {
+  -webkit-transform: translateZ(0);
 }

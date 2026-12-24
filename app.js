@@ -426,7 +426,7 @@ function initGameOsRouter() {
   });
 
   const fireCyberWipe = (dir) => {
-    if (!wipeEl || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!wipeEl) return;
     wipeEl.classList.remove("sweep-right", "sweep-left");
     void wipeEl.offsetWidth;
     wipeEl.classList.add(dir >= 0 ? "sweep-right" : "sweep-left");
@@ -757,7 +757,7 @@ function renderServices() {
   const dots = dotsWrap ? Array.from(dotsWrap.querySelectorAll(".revolver-dot")) : [];
 
   // 60fps Ambient Plasma Wave & Orbital Rings behind 3D Revolver (pauses when off-screen!)
-  if (reactorCanvas && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  if (reactorCanvas) {
     const rctx = reactorCanvas.getContext("2d");
     let t = 0;
 
@@ -1078,7 +1078,7 @@ function renderExperience() {
   });
 
   let activeIdx = chrono.length - 1; // Start on active current role (2025+ HESREAL)
-  let autoTour = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let autoTour = true;
   let tourTimer = null;
 
   const renderTrack = () => {
@@ -1485,7 +1485,7 @@ function initDialog() {
    ========================================================================== */
 
 function initGsapAnimations() {
-  const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const prefersReduced = false;
   const bars = document.querySelectorAll(".bar-fill");
 
   if (prefersReduced || typeof window.gsap === "undefined") {
@@ -1573,7 +1573,7 @@ function initDosTerminal() {
     vizImpulse = Math.min(1.5, Math.max(vizImpulse, strength));
   };
 
-  const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const prefersReduced = false;
   const LOOP_SECONDS = 120;
   let runToken = 0;
   let paused = false;
@@ -2100,7 +2100,7 @@ function initJavaShowcaseAnimation() {
   ];
   if (!linesEl || !editorBody) return;
 
-  const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const prefersReduced = false;
   const TOTAL_SEC = 60;
   let token = 0;
   let paused = false;
@@ -2304,7 +2304,7 @@ function initHosakuMicrobeAnimation() {
   const canvas = document.getElementById("hosaku-microbe-canvas");
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
-  const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const prefersReduced = false;
 
   const inocBtn = document.getElementById("hosaku-inoculate-btn");
   const resetBtn = document.getElementById("hosaku-reset-btn");
@@ -3410,7 +3410,7 @@ function initAboutLoadoutFeatures() {
   });
 
   const eegCanvas = document.getElementById("psych-eeg-canvas");
-  if (eegCanvas && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  if (eegCanvas) {
     const ectx = eegCanvas.getContext("2d");
     let eegT = 0;
     const drawEeg = () => {
@@ -3461,11 +3461,6 @@ function initCrtPreloader() {
   const splash = document.getElementById("opening-splash");
   if (!splash) return;
   if (!savedSplashHtml) savedSplashHtml = splash.outerHTML;
-
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    splash.remove();
-    return;
-  }
 
   const canvas = document.getElementById("splash-canvas");
   const caps = Array.from(splash.querySelectorAll(".s-cap"));
@@ -4526,7 +4521,7 @@ function initPowerFeatures11To20() {
 
 function initHudCanvas() {
   const canvas = document.getElementById("hud-canvas");
-  if (!canvas || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!canvas) return;
 
   const ctx = canvas.getContext("2d");
   let w = 0;
@@ -4654,7 +4649,7 @@ function initContactForm() {
   let globeBoost = 0;
 
   // Live 60fps 3D Rotating Wireframe Satellite Globe + Global Signal Arcs
-  if (globeCanvas && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  if (globeCanvas) {
     const gctx = globeCanvas.getContext("2d");
     let rot = 0;
     let pulse = 0;
