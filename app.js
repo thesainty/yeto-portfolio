@@ -2830,23 +2830,29 @@ function initAboutLoadoutFeatures() {
 // #1 Cinematic 1.1s CRT Boot Preloader (First Visit Only)
 function initCrtPreloader() {
   const el = document.getElementById("crt-preloader");
-  if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (!el) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    el.remove();
+    return;
+  }
   try {
-    if (sessionStorage.getItem("yeto-boot-seen")) return;
+    if (sessionStorage.getItem("yeto-boot-seen")) {
+      el.remove();
+      return;
+    }
     sessionStorage.setItem("yeto-boot-seen", "1");
   } catch {
+    el.remove();
     return;
   }
 
   el.hidden = false;
   const dismiss = () => {
     el.classList.add("is-done");
-    setTimeout(() => {
-      el.hidden = true;
-    }, 460);
+    setTimeout(() => el.remove(), 420);
   };
   el.addEventListener("click", dismiss, { once: true });
-  setTimeout(dismiss, 1150);
+  setTimeout(dismiss, 1050);
 }
 
 // #2 Custom Contextual Morphing HUD Cursor (Desktop Pointer-Fine)
