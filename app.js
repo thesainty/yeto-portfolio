@@ -3579,23 +3579,23 @@ function initContactForm() {
     if (uplinkReadout) uplinkReadout.textContent = "TRANSMITTING PACKET TO GMAIL RELAY...";
 
     try {
+      // Use FormData (same working format as your resume — avoids CORS preflight hang) + strict 10s timeout
+      const fd = new FormData(form);
+      fd.set("_subject", `New Portfolio Inquiry (${projectType}) — ${name}`);
+      fd.set("_replyto", email);
+      fd.set("_template", "table");
+      fd.set("_captcha", "false");
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 10000);
+
       const mailRes = await fetch("https://formsubmit.co/ajax/yeto.aberasturi@gmail.com", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify({
-          name,
-          email,
-          _replyto: email,
-          projectType,
-          message,
-          _subject: `New Portfolio Inquiry (${projectType}) — ${name}`,
-          _template: "table",
-          _captcha: "false",
-        }),
+        headers: { Accept: "application/json" },
+        body: fd,
+        signal: controller.signal,
       });
+      clearTimeout(timeoutId);
 
       if (txFill) txFill.style.width = "82%";
       const mailData = await mailRes.json().catch(() => ({}));
@@ -3606,14 +3606,18 @@ function initContactForm() {
           method: "POST",
           headers: { "Content-Type": "application/x-www-form-urlencoded" },
           body: encoded,
-        }).catch(() => { });
+        }).catch(() => {});
       }
 
       if (mailRes.ok && (mailData.success === "true" || mailData.success === true || mailRes.status === 200)) {
         if (txFill) txFill.style.width = "100%";
         playHudBlip(920, 0.1, "sine");
         statusEl.classList.add("is-success");
-        statusEl.textContent = "Transmission delivered straight to yeto.aberasturi@gmail.com!";
+        const needsActivate = String(mailData.message || "").toLowerCase().includes("activate");
+        statusEl.textContent = needsActivate
+          ? "Check yeto.aberasturi@gmail.com to click FormSubmit's one-time activation link!"
+          : "Transmission delivered straight to yeto.aberasturi@gmail.com!";
+        showHudToast("✓ TRANSMISSION SENT TO GMAIL");
         if (uplinkReadout) uplinkReadout.textContent = "UPLINK COMPLETE · DELIVERED TO YETO ✓";
         form.reset();
         setTimeout(() => {
@@ -3626,14 +3630,16 @@ function initContactForm() {
       } else {
         throw new Error(mailData.message || "Delivery failed");
       }
-    } catch {
+    } catch (err) {
       if (txProgress && txFill) {
         txProgress.hidden = true;
         txFill.style.width = "0%";
       }
       statusEl.classList.add("is-error");
       statusEl.textContent =
-        "Could not send right now — please email yeto.aberasturi@gmail.com directly.";
+        err && err.name === "AbortError"
+          ? "Mail server timed out — click 'Email Yeto Directly ↗' or try again."
+          : "Could not reach FormSubmit right now — click 'Email Yeto Directly ↗' to send immediately.";
     } finally {
       submitBtn.disabled = false;
       submitBtn.innerHTML = originalBtnHtml;

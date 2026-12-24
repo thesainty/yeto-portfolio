@@ -3725,6 +3725,16 @@ footer {
   box-shadow: 0 0 0 3px rgba(37, 99, 255, 0.18);
 }
 
+/* Keep Chrome/Edge autofill sleek dark-mode instead of bright white */
+.form-field input:-webkit-autofill,
+.form-field input:-webkit-autofill:hover,
+.form-field input:-webkit-autofill:focus,
+.form-field textarea:-webkit-autofill {
+  -webkit-text-fill-color: var(--white) !important;
+  -webkit-box-shadow: 0 0 0 1000px #070a13 inset !important;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
 .form-status {
   margin: 0;
   min-height: 1.3em;
