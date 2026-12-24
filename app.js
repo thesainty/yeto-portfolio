@@ -1,7 +1,6 @@
 /* ==========================================================================
-   YETO Portfolio — Editable Content & Interactions
+   YETO® Portfolio — Visual Content, Motion & Interactions
    Edit PROJECTS, SERVICES, and EXPERIENCE below to update your site anytime.
-   No build step required.
    ========================================================================== */
 
 const PROJECTS = [
@@ -9,153 +8,138 @@ const PROJECTS = [
     id: "hesreal-equipment",
     title: "HESREAL Equipment Rental",
     category: "branding",
-    categoryLabel: "Brand Systems & B2B",
+    badge: "Heavy Equipment · B2B",
     year: "2025 – Present",
     role: "Creative Communications · HESREAL Group",
-    posterTitle: "HEAVY IRON, CLEAR SPECS.",
-    posterMeta: "Heavy Equipment · Cebu B2B",
-    theme: "theme-blue",
+    image: "assets/project-hesreal.jpg",
     featured: true,
     summary:
-      "Visual direction and social content system for heavy equipment rentals serving contractors and project logistics teams in Cebu.",
+      "Fleet spec sheets, rental catalogs, and equipment showcase reels engineered for B2B contractors and logistics teams in Cebu.",
     deliverables: [
-      "Fleet specification sheets and rental catalogs",
-      "Operator demo and equipment showcase reels",
-      "Consistent Facebook & Instagram campaign templates via Meta Business Suite",
+      "Fleet specification sheets & rental catalogs",
+      "Operator demos & heavy equipment showcase reels",
+      "Consistent brand templates via Meta Business Suite",
     ],
-    tags: "Catalogs · Spec Sheets · Reels",
+    tags: ["Catalogs", "Spec Sheets", "Reels"],
     liveUrl: "https://www.facebook.com/hesrealequipment",
-    liveLabel: "Visit Facebook Page",
+    liveLabel: "Visit Facebook Page ↗",
   },
   {
     id: "aplus-towing",
     title: "A-Plus Towing Services",
     category: "digital",
-    categoryLabel: "Digital Campaigns",
+    badge: "24/7 Emergency Ops",
     year: "2025 – Present",
     role: "Creative Communications · HESREAL Group",
-    posterTitle: "24/7 ROAD RESPONSE",
-    posterMeta: "Emergency Roadside Ops",
-    theme: "theme-black",
+    image: "assets/project-aplus.jpg",
     featured: false,
     summary:
-      "High-clarity emergency hotline visuals and boosted local awareness campaigns built for motorists and commercial fleets.",
+      "High-contrast 24/7 hotline posters, rescue spotlights, and boosted local Meta campaigns built for instant roadside response.",
     deliverables: [
-      "24/7 hotline posters engineered for instant mobile legibility",
-      "Rescue spotlight graphics and roadside breakdown reels",
-      "Geotargeted Meta ads and inbox response coordination",
+      "24/7 emergency hotline graphics & trust badges",
+      "Roadside rescue videos & rapid-response reels",
+      "Geotargeted Meta ads across Cebu & Visayas",
     ],
-    tags: "Hotline Posters · Meta Ads · Reels",
+    tags: ["Hotline Posters", "Meta Ads", "Reels"],
     liveUrl: "https://www.facebook.com/aplustowingservices",
-    liveLabel: "Visit Facebook Page",
+    liveLabel: "Visit Facebook Page ↗",
   },
   {
     id: "rockmaster-dev",
     title: "Rockmaster Dev Corp",
     category: "branding",
-    categoryLabel: "Brand Systems & B2B",
+    badge: "Sand & Aggregates",
     year: "2025 – Present",
     role: "Creative Communications · HESREAL Group",
-    posterTitle: "BULK GRADE & SUPPLY",
-    posterMeta: "Sand & Aggregates",
-    theme: "theme-light",
+    image: "assets/project-rockmaster.jpg",
     featured: false,
     summary:
-      "Structured pricing graphics, aggregate grade sheets, and quarry logistics visuals tailored for construction buyers.",
+      "Structured bulk aggregate promos, grade spec infographics, and convoy showcases for construction supply buyers.",
     deliverables: [
-      "Bulk aggregate promo cards and price charts",
-      "Grade specification infographics and stockpile updates",
-      "Contractor showcase posts and convoy photography",
+      "Bulk aggregate pricing charts & promos",
+      "Material grade specification infographics",
+      "Stockpile updates & logistics photography",
     ],
-    tags: "Price Charts · Infographics · Photo",
+    tags: ["Price Charts", "Infographics", "Photo"],
     liveUrl: "https://www.facebook.com/RockmasterDevCorp",
-    liveLabel: "Visit Facebook Page",
+    liveLabel: "Visit Facebook Page ↗",
   },
   {
     id: "pump-n-go",
     title: "Pump n' Go Fuel Supply",
     category: "digital",
-    categoryLabel: "Digital Campaigns",
+    badge: "Bulk Commercial Fuel",
     year: "2025 – Present",
     role: "Creative Communications · HESREAL Group",
-    posterTitle: "COMMERCIAL DIESEL",
-    posterMeta: "Bulk Fuel Logistics",
-    theme: "theme-split",
+    image: "assets/project-pumpngo.jpg",
     featured: false,
     summary:
-      "Direct B2B fuel delivery notices, fleet refueling graphics, and safety compliance visuals for commercial transport clients.",
+      "Direct B2B commercial diesel rate sheets, fleet fueling promos, and safety compliance visuals for transport clients.",
     deliverables: [
-      "Diesel rate sheets and delivery schedule banners",
-      "Fleet fueling promos and safety compliance graphics",
-      "Scheduled Meta Business Suite publishing",
+      "Commercial diesel price sheets & delivery notices",
+      "Fleet refueling campaign graphics",
+      "Scheduled multi-channel Meta publishing",
     ],
-    tags: "Diesel Sheets · Delivery Banners",
+    tags: ["Diesel Sheets", "Delivery Banners"],
     liveUrl: "https://www.facebook.com/PumpnGoFuel",
-    liveLabel: "Visit Facebook Page",
+    liveLabel: "Visit Facebook Page ↗",
   },
   {
     id: "spacedepot-ph",
     title: "SpaceDepot.ph Real Estate",
     category: "digital",
-    categoryLabel: "Digital Campaigns",
+    badge: "Commercial Warehousing",
     year: "2025 – Present",
     role: "Creative Communications · HESREAL Group",
-    posterTitle: "WAREHOUSE LEASING",
-    posterMeta: "Commercial Real Estate",
-    theme: "theme-black",
+    image: "assets/project-spacedepot.jpg",
     featured: false,
     summary:
-      "Tenant acquisition campaigns, property walkthrough videos, and clean listing graphics for commercial warehouse spaces.",
+      "Commercial warehouse leasing listings, property walkthrough videos, site maps, and tenant acquisition campaigns.",
     deliverables: [
-      "Warehouse listing graphics and lease highlight decks",
-      "Site tour videos and location map visuals",
-      "Lead-focused social publishing across Meta channels",
+      "Warehouse listing cards & lease highlight decks",
+      "Site tour videos & location map graphics",
+      "Lead-generation Meta campaign management",
     ],
-    tags: "Listings · Site Tours · Maps",
+    tags: ["Listings", "Site Tours", "Maps"],
     liveUrl: "https://www.facebook.com/spacedepot.ph",
-    liveLabel: "Visit Facebook Page",
+    liveLabel: "Visit Facebook Page ↗",
   },
   {
     id: "abs-hosaku",
     title: "Applied Bio-Solutions (Hosaku)",
     category: "branding",
-    categoryLabel: "Brand Systems & Venture",
+    badge: "Agri-Biotech Venture",
     year: "2015 – 2023",
     role: "Co-Founder / Sales & Marketing Head",
-    posterTitle: "HOSAKU AGRI-BIOTECH",
-    posterMeta: "Microbial Inoculant Venture",
-    theme: "theme-blue",
+    image: "assets/project-hosaku.jpg",
     featured: false,
     summary:
-      "Brand positioning, farmer education materials, and nationwide dealer outreach for a Philippine agricultural biotechnology venture.",
+      "Brand positioning, farmer education materials, and nationwide dealer outreach for Hosaku microbial inoculant.",
     deliverables: [
-      "Product positioning and educational field materials",
-      "Sales decks for agricultural dealers and cooperatives",
-      "Brand storytelling for sustainable soil microbiology",
+      "Product positioning & farmer field guides",
+      "Dealer pitch decks & trade partnership collateral",
+      "Sustainable agriculture brand storytelling",
     ],
-    tags: "Positioning · Education · Venture",
+    tags: ["Positioning", "Venture", "Education"],
     liveUrl: "https://www.facebook.com/ABSHosaku",
-    liveLabel: "Visit Facebook Page",
+    liveLabel: "Visit Facebook Page ↗",
   },
   {
     id: "editable-slot-01",
-    title: "Brand Identity Case Study [Editable Slot]",
+    title: "Next Case Study [Editable Slot]",
     category: "template",
-    categoryLabel: "Editable Placeholder",
+    badge: "Editable Placeholder",
     year: "Add Year",
-    role: "Replace with your role & project scope",
-    posterTitle: "YOUR NEXT IDENTITY",
-    posterMeta: "Drop-in Case Study · Edit in app.js",
-    theme: "theme-placeholder",
+    role: "Drop in your next branding or design project",
+    image: "",
     featured: false,
     summary:
-      "Use this editable slot to showcase a custom logo system, packaging concept, or rebrand. Update the title, summary, and link inside app.js.",
+      "Ready-to-edit project slot. Drop an image into assets/ and update this item in app.js — no invented clients or fake metrics.",
     deliverables: [
-      "Logo lockups & typography scale (replace with actual deliverables)",
-      "Color palette & brand guidelines sheet",
-      "Real-world mockups or live link",
+      "Add your real project deliverables here",
+      "Attach a live link, Canva deck, or Behance showcase",
     ],
-    tags: "Editable Slot · Branding & Digital",
+    tags: ["Editable Slot", "Ready for Upload"],
     liveUrl: "",
     liveLabel: "",
   },
@@ -163,62 +147,46 @@ const PROJECTS = [
 
 const SERVICES = [
   {
-    name: "Brand Identity",
-    description:
-      "Cohesive visual systems that keep a single business — or a multi-brand group — unmistakable across every touchpoint.",
-    outputs: [
-      "Logo design & vector marks",
-      "Brand lockups & visual guidelines",
-      "Multi-brand consistency systems",
-    ],
+    title: "Brand Identity",
+    desc: "Distinctive marks and cohesive visual systems built to scale across single or multi-brand groups.",
+    items: ["Logo & vector marks", "Brand guidelines", "Multi-brand systems"],
+    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>`,
   },
   {
-    name: "Graphic Design",
-    description:
-      "Sharp, high-hierarchy print and digital collateral designed for clarity, speed, and real-world commercial use.",
-    outputs: [
-      "Banners, flyers & price sheets",
-      "Rental catalogs & pitch decks",
-      "Photo editing & restoration",
-    ],
+    title: "Graphic Design",
+    desc: "High-impact social graphics, catalogs, pitch decks, and print-ready commercial collateral.",
+    items: ["Posters & price sheets", "Catalogs & pitch decks", "Photo restoration"],
+    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>`,
   },
   {
-    name: "Digital Campaigns",
-    description:
-      "Full-cycle social media production and Meta Business Suite operations from concept hook to scheduled delivery and performance review.",
-    outputs: [
-      "Campaign concepts & social carousels",
-      "Meta Business Suite scheduling & ads",
-      "Weekly insights & inbox triage",
-    ],
+    title: "Digital Campaigns",
+    desc: "End-to-end Meta Business Suite operations from concept hooks and ads to weekly analytics.",
+    items: ["Campaign concepts", "Meta ads & boosting", "Calendars & insights"],
+    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>`,
   },
   {
-    name: "Video & AI Visuals",
-    description:
-      "Fast-turnaround short-form video, on-site photography, and prompt-engineered AI concept visuals for modern social feeds.",
-    outputs: [
-      "Short-form reels & demos (CapCut)",
-      "Equipment & property photography",
-      "AI-assisted concept renders & mockups",
-    ],
+    title: "Video & AI Visuals",
+    desc: "Fast-turnaround short-form reels, on-site photography, and prompt-engineered AI concepts.",
+    items: ["CapCut short-form reels", "Equipment & site photo", "AI concept mockups"],
+    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>`,
   },
 ];
 
 const EXPERIENCE = [
   {
     role: "Creative Communications Staff",
-    org: "HESREAL Group of Companies (5-Brand Business Group)",
+    org: "HESREAL Group of Companies (5-Brand Group)",
     period: "Sep 2025 – Present",
     summary:
-      "Direct and produce social media graphics, short-form videos, campaign concepts, photography, and AI-assisted visuals across five distinct industries using Canva Pro, CapCut, and Meta Business Suite.",
+      "Lead multi-brand content production across five industries: social graphics, CapCut reels, campaign concepts, photography, AI visuals, and Meta Business Suite operations.",
     earlier: false,
   },
   {
-    role: "S4/HANA SAP Migration Project (Project Based)",
-    org: "Aboitiz GMR MEGAWIDE Cebu Airport Corporation",
+    role: "S4/HANA SAP Migration Project",
+    org: "Aboitiz GMR MEGAWIDE Cebu Airport Corp.",
     period: "May 2024 – Aug 2024",
     summary:
-      "Supported data validation, legacy record checking, and workflow coordination for Cebu International Airport's enterprise SAP transition.",
+      "Supported data validation, legacy record auditing, and workflow coordination for Cebu International Airport's enterprise SAP migration.",
     earlier: false,
   },
   {
@@ -226,7 +194,7 @@ const EXPERIENCE = [
     org: "Applied Bio-Solutions Philippines Inc. (Hosaku)",
     period: "May 2015 – 2023",
     summary:
-      "Spearheaded commercialization, product positioning, farmer education, and nationwide distributor partnerships for Hosaku microbial inoculant.",
+      "Led brand positioning, farmer education, and nationwide distributor partnerships for Hosaku microbial inoculant.",
     earlier: false,
   },
   {
@@ -234,45 +202,41 @@ const EXPERIENCE = [
     org: "PHILAM Life (AIA Group)",
     period: "Sep 2011 – May 2014",
     summary:
-      "Handled corporate consultative sales, group benefits presentations, executive consultations, and client policy retention.",
+      "Handled corporate consultative sales, group benefits presentations, executive consultations, and client retention.",
     earlier: false,
   },
   {
     role: "Admin / HR Officer",
     org: "Global Connect eSolutions",
     period: "Nov 2007 – May 2008",
-    summary:
-      "Managed recruitment screening, new-hire onboarding, 201 file management, and shift attendance tracking.",
+    summary: "Managed recruitment screening, onboarding, 201 file records, and shift tracking.",
     earlier: true,
   },
   {
     role: "Admin Staff",
     org: "Visayan Electric Company (VECO)",
     period: "Mar 2003 – Jan 2006",
-    summary:
-      "Maintained customer account records, corporate correspondence, and inter-office departmental documentation.",
+    summary: "Customer account record updates, corporate correspondence, and departmental records.",
     earlier: true,
   },
   {
     role: "Personnel Staff / Payroll Assistant",
     org: "Arn Builders Contractor",
     period: "Mar 2001 – Sep 2002",
-    summary:
-      "Handled construction timekeeping, DTR hours computation, and statutory compliance for on-site personnel.",
+    summary: "Construction timekeeping, DTR computation, and statutory compliance.",
     earlier: true,
   },
   {
     role: "Junior Sales",
     org: "Coca-Cola Products Distributor",
     period: "Oct 1999 – Jan 2001",
-    summary:
-      "Executed territory route visits, store stock checks, merchandising, and retail client relationship development.",
+    summary: "Territory route visits, merchandising, stock checks, and retail account growth.",
     earlier: true,
   },
 ];
 
 /* ==========================================================================
-   Rendering & UI Behavior
+   Init & Motion
    ========================================================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -288,6 +252,9 @@ document.addEventListener("DOMContentLoaded", () => {
   initDialog();
   initCopyEmail();
   initContactForm();
+  initScrollReveal();
+  initCounters();
+  initHeroParallax();
 });
 
 function renderProjects(filter) {
@@ -304,33 +271,44 @@ function renderProjects(filter) {
   list.forEach((project, idx) => {
     const card = document.createElement("article");
     const isFeatured = filter === "all" && project.featured && idx === 0;
-    card.className = `project-card${isFeatured ? " is-featured" : ""}`;
+    card.className = `work-card${isFeatured ? " is-featured" : ""}`;
+    card.dataset.projectId = project.id;
+    card.setAttribute("tabindex", "0");
+    card.setAttribute("role", "button");
+    card.setAttribute("aria-label", `View ${project.title}`);
+
+    const mediaHtml = project.image
+      ? `
+        <div class="work-media">
+          <img src="${project.image}" alt="${project.title}" class="work-img" loading="${idx === 0 ? "eager" : "lazy"}" />
+          <span class="work-badge">${project.badge}</span>
+          <span class="work-open-dot" aria-hidden="true">↗</span>
+        </div>
+      `
+      : `
+        <div class="work-media is-slot">
+          <div class="slot-inner">
+            <div class="slot-plus">+</div>
+            <strong>Drop New Project Here</strong>
+            <span>Replace image &amp; copy in app.js</span>
+          </div>
+          <span class="work-badge">${project.badge}</span>
+        </div>
+      `;
 
     card.innerHTML = `
-      <div class="project-visual ${project.theme}" data-project-id="${project.id}" role="button" tabindex="0" aria-label="Open details for ${project.title}">
-        <div class="poster-top">
-          <span>${project.posterMeta}</span>
-          <span class="poster-dot" aria-hidden="true"></span>
-        </div>
+      ${mediaHtml}
+      <div class="work-info">
         <div>
-          <div class="poster-display">${project.posterTitle}</div>
-          <p class="poster-sub">${project.categoryLabel}</p>
-        </div>
-      </div>
-      <div class="project-body">
-        <div>
-          <div class="project-meta-line">
-            <span>${project.categoryLabel}</span>
+          <div class="work-meta-row">
+            <span>${project.badge}</span>
             <span>${project.year}</span>
           </div>
-          <h3 class="project-title">${project.title}</h3>
-          <p class="project-desc">${project.summary}</p>
+          <h3 class="work-title">${project.title}</h3>
+          <p class="work-desc">${project.summary}</p>
         </div>
-        <div class="project-footer">
-          <span class="project-tags">${project.tags}</span>
-          <button class="card-action" type="button" data-project-id="${project.id}">
-            Inspect Scope
-          </button>
+        <div class="work-tags-row">
+          ${project.tags.map((t) => `<span class="work-tag">${t}</span>`).join("")}
         </div>
       </div>
     `;
@@ -340,16 +318,17 @@ function renderProjects(filter) {
 }
 
 function renderServices() {
-  const listEl = document.getElementById("services-list");
-  if (!listEl) return;
+  const grid = document.getElementById("services-grid");
+  if (!grid) return;
 
-  listEl.innerHTML = SERVICES.map(
-    (service) => `
-      <article class="service-row">
-        <h3 class="service-name">${service.name}</h3>
-        <p class="service-desc">${service.description}</p>
-        <ul class="service-outputs">
-          ${service.outputs.map((item) => `<li>${item}</li>`).join("")}
+  grid.innerHTML = SERVICES.map(
+    (s, i) => `
+      <article class="service-card reveal" style="--reveal-delay: ${i * 0.07}s">
+        <div class="service-icon" aria-hidden="true">${s.icon}</div>
+        <h3 class="service-title">${s.title}</h3>
+        <p class="service-desc">${s.desc}</p>
+        <ul class="service-list">
+          ${s.items.map((item) => `<li>${item}</li>`).join("")}
         </ul>
       </article>
     `
@@ -362,11 +341,9 @@ function renderExperience() {
 
   listEl.innerHTML = EXPERIENCE.map(
     (item) => `
-      <li class="exp-item${item.earlier ? " is-hidden" : ""}" data-earlier="${item.earlier}">
-        <div class="exp-top">
-          <h4 class="exp-role">${item.role}</h4>
-          <span class="exp-period">${item.period}</span>
-        </div>
+      <li class="exp-card${item.earlier ? " is-hidden" : ""}" data-earlier="${item.earlier}">
+        <span class="exp-period">${item.period}</span>
+        <h4 class="exp-role">${item.role}</h4>
         <p class="exp-org">${item.org}</p>
         <p class="exp-summary">${item.summary}</p>
       </li>
@@ -375,7 +352,7 @@ function renderExperience() {
 }
 
 function initFilters() {
-  const buttons = document.querySelectorAll(".filter-btn");
+  const buttons = document.querySelectorAll(".filter-pill");
   buttons.forEach((btn) => {
     btn.addEventListener("click", () => {
       buttons.forEach((b) => {
@@ -407,9 +384,7 @@ function initMobileMenu() {
     menu.hidden = expanded;
   });
 
-  menu.querySelectorAll("a").forEach((link) => {
-    link.addEventListener("click", closeMenu);
-  });
+  menu.querySelectorAll("a").forEach((link) => link.addEventListener("click", closeMenu));
 
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && !menu.hidden) {
@@ -425,12 +400,11 @@ function initEarlierRolesToggle() {
 
   btn.addEventListener("click", () => {
     const expanded = btn.getAttribute("aria-expanded") === "true";
-    const items = document.querySelectorAll('.exp-item[data-earlier="true"]');
-    items.forEach((el) => el.classList.toggle("is-hidden", expanded));
+    document.querySelectorAll('.exp-card[data-earlier="true"]').forEach((el) => {
+      el.classList.toggle("is-hidden", expanded);
+    });
     btn.setAttribute("aria-expanded", String(!expanded));
-    btn.textContent = expanded
-      ? "Show Earlier Career Roles (1999 – 2008)"
-      : "Hide Earlier Career Roles";
+    btn.textContent = expanded ? "+ Show 1999 – 2008 Roles" : "− Hide Earlier Roles";
   });
 }
 
@@ -438,6 +412,8 @@ function initDialog() {
   const dialog = document.getElementById("project-dialog");
   const closeBtn = document.getElementById("dialog-close");
   const workGrid = document.getElementById("work-grid");
+  const visualWrap = document.getElementById("dialog-visual-wrap");
+  const dialogImg = document.getElementById("dialog-img");
   if (!dialog || !closeBtn || !workGrid) return;
 
   let lastTrigger = null;
@@ -447,31 +423,39 @@ function initDialog() {
     if (!project) return;
     lastTrigger = trigger;
 
-    document.getElementById("dialog-category").textContent = `${project.categoryLabel} · ${project.year}`;
+    if (project.image) {
+      visualWrap.style.display = "block";
+      dialogImg.src = project.image;
+      dialogImg.alt = project.title;
+    } else {
+      visualWrap.style.display = "none";
+    }
+
+    document.getElementById("dialog-category").textContent = `${project.badge} · ${project.year}`;
     document.getElementById("dialog-title").textContent = project.title;
     document.getElementById("dialog-role").textContent = project.role;
     document.getElementById("dialog-summary").textContent = project.summary;
-
-    const deliverablesEl = document.getElementById("dialog-deliverables");
-    deliverablesEl.innerHTML = project.deliverables.map((d) => `<li>${d}</li>`).join("");
+    document.getElementById("dialog-deliverables").innerHTML = project.deliverables
+      .map((d) => `<li>${d}</li>`)
+      .join("");
 
     const actionsEl = document.getElementById("dialog-actions");
     actionsEl.innerHTML = "";
 
     if (project.liveUrl) {
       const liveLink = document.createElement("a");
-      liveLink.className = "btn btn-primary";
+      liveLink.className = "btn-pill btn-blue";
       liveLink.href = project.liveUrl;
       liveLink.target = "_blank";
       liveLink.rel = "noopener noreferrer";
-      liveLink.textContent = project.liveLabel || "View Live Page";
+      liveLink.textContent = project.liveLabel || "Visit Live Page ↗";
       actionsEl.appendChild(liveLink);
     }
 
     const inquireLink = document.createElement("a");
-    inquireLink.className = "btn btn-outline";
+    inquireLink.className = "btn-pill btn-red";
     inquireLink.href = "#contact";
-    inquireLink.textContent = "Discuss a Similar Project";
+    inquireLink.textContent = "Start a Similar Project →";
     inquireLink.addEventListener("click", () => dialog.close());
     actionsEl.appendChild(inquireLink);
 
@@ -479,30 +463,98 @@ function initDialog() {
   };
 
   workGrid.addEventListener("click", (event) => {
-    const target = event.target.closest("[data-project-id]");
-    if (target) openProject(target.dataset.projectId, target);
+    const card = event.target.closest("[data-project-id]");
+    if (card) openProject(card.dataset.projectId, card);
   });
 
   workGrid.addEventListener("keydown", (event) => {
     if (event.key === "Enter" || event.key === " ") {
-      const target = event.target.closest(".project-visual[data-project-id]");
-      if (target) {
+      const card = event.target.closest("[data-project-id]");
+      if (card) {
         event.preventDefault();
-        openProject(target.dataset.projectId, target);
+        openProject(card.dataset.projectId, card);
       }
     }
   });
 
   closeBtn.addEventListener("click", () => dialog.close());
-
   dialog.addEventListener("click", (event) => {
     if (event.target === dialog) dialog.close();
   });
-
   dialog.addEventListener("close", () => {
-    if (lastTrigger && typeof lastTrigger.focus === "function") {
-      lastTrigger.focus();
-    }
+    if (lastTrigger && typeof lastTrigger.focus === "function") lastTrigger.focus();
+  });
+}
+
+function initScrollReveal() {
+  const els = document.querySelectorAll(".reveal");
+  if (!("IntersectionObserver" in window)) {
+    els.forEach((el) => el.classList.add("is-visible"));
+    return;
+  }
+
+  const obs = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          obs.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.12 }
+  );
+
+  els.forEach((el) => obs.observe(el));
+}
+
+function initCounters() {
+  const counters = document.querySelectorAll(".counter");
+  if (!counters.length) return;
+
+  const animate = (el) => {
+    const target = Number(el.dataset.target || 0);
+    const duration = 900;
+    const start = performance.now();
+
+    const step = (now) => {
+      const progress = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      el.textContent = String(Math.round(eased * target));
+      if (progress < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+
+  if (!("IntersectionObserver" in window)) {
+    counters.forEach((c) => (c.textContent = c.dataset.target || "0"));
+    return;
+  }
+
+  const obs = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          animate(entry.target);
+          obs.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.4 }
+  );
+
+  counters.forEach((c) => obs.observe(c));
+}
+
+function initHeroParallax() {
+  const stage = document.getElementById("portrait-stage");
+  if (!stage || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  document.addEventListener("mousemove", (event) => {
+    if (window.innerWidth < 900) return;
+    const x = (event.clientX / window.innerWidth - 0.5) * 14;
+    const y = (event.clientY / window.innerHeight - 0.5) * 10;
+    stage.style.transform = `translate3d(${x}px, ${y}px, 0)`;
   });
 }
 
@@ -514,10 +566,10 @@ function initCopyEmail() {
     const email = btn.dataset.email || "yeto.aberasturi@gmail.com";
     try {
       await navigator.clipboard.writeText(email);
-      btn.textContent = "Copied: " + email;
+      btn.textContent = "Copied!";
       setTimeout(() => {
-        btn.textContent = "Copy Email Address";
-      }, 2400);
+        btn.textContent = "Copy Email";
+      }, 2200);
     } catch {
       btn.textContent = email;
     }
@@ -541,17 +593,14 @@ function initContactForm() {
 
     if (!name || !email || !email.includes("@") || !message) {
       statusEl.classList.add("is-error");
-      statusEl.textContent = "Please fill in your name, a valid email address, and project details.";
+      statusEl.textContent = "Please fill in your name, valid email, and project brief.";
       return;
     }
 
     submitBtn.disabled = true;
-    submitBtn.textContent = "Sending...";
 
     try {
-      const formData = new FormData(form);
-      const encoded = new URLSearchParams(formData).toString();
-
+      const encoded = new URLSearchParams(new FormData(form)).toString();
       const res = await fetch("/", {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -560,18 +609,16 @@ function initContactForm() {
 
       if (res.ok) {
         statusEl.classList.add("is-success");
-        statusEl.textContent = "Inquiry sent. Yeto will get back to you soon.";
+        statusEl.textContent = "Message sent! Yeto will reply soon.";
         form.reset();
       } else {
-        throw new Error("Non-OK response");
+        throw new Error("Non-OK");
       }
     } catch {
       statusEl.classList.add("is-error");
-      statusEl.textContent =
-        "Form submission needs live Netlify hosting. You can email yeto.aberasturi@gmail.com directly.";
+      statusEl.textContent = "Use live Netlify hosting or email yeto.aberasturi@gmail.com directly.";
     } finally {
       submitBtn.disabled = false;
-      submitBtn.textContent = "Send Inquiry";
     }
   });
 }
