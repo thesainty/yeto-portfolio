@@ -13,7 +13,7 @@
     property="og:description"
     content="Design × Brand × Digital × Code — Portfolio of Jacinto 'Yeto' Aberasturi Jr., Cebu City."
   />
-  <meta property="og:image" content="assets/hero-portrait-dark.jpg" />
+  <meta property="og:image" content="assets/yeto-profile.jpg" />
   <meta property="og:type" content="website" />
   <link rel="icon" type="image/svg+xml" href="assets/yeto-aberasturi-logo.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -27,6 +27,27 @@
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
+  <!-- #11 Top Scroll-Progress Laser Bar -->
+  <div class="top-laser-progress" id="top-laser-progress" aria-hidden="true"></div>
+
+  <!-- #1 Cinematic 1.1s CRT Power-On Boot Preloader (First Visit Only, Skippable) -->
+  <div class="crt-preloader" id="crt-preloader" aria-hidden="true" hidden>
+    <div class="crt-beam"></div>
+    <div class="crt-boot-copy">
+      <span class="crt-kicker">YETO-OS v2.6 // CEBU NODE</span>
+      <strong class="crt-title">INITIALIZING WORKSTATION...</strong>
+      <span class="crt-skip">CLICK ANYWHERE TO SKIP</span>
+    </div>
+  </div>
+
+  <!-- #2 Custom Contextual Morphing HUD Cursor (Desktop Only) -->
+  <div class="hud-cursor" id="hud-cursor" aria-hidden="true">
+    <span class="hud-cursor-label" id="hud-cursor-label"></span>
+  </div>
+
+  <!-- #4 Overdrive Confetti Canvas -->
+  <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+
   <!-- Interactive Ambient Game-Grid & Particle Canvas -->
   <canvas id="hud-canvas" class="hud-canvas" aria-hidden="true"></canvas>
   <div class="cursor-glow" id="cursor-glow" aria-hidden="true"></div>
@@ -35,26 +56,20 @@
   <header class="site-header" id="top">
     <div class="container header-inner">
       <a class="brand-mark" href="#top" aria-label="YETO ABERASTURI Home">
-        <svg class="brand-ligature" width="46" height="38" viewBox="0 0 74 64" fill="none" aria-hidden="true">
-          <defs>
-            <linearGradient id="navYaBlue" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#5C8DFF"/>
-              <stop offset="100%" stop-color="#2563FF"/>
-            </linearGradient>
-          </defs>
-          <path d="M4 10H16L25 28L34 10H46L30 39V54H20V39L4 10Z" fill="#F8FAFC"/>
-          <path d="M38 10H49L66 54H55L51 43H37L41 34H47.5L43.5 22.5L34 43H30L38 10Z" fill="url(#navYaBlue)"/>
-          <path class="logo-slash" d="M33 36L54 31L52 38.5L31 43.5L33 36Z" fill="#FF2A3B"/>
-        </svg>
-        <span class="brand-type-lockup">
-          <span class="brand-word">YETO<sup>®</sup></span>
-          <span class="brand-surname">
-            <span class="surname-bar" aria-hidden="true"></span>
-            <span>ABERASTURI</span>
-          </span>
+        <span class="keycap-grid" aria-hidden="true">
+          <span class="keycap">Y</span>
+          <span class="keycap">E</span>
+          <span class="keycap">T</span>
+          <span class="keycap">O</span>
+          <span class="keycap is-blue">A</span>
+          <span class="keycap is-red">↗</span>
         </span>
-        <span class="hud-online-pill" aria-hidden="true">
-          <span class="led-dot"></span>ONLINE
+        <span class="brand-type-lockup">
+          <span class="brand-word">YETO</span>
+          <span class="brand-surname">ABERASTURI</span>
+        </span>
+        <span class="hud-portfolio-pill">
+          <span class="led-dot" aria-hidden="true"></span>PORTFOLIO
         </span>
       </a>
 
@@ -68,15 +83,26 @@
       </nav>
 
       <div class="header-actions">
+        <div class="theme-switcher" role="group" aria-label="Switch HUD accent theme">
+          <button class="theme-dot is-active" type="button" data-theme="blue" title="Cyber Blue HUD" aria-label="Cyber Blue theme"></button>
+          <button class="theme-dot" type="button" data-theme="emerald" title="Matrix Emerald HUD" aria-label="Matrix Emerald theme"></button>
+          <button class="theme-dot" type="button" data-theme="crimson" title="Crimson Arcade HUD" aria-label="Crimson Arcade theme"></button>
+        </div>
+
+        <button class="cmd-trigger" id="cmd-trigger" type="button" title="Open Command Palette (Ctrl+K)">
+          <span>⌘K</span>
+        </button>
+
         <button
           class="sfx-toggle"
           id="sfx-toggle"
           type="button"
           aria-pressed="false"
-          title="Toggle HUD Sound Effects"
+          title="Cycle Audio: SFX OFF -> SFX ON -> SYNTH+SFX"
         >
           <span class="sfx-dot" aria-hidden="true"></span>
           <span id="sfx-label">SFX OFF</span>
+          <span class="sfx-eq" id="sfx-eq" aria-hidden="true"><i></i><i></i><i></i></span>
         </button>
 
         <a class="btn-hud btn-red header-cta" href="#contact">
@@ -111,6 +137,20 @@
     </div>
   </header>
 
+  <!-- Right-Edge HUD Scroll Minimap -->
+  <aside class="hud-minimap" id="hud-minimap" aria-label="Section quick navigation">
+    <div class="minimap-track" aria-hidden="true">
+      <div class="minimap-fill" id="minimap-fill"></div>
+    </div>
+    <a class="minimap-node is-active" href="#top" data-section="top"><span>HERO</span></a>
+    <a class="minimap-node" href="#work" data-section="work"><span>APPS</span></a>
+    <a class="minimap-node" href="#facecard-grid" data-section="facecard-grid"><span>BRANDS</span></a>
+    <a class="minimap-node" href="#services" data-section="services"><span>SKILLS</span></a>
+    <a class="minimap-node" href="#about" data-section="about"><span>ABOUT</span></a>
+    <a class="minimap-node" href="#hosaku" data-section="hosaku"><span>HOSAKU</span></a>
+    <a class="minimap-node" href="#contact" data-section="contact"><span>CONTACT</span></a>
+  </aside>
+
   <main id="main">
     <!-- Hero Stage (Dark-Mode Game Splash) -->
     <section class="hero" aria-labelledby="hero-title">
@@ -127,9 +167,24 @@
             <span class="kicker-line" aria-hidden="true"></span>
           </div>
 
-          <h1 class="hero-headline gsap-hero" id="hero-title">
-            PORTFOLIO
-          </h1>
+          <div class="motto-marquee-wrap gsap-hero" aria-label="Dum Spiro Spero">
+            <h1 class="sr-only" id="hero-title">Dum Spiro Spero — Yeto Aberasturi Portfolio</h1>
+            <div class="motto-track" aria-hidden="true">
+              <div class="motto-group">
+                <span class="motto-solid">DUM SPIRO SPERO</span>
+                <span class="motto-sep">×</span>
+                <span class="motto-outline">DUM SPIRO SPERO</span>
+                <span class="motto-sep">×</span>
+              </div>
+              <div class="motto-group">
+                <span class="motto-solid">DUM SPIRO SPERO</span>
+                <span class="motto-sep">×</span>
+                <span class="motto-outline">DUM SPIRO SPERO</span>
+                <span class="motto-sep">×</span>
+              </div>
+            </div>
+          </div>
+          <p class="motto-translation gsap-hero">“While I breathe, I hope.”</p>
 
           <p class="hero-disciplines gsap-hero">
             <span>Design</span>
@@ -177,29 +232,65 @@
         </div>
 
         <div class="hero-visual gsap-hero-visual">
-          <div class="portrait-hud-frame" id="portrait-stage">
-            <span class="hud-corner tl" aria-hidden="true"></span>
-            <span class="hud-corner tr" aria-hidden="true"></span>
-            <span class="hud-corner bl" aria-hidden="true"></span>
-            <span class="hud-corner br" aria-hidden="true"></span>
-
-            <img
-              src="assets/hero-portrait-dark.jpg"
-              alt="Stylized 3/4 angle dark-mode portrait of Creative Director Jacinto Yeto Aberasturi Jr."
-              class="hero-portrait-img"
-              width="1200"
-              height="900"
-              fetchpriority="high"
-            />
-
-            <div class="hud-float float-top" aria-hidden="true">
-              <span class="pulse-led"></span>
-              <span>SERVER // CEBU CITY, PH</span>
+          <div class="dos-terminal" id="dos-terminal" aria-label="Interactive 2-minute looping MS-DOS coding session">
+            <div class="dos-titlebar">
+              <div class="dos-title-left">
+                <span class="dos-dot red" aria-hidden="true"></span>
+                <span class="dos-dot blue" aria-hidden="true"></span>
+                <span class="dos-dot green" aria-hidden="true"></span>
+                <span class="dos-title">C:\YETO\CAREER.EXE — LIVE 2M EXPERIENCE LOG</span>
+              </div>
+              <div class="dos-controls">
+                <button class="dos-ctrl-btn" id="dos-toggle" type="button" title="Pause or resume animation">
+                  ⏸ PAUSE
+                </button>
+                <button class="dos-ctrl-btn" id="dos-replay" type="button" title="Restart 2-minute loop">
+                  ↻ RESTART
+                </button>
+              </div>
             </div>
 
-            <div class="hud-float float-bottom" aria-hidden="true">
-              <span class="float-label">CLASS</span>
-              <strong>CREATIVE DIRECTOR + DEV</strong>
+            <div class="dos-screen" id="dos-screen">
+              <div class="dos-scanlines" aria-hidden="true"></div>
+              <div class="dos-output" id="dos-output" aria-live="polite"></div>
+
+              <form class="dos-input-row" id="dos-form" autocomplete="off">
+                <label class="dos-prompt-label" for="dos-input">C:\YETO&gt;</label>
+                <input
+                  id="dos-input"
+                  class="dos-input"
+                  type="text"
+                  spellcheck="false"
+                  placeholder="Type a command or tap a chip below..."
+                  aria-label="Interactive MS-DOS terminal command input"
+                />
+                <span class="dos-cursor" aria-hidden="true"></span>
+              </form>
+            </div>
+
+            <!-- Live Real-Time Coding Motion Graphics & Telemetry Visualizer -->
+            <div class="dos-viz-deck" aria-hidden="true">
+              <div class="dos-viz-header">
+                <span>LIVE COMPILER WAVEFORM</span>
+                <span id="dos-viz-metric">BUILD PULSE · 60 FPS</span>
+              </div>
+              <canvas id="dos-viz-canvas" class="dos-viz-canvas"></canvas>
+            </div>
+
+            <div class="dos-quickbar" aria-label="Quick career terminal commands">
+              <button type="button" class="dos-chip" data-cmd="help">help</button>
+              <button type="button" class="dos-chip" data-cmd="hesreal">hesreal</button>
+              <button type="button" class="dos-chip" data-cmd="sap">sap</button>
+              <button type="button" class="dos-chip" data-cmd="hosaku">hosaku</button>
+              <button type="button" class="dos-chip" data-cmd="philam">philam</button>
+              <button type="button" class="dos-chip" data-cmd="earlier">1999-2008</button>
+              <button type="button" class="dos-chip" data-cmd="contact">contact</button>
+            </div>
+
+            <div class="dos-statusbar">
+              <span id="dos-act">ACT 1/6 · HESREAL</span>
+              <span id="dos-timer">00:00 / 02:00</span>
+              <span id="dos-mode">LOOP: ACTIVE</span>
             </div>
           </div>
         </div>
@@ -249,16 +340,53 @@
         <!-- Flagship Coded Apps Showcase -->
         <div class="featured-apps-grid">
           <article class="app-feature-card gsap-reveal">
-            <div class="app-feature-media">
-              <img
-                src="assets/project-handyplay.jpg"
-                alt="HandyPlay Therapy web application and mobile parent portal UI showcase"
-                class="app-feature-img"
-                loading="eager"
-              />
-              <span class="app-status-badge">
-                <span class="pulse-led"></span>LIVE WEB APP
-              </span>
+            <div class="app-feature-media java-ide-stage" id="java-ide-stage" aria-label="1-minute looping Java visual coding animation">
+              <div class="java-ide-topbar">
+                <div class="java-tabs" id="java-tabs" aria-hidden="true">
+                  <span class="java-tab is-active" data-tab="0">HandyPlayEngine.java</span>
+                  <span class="java-tab" data-tab="1">SessionScheduler.java</span>
+                  <span class="java-tab" data-tab="2">ParentPortal.java</span>
+                  <span class="java-tab" data-tab="3">ReportExporter.java</span>
+                </div>
+                <div class="java-top-controls">
+                  <span class="java-timer" id="java-timer">00:00 / 01:00</span>
+                  <button class="java-ctrl-btn" id="java-toggle" type="button" title="Pause or resume Java animation">⏸</button>
+                  <button class="java-ctrl-btn" id="java-restart" type="button" title="Restart 1-minute Java loop">↻</button>
+                </div>
+              </div>
+
+              <div class="java-editor-body" id="java-editor-body">
+                <div class="java-code-lines" id="java-code-lines"></div>
+              </div>
+
+              <!-- Visual Coding Pipeline & JVM Flow -->
+              <div class="java-visual-flow" aria-hidden="true">
+                <div class="flow-nodes">
+                  <div class="flow-node is-active" id="flow-node-0">
+                    <span class="node-dot"></span>
+                    <span>.java</span>
+                  </div>
+                  <div class="flow-wire"><span class="flow-packet"></span></div>
+                  <div class="flow-node" id="flow-node-1">
+                    <span class="node-dot"></span>
+                    <span>javac</span>
+                  </div>
+                  <div class="flow-wire"><span class="flow-packet delay-1"></span></div>
+                  <div class="flow-node" id="flow-node-2">
+                    <span class="node-dot"></span>
+                    <span>JVM 21</span>
+                  </div>
+                  <div class="flow-wire"><span class="flow-packet delay-2"></span></div>
+                  <div class="flow-node" id="flow-node-3">
+                    <span class="node-dot"></span>
+                    <span>LIVE APP</span>
+                  </div>
+                </div>
+                <div class="java-console-bar">
+                  <span class="java-badge"><span class="pulse-led"></span>JAVA VISUAL CODING</span>
+                  <span class="java-console-msg" id="java-console-msg">Initializing HandyPlayEngine.java...</span>
+                </div>
+              </div>
             </div>
 
             <div class="app-feature-body">
@@ -295,27 +423,6 @@
               </div>
             </div>
           </article>
-
-          <!-- Secondary Coded Build Strip -->
-          <article class="mini-code-card gsap-reveal">
-            <div class="mini-code-left">
-              <span class="mono-blue">SIDE QUEST // INTERACTIVE WEB BUILD</span>
-              <h3>8-Bit RPG Interactive Resume</h3>
-              <p>
-                Playable retro-game resume site with sound effects, custom canvas mini-game ("Yeto Jump"), and executive deck switcher hosted on Netlify.
-              </p>
-            </div>
-            <div class="mini-code-actions">
-              <a
-                class="btn-hud btn-blue-outline"
-                href="https://yetoaberasturi.netlify.app/"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <span>Play Live Resume ↗</span>
-              </a>
-            </div>
-          </article>
         </div>
 
         <!-- Brand Systems & Digital Campaigns: Small Logo Facecards -->
@@ -330,10 +437,9 @@
             </div>
 
             <div class="filter-bar" role="tablist" aria-label="Filter brand facecards">
-              <button class="filter-pill is-active" type="button" role="tab" aria-selected="true" data-filter="all">All (7)</button>
+              <button class="filter-pill is-active" type="button" role="tab" aria-selected="true" data-filter="all">All (6)</button>
               <button class="filter-pill" type="button" role="tab" aria-selected="false" data-filter="branding">Brand Systems</button>
               <button class="filter-pill" type="button" role="tab" aria-selected="false" data-filter="digital">Digital Campaigns</button>
-              <button class="filter-pill" type="button" role="tab" aria-selected="false" data-filter="template">Editable Slot</button>
             </div>
           </div>
 
@@ -360,8 +466,42 @@
           </p>
         </div>
 
-        <div class="services-grid" id="services-grid">
-          <!-- Rendered from app.js -->
+        <!-- Interactive RPG Constellation Skill Tree + Loadout Equipper -->
+        <div class="skill-tree-layout gsap-reveal" id="services-grid">
+          <div class="skill-constellation" id="skill-constellation" aria-label="Interactive RPG Skill Tree">
+            <svg class="constellation-svg" id="constellation-svg" viewBox="0 0 600 420" preserveAspectRatio="none" aria-hidden="true">
+              <!-- Energy conduits rendered dynamically from app.js -->
+            </svg>
+
+            <div class="constellation-core" aria-hidden="true">
+              <span class="core-ring"></span>
+              <span class="core-label">YETO</span>
+              <span class="core-sub">CORE</span>
+            </div>
+
+            <div class="constellation-nodes" id="constellation-nodes">
+              <!-- 6 interactive skill nodes rendered from app.js -->
+            </div>
+          </div>
+
+          <aside class="skill-inspector" id="skill-inspector" aria-live="polite">
+            <!-- Active skill details rendered from app.js -->
+          </aside>
+        </div>
+
+        <div class="loadout-dock gsap-reveal" id="loadout-dock">
+          <div class="loadout-dock-left">
+            <div class="loadout-dock-meta">
+              <span class="mono-blue">ACTIVE MISSION LOADOUT (<span id="loadout-count">0</span>/6)</span>
+              <span class="loadout-est" id="loadout-est">EST. TIMELINE: SPRINT (3–5 DAYS)</span>
+            </div>
+            <div class="loadout-chips" id="loadout-chips">
+              <span class="loadout-empty">Click any skill node and hit “+ Equip Skill” to build your custom project brief.</span>
+            </div>
+          </div>
+          <button class="btn-hud btn-red" id="deploy-loadout-btn" type="button">
+            <span>Send Loadout to Contact →</span>
+          </button>
         </div>
       </div>
     </section>
@@ -380,86 +520,285 @@
         </div>
 
         <div class="loadout-bento">
-          <!-- Bio Panel -->
-          <div class="hud-panel panel-bio gsap-reveal">
-            <span class="mono-pill">JACINTO "YETO" ABERASTURI JR. · CEBU CITY, PH</span>
-            <h3 class="bio-headline">Graphic editor, web designer, and creative strategist built for real business results.</h3>
-            <p class="bio-copy">
-              I lead multi-brand visual content and Meta Business Suite operations for five companies under <strong>HESREAL Group of Companies</strong> — spanning heavy equipment rental, 24/7 towing, sand &amp; aggregates, bulk commercial diesel, and commercial warehouse leasing — while also building modern web applications like <strong>HandyPlay Therapy</strong>.
-            </p>
-            <p class="bio-copy">
-              My creative work is backed by years in entrepreneurship (Co-Founder of <strong>Applied Bio-Solutions / Hosaku</strong>), corporate sales, business development, HR, and enterprise SAP migration — grounded in a <strong>BS in Psychology</strong> from the University of San Carlos.
-            </p>
-            <div class="bio-actions">
-              <a class="btn-hud btn-blue" href="https://yetoaberasturi.netlify.app/" target="_blank" rel="noopener noreferrer">
-                <span>Interactive Resume ↗</span>
-              </a>
-              <a class="btn-hud btn-ghost" href="https://www.facebook.com/Yeto.Ph" target="_blank" rel="noopener noreferrer">
-                <span>fb.com/Yeto.Ph</span>
-              </a>
-            </div>
-          </div>
+          <!-- Editorial Monochrome Portrait Card (Magazine Spread Feature) -->
+          <figure class="editorial-portrait-card gsap-reveal">
+            <span class="ep-corner tl" aria-hidden="true"></span>
+            <span class="ep-corner tr" aria-hidden="true"></span>
+            <span class="ep-corner bl" aria-hidden="true"></span>
+            <span class="ep-corner br" aria-hidden="true"></span>
 
-          <!-- Skill Bars & Education -->
-          <div class="loadout-side">
-            <div class="hud-panel panel-stats gsap-reveal">
-              <h3 class="panel-heading">Core Stat Bars</h3>
-              <div class="skill-bars" id="skill-bars">
-                <div class="skill-bar-row">
-                  <div class="skill-bar-top"><span>Graphic Design &amp; Brand Systems</span><span>96%</span></div>
-                  <div class="bar-track"><div class="bar-fill" data-level="96"></div></div>
-                </div>
-                <div class="skill-bar-row">
-                  <div class="skill-bar-top"><span>Meta Business Suite &amp; Campaigns</span><span>95%</span></div>
-                  <div class="bar-track"><div class="bar-fill" data-level="95"></div></div>
-                </div>
-                <div class="skill-bar-row">
-                  <div class="skill-bar-top"><span>App Development &amp; Web Coding</span><span>90%</span></div>
-                  <div class="bar-track"><div class="bar-fill is-red" data-level="90"></div></div>
-                </div>
-                <div class="skill-bar-row">
-                  <div class="skill-bar-top"><span>Short-Form Video &amp; AI Visuals</span><span>94%</span></div>
-                  <div class="bar-track"><div class="bar-fill" data-level="94"></div></div>
-                </div>
+            <div class="ep-top-meta">
+              <span class="ep-tag"><span class="ep-dot" aria-hidden="true"></span>CREATIVE DIRECTOR</span>
+              <span class="cebu-clock" id="cebu-clock" title="Live Cebu City Local Time (PHT / UTC+8)">--:-- PHT</span>
+            </div>
+
+            <div class="ep-media">
+              <img
+                src="assets/yeto-profile.jpg"
+                alt="Monochrome studio portrait of Jacinto Yeto Aberasturi Jr."
+                class="ep-img"
+                loading="lazy"
+              />
+              <div class="ep-grain" aria-hidden="true"></div>
+              <div class="ep-rim-glow" aria-hidden="true"></div>
+              <div class="ep-vignette" aria-hidden="true"></div>
+            </div>
+
+            <figcaption class="ep-caption">
+              <span class="ep-eyebrow">PLAYER 01 // CEBU CITY, PH</span>
+              <strong class="ep-name">Jacinto “Yeto” Aberasturi Jr.</strong>
+              <span class="ep-role">Graphic Editor · Web &amp; App Developer · Brand Strategist</span>
+            </figcaption>
+          </figure>
+
+          <!-- Right Editorial Stack: Bio + Stance Switcher + Radar + Education -->
+          <div class="loadout-right-stack">
+            <div class="hud-panel panel-bio-main gsap-reveal">
+              <!-- Rotating Editorial Studio Seal -->
+              <div class="studio-seal" id="studio-seal" title="Yeto Aberasturi Studio · Click 3x for Overdrive!">
+                <svg viewBox="0 0 100 100" width="76" height="76">
+                  <defs>
+                    <path id="sealCircle" d="M 50, 50 m -36, 0 a 36,36 0 1,1 72,0 a 36,36 0 1,1 -72,0" />
+                  </defs>
+                  <text fill="currentColor" font-family="'JetBrains Mono', monospace" font-size="8.2" font-weight="700" letter-spacing="2.3">
+                    <textPath href="#sealCircle">YETO ABERASTURI • CEBU • CREATIVE + CODE • </textPath>
+                  </text>
+                </svg>
+                <span class="seal-core">99</span>
+              </div>
+
+              <!-- Interactive Player Stance Switcher -->
+              <div class="stance-tabs" role="tablist" aria-label="Switch player class perspective">
+                <button class="stance-btn is-active" type="button" role="tab" aria-selected="true" data-stance="creative">
+                  ✦ Creative
+                </button>
+                <button class="stance-btn" type="button" role="tab" aria-selected="false" data-stance="developer">
+                  &lt;/&gt; Developer
+                </button>
+                <button class="stance-btn" type="button" role="tab" aria-selected="false" data-stance="founder">
+                  ◆ Founder
+                </button>
+              </div>
+
+              <h3 class="bio-headline" id="stance-headline">
+                Graphic editor, web designer, and creative strategist built for real business results.
+              </h3>
+              <p class="bio-copy" id="stance-copy-1">
+                I lead multi-brand visual content and Meta Business Suite operations for five companies under <strong>HESREAL Group of Companies</strong> — spanning heavy equipment rental, 24/7 towing, sand &amp; aggregates, bulk commercial diesel, and commercial warehouse leasing.
+              </p>
+              <p class="bio-copy" id="stance-copy-2">
+                Backed by years in entrepreneurship (Co-Founder of <strong>Applied Bio-Solutions / Hosaku</strong>), corporate sales, business development, HR, and enterprise SAP migration — grounded in a <strong>BS in Psychology</strong> from the University of San Carlos.
+              </p>
+
+              <div class="stance-tools" id="stance-tools" aria-label="Active stance tools"></div>
+
+              <div class="bio-actions">
+                <a class="btn-hud btn-blue" href="https://handyplaytherapy.com" target="_blank" rel="noopener noreferrer">
+                  <span>HandyPlay App ↗</span>
+                </a>
+                <button class="btn-hud btn-ghost" type="button" id="download-vcard-btn">
+                  <span>+ Save Contact (.vcf)</span>
+                </button>
+                <a class="btn-hud btn-ghost" href="https://www.facebook.com/Yeto.Ph" target="_blank" rel="noopener noreferrer">
+                  <span>fb.com/Yeto.Ph</span>
+                </a>
               </div>
             </div>
 
-            <div class="hud-panel panel-edu gsap-reveal">
-              <span class="mono-blue">EDUCATION // 1994 – 1999</span>
-              <h3 class="edu-title">BS in Psychology</h3>
-              <p class="edu-school">University of San Carlos · Cebu City</p>
-              <p class="edu-note">
-                Behavioral psychology applied to visual hierarchy, user interfaces, trust-building, and conversion copy.
-              </p>
+            <div class="loadout-subgrid">
+              <div class="hud-panel panel-stats gsap-reveal">
+                <div class="stats-panel-head">
+                  <h3 class="panel-heading">Attribute Radar</h3>
+                  <div class="stat-view-toggle" role="group" aria-label="Toggle Radar or Bars">
+                    <button class="view-pill is-active" type="button" data-stat-view="radar">RADAR</button>
+                    <button class="view-pill" type="button" data-stat-view="bars">BARS</button>
+                  </div>
+                </div>
+
+                <div class="radar-wrap" id="radar-view">
+                  <canvas id="rpg-radar-canvas" class="rpg-radar-canvas" aria-label="5-Axis RPG Attribute Radar Chart"></canvas>
+                  <p class="radar-proof" id="radar-proof">Hover any radar vertex to inspect live proof.</p>
+                </div>
+
+                <div class="skill-bars is-hidden" id="skill-bars">
+                  <div class="skill-bar-row">
+                    <div class="skill-bar-top"><span>Graphic Design &amp; Brand Systems</span><span>96%</span></div>
+                    <div class="bar-track"><div class="bar-fill" data-level="96"></div></div>
+                  </div>
+                  <div class="skill-bar-row">
+                    <div class="skill-bar-top"><span>Meta Business Suite &amp; Campaigns</span><span>95%</span></div>
+                    <div class="bar-track"><div class="bar-fill" data-level="95"></div></div>
+                  </div>
+                  <div class="skill-bar-row">
+                    <div class="skill-bar-top"><span>App Development &amp; Web Coding</span><span>90%</span></div>
+                    <div class="bar-track"><div class="bar-fill is-red" data-level="90"></div></div>
+                  </div>
+                  <div class="skill-bar-row">
+                    <div class="skill-bar-top"><span>Strategy &amp; Business Dev</span><span>94%</span></div>
+                    <div class="bar-track"><div class="bar-fill" data-level="94"></div></div>
+                  </div>
+                  <div class="skill-bar-row">
+                    <div class="skill-bar-top"><span>Psychology &amp; Buyer Insight</span><span>92%</span></div>
+                    <div class="bar-track"><div class="bar-fill" data-level="92"></div></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="hud-panel panel-edu gsap-reveal">
+                <div class="edu-top-row">
+                  <span class="mono-blue">EDUCATION // 1994 – 1999</span>
+                  <span class="eeg-tag" id="eeg-mode-tag">BETA WAVE</span>
+                </div>
+                <h3 class="edu-title">BS in Psychology</h3>
+                <p class="edu-school">University of San Carlos · Cebu City</p>
+
+                <canvas id="psych-eeg-canvas" class="psych-eeg-canvas" aria-hidden="true"></canvas>
+
+                <div class="psych-perks" role="tablist" aria-label="Psychology unlocked perks">
+                  <button class="perk-chip is-active" type="button" role="tab" aria-selected="true" data-perk="hierarchy">Visual Hierarchy</button>
+                  <button class="perk-chip" type="button" role="tab" aria-selected="false" data-perk="trust">Buyer Trust</button>
+                  <button class="perk-chip" type="button" role="tab" aria-selected="false" data-perk="copy">Conversion Copy</button>
+                </div>
+                <p class="edu-note" id="psych-perk-text">
+                  Guides eye flow and cognitive load so posters, websites, and apps communicate the main offer in under 3 seconds.
+                </p>
+              </div>
             </div>
           </div>
 
-          <!-- Quest Log / Experience Timeline -->
-          <div class="hud-panel panel-exp gsap-reveal">
+          <!-- Playable RPG Level-Select Career Journey Track (1999 → Present) -->
+          <div class="hud-panel panel-exp gsap-reveal" id="experience-list">
             <div class="exp-header">
               <div>
-                <span class="mono-blue">CAREER QUEST LOG</span>
-                <h3 class="panel-heading">Experience Timeline</h3>
+                <span class="mono-blue">CAREER QUEST LOG // 1999 → PRESENT</span>
+                <h3 class="panel-heading">Experience Journey Track</h3>
               </div>
-              <button
-                class="btn-hud btn-sm"
-                id="toggle-earlier-roles"
-                type="button"
-                aria-expanded="false"
-              >
-                + Show 1999 – 2008 Roles
-              </button>
+              <div class="quest-controls">
+                <button class="btn-hud btn-sm" id="quest-tour-btn" type="button">⏸ Pause Tour</button>
+                <button class="btn-hud btn-sm" id="quest-prev-btn" type="button" aria-label="Previous career role">◀</button>
+                <button class="btn-hud btn-sm" id="quest-next-btn" type="button" aria-label="Next career role">▶</button>
+              </div>
             </div>
-            <ol class="timeline-grid" id="experience-list">
-              <!-- Rendered from app.js -->
-            </ol>
+
+            <!-- Horizontal Glowing Energy Rail -->
+            <div class="quest-rail-wrap">
+              <div class="quest-rail-line" aria-hidden="true">
+                <div class="quest-rail-fill" id="quest-rail-fill"></div>
+              </div>
+              <div class="quest-nodes" id="quest-nodes" role="tablist" aria-label="Career timeline levels">
+                <!-- 8 level nodes rendered from app.js -->
+              </div>
+            </div>
+
+            <!-- Active Mission Stage Card -->
+            <div class="quest-stage" id="quest-stage" aria-live="polite">
+              <!-- Active role details rendered from app.js -->
+            </div>
+          </div>
+
+          <!-- Redesigned Founder Dossier: Hosaku Agri-Biotech Venture (Under About Yeto) -->
+          <article class="hosaku-dossier gsap-reveal" id="hosaku" aria-labelledby="hosaku-title">
+            <div class="hosaku-top">
+              <div class="hosaku-top-left">
+                <span class="hosaku-badge">
+                  <span class="bioscope-dot" aria-hidden="true"></span>
+                  FOUNDER EXPEDITION · 2015 – 2023
+                </span>
+                <span class="hosaku-achievement-inline">🏆 ACHIEVEMENT: CO-FOUNDER</span>
+              </div>
+              <a
+                class="btn-hud btn-sm hosaku-fb-btn"
+                href="https://www.facebook.com/ABSHosaku"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span>Visit ABS Hosaku Page ↗</span>
+              </a>
+            </div>
+
+            <div class="hosaku-dossier-grid">
+              <!-- Left: Live Bio-Lab Viewport + Dark Glass Mission Telemetry -->
+              <aside class="hosaku-lab-panel" aria-label="Hosaku Flagship Product">
+                <div class="hosaku-bioscope" aria-hidden="true">
+                  <canvas id="hosaku-microbe-canvas" class="hosaku-microbe-canvas"></canvas>
+                  <div class="bioscope-hud">
+                    <span class="bioscope-dot"></span>
+                    <span>SOIL MICROBIOME · LIVE</span>
+                  </div>
+                </div>
+
+                <div class="hosaku-lab-meta">
+                  <h4 class="hosaku-product-name">HOSAKU INOCULANT</h4>
+                  <p class="hosaku-product-sub">Microbial Agri-Tech • Flagship Product</p>
+                </div>
+
+                <div class="hosaku-dark-telemetry">
+                  <div class="lab-row">
+                    <span>MARKET</span>
+                    <strong>Filipino farmers &amp; agricultural dealers</strong>
+                  </div>
+                  <div class="lab-row">
+                    <span>MISSION</span>
+                    <strong>Science-based, sustainable farming — soil microbiology &amp; natural yield optimization</strong>
+                  </div>
+                </div>
+              </aside>
+
+              <!-- Right: Founder Story + Interactive 6-Pillar Field-Log Tabs -->
+              <div class="hosaku-story-panel">
+                <h3 class="hosaku-role" id="hosaku-title">Co-Founder / Sales &amp; Marketing Head</h3>
+                <p class="hosaku-org">
+                  <span>Applied Bio-Solutions Philippines Inc. (Hosaku)</span>
+                  <span class="hosaku-dates">| May 2015 – 2023</span>
+                </p>
+
+                <p class="hosaku-lead">
+                  Co-founded an agricultural biotechnology venture introducing <strong>Hosaku microbial inoculant</strong> to the Philippine market — leading commercialization, farmer education, and nationwide distributor partnerships against entrenched multinationals.
+                </p>
+                <p class="hosaku-footnote-inline">
+                  *Main operations ran 2015–2019; continued farmer consultation, product advocacy &amp; post-COVID revival efforts through 2023.
+                </p>
+
+                <!-- Interactive 6-Pillar Field Log -->
+                <div class="hosaku-fieldlog">
+                  <span class="fieldlog-label">EXPLORE 6 FOUNDER PILLARS:</span>
+                  <div class="pillar-tabs" id="hosaku-pillar-tabs" role="tablist" aria-label="Hosaku venture pillars">
+                    <button type="button" class="pillar-tab is-active" role="tab" aria-selected="true" data-pillar="0">01 Co-Founder</button>
+                    <button type="button" class="pillar-tab" role="tab" aria-selected="false" data-pillar="1">02 Sales Lead</button>
+                    <button type="button" class="pillar-tab" role="tab" aria-selected="false" data-pillar="2">03 Education</button>
+                    <button type="button" class="pillar-tab" role="tab" aria-selected="false" data-pillar="3">04 Biz Dev</button>
+                    <button type="button" class="pillar-tab" role="tab" aria-selected="false" data-pillar="4">05 Field Work</button>
+                    <button type="button" class="pillar-tab" role="tab" aria-selected="false" data-pillar="5">06 Grit</button>
+                  </div>
+                  <div class="pillar-readout" id="hosaku-pillar-readout" aria-live="polite">
+                    <strong>Co-Founder / Entrepreneurship</strong>
+                    <p>Helped establish commercial direction and brand positioning against entrenched multinational competitors.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+          <!-- #8 Interactive Endorsements Hologram Carousel (Editable Real-Quote Slots) -->
+          <div class="hud-panel endorsement-deck gsap-reveal" aria-label="Client and colleague endorsements">
+            <div class="endorsement-top">
+              <div>
+                <span class="mono-blue">SIGNAL VERIFICATION // ENDORSEMENTS</span>
+                <h3 class="panel-heading">Colleague &amp; Client Feedback</h3>
+              </div>
+              <div class="quest-controls">
+                <button class="btn-hud btn-sm" id="end-prev" type="button" aria-label="Previous endorsement">◀</button>
+                <button class="btn-hud btn-sm" id="end-next" type="button" aria-label="Next endorsement">▶</button>
+              </div>
+            </div>
+            <div class="endorsement-stage" id="endorsement-stage" aria-live="polite"></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Contact Console -->
+    <!-- Contact Console (Orbital Comms Station) -->
     <section class="section contact-section" id="contact" aria-labelledby="contact-title">
+      <div class="contact-orbital-bg" aria-hidden="true"></div>
       <div class="container contact-grid">
         <div class="contact-left gsap-reveal">
           <div class="hud-eyebrow">
@@ -470,8 +809,23 @@
             READY TO<br />PLAYER UP<span class="red-dot">?</span>
           </h2>
           <p class="contact-copy">
-            Need a bold brand identity, high-converting digital campaigns, or a custom web application built and deployed? Send a transmission directly.
+            Need a bold brand identity, high-converting digital campaigns, or a custom web application built and deployed? Lock your signal and transmit directly.
           </p>
+
+          <!-- Live 3D Rotating Hologram Globe + Cebu Uplink Signal Visualizer -->
+          <div class="orbital-comms-stage">
+            <canvas id="contact-globe-canvas" class="contact-globe-canvas" aria-hidden="true"></canvas>
+            <div class="orbital-overlay-top">
+              <span class="orbital-coord"><span class="sonar-core-sm" aria-hidden="true"></span>CEBU, PH · 10.31°N 123.89°E</span>
+              <div class="signal-bars" id="signal-bars" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+            <div class="orbital-overlay-bottom">
+              <span class="sonar-state" id="sonar-state">SIGNAL STANDBY · 0% LOCKED</span>
+              <span class="orbital-freq">RELAY // GMAIL DIRECT</span>
+            </div>
+          </div>
 
           <div class="contact-buttons">
             <a class="btn-hud btn-red btn-lg" href="mailto:yeto.aberasturi@gmail.com?subject=Project%20Inquiry%20%E2%80%94%20YETO%20Portfolio">
@@ -483,25 +837,65 @@
           </div>
 
           <div class="contact-telemetry">
-            <div class="tel-box">
-              <span>INBOX</span>
-              <strong>yeto.aberasturi@gmail.com</strong>
-            </div>
-            <div class="tel-box">
-              <span>HOTLINE</span>
-              <strong><a href="tel:+639262233333">0926-22-33333</a></strong>
-            </div>
-            <div class="tel-box">
-              <span>LIVE APP</span>
-              <strong><a href="https://handyplaytherapy.com" target="_blank" rel="noopener noreferrer">handyplaytherapy.com</a></strong>
-            </div>
+            <a class="tel-box tel-box-wide" href="mailto:yeto.aberasturi@gmail.com">
+              <div>
+                <span><i class="tel-led" aria-hidden="true"></i>DIRECT INBOX</span>
+                <strong>yeto.aberasturi@gmail.com</strong>
+              </div>
+              <em class="tel-action" aria-hidden="true">MAIL ↗</em>
+            </a>
+            <a class="tel-box" href="tel:+639262233333">
+              <div>
+                <span><i class="tel-led" aria-hidden="true"></i>HOTLINE</span>
+                <strong>0926-22-33333</strong>
+              </div>
+              <em class="tel-action" aria-hidden="true">CALL ↗</em>
+            </a>
+            <a class="tel-box" href="https://handyplaytherapy.com" target="_blank" rel="noopener noreferrer">
+              <div>
+                <span><i class="tel-led" aria-hidden="true"></i>LIVE APP</span>
+                <strong>handyplaytherapy.com</strong>
+              </div>
+              <em class="tel-action" aria-hidden="true">OPEN ↗</em>
+            </a>
           </div>
         </div>
 
         <div class="hud-panel contact-form-panel gsap-reveal">
+          <span class="cockpit-corner tl" aria-hidden="true"></span>
+          <span class="cockpit-corner tr" aria-hidden="true"></span>
+          <span class="cockpit-corner bl" aria-hidden="true"></span>
+          <span class="cockpit-corner br" aria-hidden="true"></span>
+
+          <div class="uplink-hud-bar" aria-live="polite">
+            <span class="uplink-dot" id="uplink-dot" aria-hidden="true"></span>
+            <span class="uplink-readout" id="uplink-readout">UPLINK: STANDBY · ENTER BRIEF TO LOCK SIGNAL</span>
+            <span class="uplink-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          </div>
+
+          <!-- 3-Stage Live Mission Lock Indicator -->
+          <div class="tx-steps" aria-hidden="true">
+            <span class="tx-step" id="tx-step-1">01 IDENTITY</span>
+            <span class="tx-step-line"></span>
+            <span class="tx-step" id="tx-step-2">02 RETURN EMAIL</span>
+            <span class="tx-step-line"></span>
+            <span class="tx-step" id="tx-step-3">03 BRIEF LOCKED</span>
+          </div>
+
+          <div class="brief-presets" aria-label="Quick mission brief presets">
+            <span class="presets-label">QUICK QUEST PRESETS:</span>
+            <div class="presets-row">
+              <button type="button" class="preset-chip" data-type="App Development & Coding" data-brief="Hi Yeto, I'd like to discuss building a custom web app or interactive website. Here is my concept and target timeline:">⚡ Web / App Build</button>
+              <button type="button" class="preset-chip" data-type="Brand Identity" data-brief="Hi Yeto, we need a bold brand identity and logo system for our business. Here's what we're launching:">◆ Brand Identity</button>
+              <button type="button" class="preset-chip" data-type="Digital Campaigns" data-brief="Hi Yeto, we're looking for ongoing graphic design, reels, and Meta Business Suite campaign management:">▲ Meta Campaigns</button>
+              <button type="button" class="preset-chip" data-type="Graphic Design" data-brief="Hi Yeto, we need graphic design collateral (catalogs, posters, pitch deck, or photo editing):">✦ Graphic Design</button>
+            </div>
+          </div>
+
           <form
             class="contact-form"
             name="portfolio-contact"
+            action="https://formsubmit.co/yeto.aberasturi@gmail.com"
             method="POST"
             data-netlify="true"
             netlify-honeypot="bot-field"
@@ -509,6 +903,9 @@
             novalidate
           >
             <input type="hidden" name="form-name" value="portfolio-contact" />
+            <input type="hidden" name="_subject" value="New Portfolio Inquiry — YETO ABERASTURI" />
+            <input type="hidden" name="_template" value="table" />
+            <input type="hidden" name="_captcha" value="false" />
             <p class="sr-only">
               <label>Don't fill this out if you're human: <input name="bot-field" /></label>
             </p>
@@ -550,6 +947,10 @@
               <span>Transmit Inquiry →</span>
             </button>
 
+            <div class="tx-progress" id="tx-progress" hidden aria-hidden="true">
+              <div class="tx-progress-fill" id="tx-progress-fill"></div>
+            </div>
+
             <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
           </form>
         </div>
@@ -567,8 +968,10 @@
       <div class="footer-links">
         <a href="#work">Work</a>
         <a href="#services">Services</a>
-        <a href="#about">Loadout</a>
+        <a href="#about">About</a>
         <a href="#contact">Contact</a>
+        <button type="button" class="footer-btn-link" id="open-brandkit-btn">Brand Kit</button>
+        <button type="button" class="footer-btn-link" id="open-shortcuts-btn" title="Keyboard Controls (?)">Controls (?)</button>
         <a href="#top" class="footer-top">Top ↑</a>
       </div>
     </div>
@@ -595,6 +998,115 @@
       </div>
     </div>
   </dialog>
+
+  <!-- Keyboard Command Palette (Ctrl+K / ⌘K) -->
+  <dialog class="cmd-dialog" id="cmd-dialog" aria-label="Command Palette">
+    <div class="cmd-shell">
+      <div class="cmd-input-wrap">
+        <span class="cmd-prefix">&gt;_</span>
+        <input
+          id="cmd-search"
+          class="cmd-search"
+          type="text"
+          autocomplete="off"
+          placeholder="Type a command or jump to a section..."
+          aria-label="Search commands"
+        />
+        <button class="cmd-esc" type="button" id="cmd-close">ESC</button>
+      </div>
+      <ul class="cmd-list" id="cmd-list" role="listbox"></ul>
+      <div class="cmd-footer">
+        <span>↑↓ Navigate · Enter Execute</span>
+        <span>YETO-OS COMMAND PALETTE</span>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Mobile Bottom Quick-Action HUD Dock (visible < 720px) -->
+  <nav class="mobile-dock" id="mobile-dock" aria-label="Mobile quick navigation">
+    <a class="dock-item is-active" href="#work" data-dock="work">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+      <span>Work</span>
+    </a>
+    <a class="dock-item" href="#services" data-dock="services">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/></svg>
+      <span>Skills</span>
+    </a>
+    <a class="dock-item" href="#about" data-dock="about">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>About</span>
+    </a>
+    <a class="dock-item dock-cta" href="#contact" data-dock="contact">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      <span>Contact</span>
+    </a>
+  </nav>
+
+  <!-- #17 Interactive Design System / Brand Kit Modal -->
+  <dialog class="cmd-dialog" id="brandkit-dialog" aria-label="YETO Design System and Brand Kit">
+    <div class="cmd-shell">
+      <div class="cmd-input-wrap">
+        <span class="cmd-prefix">◆</span>
+        <strong class="modal-head-title">YETO DESIGN SYSTEM &amp; TOKENS</strong>
+        <button class="cmd-esc" type="button" id="brandkit-close">ESC</button>
+      </div>
+      <div class="brandkit-body">
+        <span class="mono-blue">CLICK ANY SWATCH TO COPY HEX</span>
+        <div class="swatch-grid">
+          <button type="button" class="swatch-card" data-hex="#070910"><i style="background:#070910"></i><strong>Obsidian</strong><span>#070910</span></button>
+          <button type="button" class="swatch-card" data-hex="#2563FF"><i style="background:#2563FF"></i><strong>Cyber Blue</strong><span>#2563FF</span></button>
+          <button type="button" class="swatch-card" data-hex="#FF2A3B"><i style="background:#FF2A3B"></i><strong>HUD Crimson</strong><span>#FF2A3B</span></button>
+          <button type="button" class="swatch-card" data-hex="#4ADE80"><i style="background:#4ADE80"></i><strong>Bio Emerald</strong><span>#4ADE80</span></button>
+        </div>
+        <div class="type-spec-list">
+          <div><span>Display</span><strong>Archivo 900 Italic</strong></div>
+          <div><span>Game HUD</span><strong>Chakra Petch 700</strong></div>
+          <div><span>Telemetry</span><strong>JetBrains Mono</strong></div>
+          <div><span>Interface</span><strong>Plus Jakarta Sans</strong></div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- #20 Player Controls / Keyboard Shortcuts Modal -->
+  <dialog class="cmd-dialog" id="shortcuts-dialog" aria-label="Player Controls and Secret Shortcuts">
+    <div class="cmd-shell">
+      <div class="cmd-input-wrap">
+        <span class="cmd-prefix">⌨</span>
+        <strong class="modal-head-title">PLAYER CONTROLS &amp; SECRETS</strong>
+        <button class="cmd-esc" type="button" id="shortcuts-close">ESC</button>
+      </div>
+      <div class="shortcuts-body">
+        <div class="shortcut-row"><kbd>Ctrl / ⌘ + K</kbd><span>Open Command Palette</span></div>
+        <div class="shortcut-row"><kbd>Shift + X</kbd><span>Toggle Blueprint X-Ray Wireframe Mode</span></div>
+        <div class="shortcut-row"><kbd>Shift + M</kbd><span>Toggle Matrix Code-Rain Background</span></div>
+        <div class="shortcut-row"><kbd>Shift + O</kbd><span>Launch Overdrive Confetti Fanfare</span></div>
+        <div class="shortcut-row"><kbd>?</kbd><span>Open / Close This Controls Guide</span></div>
+        <div class="shortcut-row"><kbd>Click Logo</kbd><span>3×2 Keycap Tile Shuffle Animation</span></div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- #19 Floating Back-to-Top Circular SVG Progress Button -->
+  <button class="scroll-top-ring" id="scroll-top-ring" type="button" aria-label="Back to top" hidden>
+    <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">
+      <circle cx="22" cy="22" r="19" class="ring-bg" />
+      <circle cx="22" cy="22" r="19" class="ring-fg" id="scroll-ring-fg" />
+    </svg>
+    <span class="ring-arrow" aria-hidden="true">↑</span>
+  </button>
+
+  <!-- #13 Achievement Unlocked Trophy Banner -->
+  <div class="trophy-popup" id="trophy-popup" role="status" aria-live="polite" hidden>
+    <span class="trophy-icon" aria-hidden="true">🏆</span>
+    <div>
+      <span class="trophy-kicker">ACHIEVEMENT UNLOCKED (<span id="trophy-count">1</span>/5)</span>
+      <strong class="trophy-name" id="trophy-name">LOGO SHUFFLER</strong>
+    </div>
+  </div>
+
+  <!-- HUD Toast Notification Container -->
+  <div class="hud-toast" id="hud-toast" role="status" aria-live="polite" hidden></div>
 
   <!-- GSAP 3 + ScrollTrigger for 60fps GPU-accelerated animations -->
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>

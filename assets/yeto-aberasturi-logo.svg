@@ -1,24 +1,30 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 68" fill="none" role="img" aria-label="YETO ABERASTURI">
-  <defs>
-    <linearGradient id="yaBlue" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#5C8DFF"/>
-      <stop offset="100%" stop-color="#2563FF"/>
-    </linearGradient>
-  </defs>
-  <!-- Interlocked Geometric YA Typographic Ligature -->
-  <g>
-    <!-- Y left arm + stem -->
-    <path d="M6 12H18L27 30L36 12H48L32 41V56H22V41L6 12Z" fill="#F8FAFC"/>
-    <!-- Interlocked A rising from Y's right diagonal -->
-    <path d="M40 12H51L68 56H57L53 45H39L43 36H49.5L45.5 24.5L36 45H32L40 12Z" fill="url(#yaBlue)"/>
-    <!-- Signature Crimson Diagonal Slash Accent -->
-    <path d="M35 38L56 33L54 40.5L33 45.5L35 38Z" fill="#FF2A3B"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 76" fill="none" role="img" aria-label="YETO ABERASTURI">
+  <!-- 3x2 Keycap Tile Mark (Y E T / O A ↗) -->
+  <g transform="translate(4, 6)">
+    <!-- Row 1 -->
+    <rect x="0" y="0" width="28" height="28" rx="6" fill="#F4F3EE"/>
+    <text x="14" y="19" text-anchor="middle" fill="#0B0E16" font-family="'Archivo', sans-serif" font-weight="800" font-size="14">Y</text>
+
+    <rect x="33" y="0" width="28" height="28" rx="6" fill="#F4F3EE"/>
+    <text x="47" y="19" text-anchor="middle" fill="#0B0E16" font-family="'Archivo', sans-serif" font-weight="800" font-size="14">E</text>
+
+    <rect x="66" y="0" width="28" height="28" rx="6" fill="#F4F3EE"/>
+    <text x="80" y="19" text-anchor="middle" fill="#0B0E16" font-family="'Archivo', sans-serif" font-weight="800" font-size="14">T</text>
+
+    <!-- Row 2 -->
+    <rect x="0" y="33" width="28" height="28" rx="6" fill="#F4F3EE"/>
+    <text x="14" y="52" text-anchor="middle" fill="#0B0E16" font-family="'Archivo', sans-serif" font-weight="800" font-size="14">O</text>
+
+    <rect x="33" y="33" width="28" height="28" rx="6" fill="#2563FF"/>
+    <text x="47" y="52" text-anchor="middle" fill="#FFFFFF" font-family="'Archivo', sans-serif" font-weight="800" font-size="14">A</text>
+
+    <rect x="66" y="33" width="28" height="28" rx="6" fill="#FF2A3B"/>
+    <path d="M75 52L85 42M85 42H77M85 42V50" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
-  <!-- Typographic Lockup: YETO / ABERASTURI -->
-  <g transform="translate(82, 0)">
-    <text x="0" y="37" fill="#F8FAFC" font-family="'Archivo', 'Arial Black', sans-serif" font-weight="900" font-style="italic" font-size="36" letter-spacing="-1.5">YETO</text>
-    <text x="103" y="21" fill="#5C8DFF" font-family="'JetBrains Mono', monospace" font-weight="700" font-size="11">®</text>
-    <rect x="1" y="47" width="16" height="3" rx="1.5" fill="#FF2A3B"/>
-    <text x="23" y="53" fill="#94A3B8" font-family="'Chakra Petch', sans-serif" font-weight="700" font-size="12.5" letter-spacing="4.2">ABERASTURI</text>
+
+  <!-- Unified Typography Wordmark -->
+  <g transform="translate(114, 0)">
+    <text x="0" y="37" fill="#F8FAFC" font-family="'Archivo', sans-serif" font-weight="900" font-size="30" letter-spacing="2">YETO</text>
+    <text x="0" y="59" fill="#94A3B8" font-family="'Archivo', sans-serif" font-weight="700" font-size="13.5" letter-spacing="3.2">ABERASTURI</text>
   </g>
 </svg>
