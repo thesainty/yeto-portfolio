@@ -3585,45 +3585,71 @@ function initContactForm() {
     if (uplinkReadout) uplinkReadout.textContent = "TRANSMITTING PACKET TO GMAIL RELAY...";
 
     try {
-      // Use FormData (same working format as your resume — avoids CORS preflight hang) + strict 10s timeout
+      const isLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+
+      // Build FormData for FormSubmit direct Gmail relay
       const fd = new FormData(form);
       fd.set("_subject", `New Portfolio Inquiry (${projectType}) — ${name}`);
       fd.set("_replyto", email);
       fd.set("_template", "table");
       fd.set("_captcha", "false");
 
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 10000);
+      const sendFormSubmit = async () => {
+        const controller = new AbortController();
+        const tid = setTimeout(() => controller.abort(), 25000);
+        try {
+          const res = await fetch("https://formsubmit.co/ajax/yeto.aberasturi@gmail.com", {
+            method: "POST",
+            headers: { Accept: "application/json" },
+            body: fd,
+            signal: controller.signal,
+          });
+          clearTimeout(tid);
+          const data = await res.json().catch(() => ({}));
+          return { ok: res.ok, data };
+        } catch {
+          clearTimeout(tid);
+          return { ok: false, data: {} };
+        }
+      };
 
-      const mailRes = await fetch("https://formsubmit.co/ajax/yeto.aberasturi@gmail.com", {
-        method: "POST",
-        headers: { Accept: "application/json" },
-        body: fd,
-        signal: controller.signal,
-      });
-      clearTimeout(timeoutId);
+      let delivered = false;
+      let needsActivate = false;
 
-      if (txFill) txFill.style.width = "82%";
-      const mailData = await mailRes.json().catch(() => ({}));
-
-      if (!["localhost", "127.0.0.1"].includes(window.location.hostname)) {
+      if (!isLocal) {
+        // Primary on live Netlify: instant native Netlify Forms POST (<300ms, never times out)
         const encoded = new URLSearchParams(new FormData(form)).toString();
-        fetch("/", {
+        const netlifyRes = await fetch("/", {
           method: "POST",
           headers: { "Content-Type": "application/x-www-form-urlencoded" },
           body: encoded,
-        }).catch(() => {});
+        });
+        if (txFill) txFill.style.width = "75%";
+        if (netlifyRes.ok) delivered = true;
+
+        // Fire FormSubmit Gmail relay in background (never blocks or times out the UI)
+        sendFormSubmit().then((fs) => {
+          if (fs.ok && String(fs.data?.message || "").toLowerCase().includes("activate")) {
+            statusEl.textContent =
+              "Saved! Also check yeto.aberasturi@gmail.com to click FormSubmit's one-time activation link.";
+          }
+        });
+      } else {
+        // Local preview: await FormSubmit directly
+        const fs = await sendFormSubmit();
+        if (txFill) txFill.style.width = "85%";
+        delivered = fs.ok;
+        needsActivate = String(fs.data?.message || "").toLowerCase().includes("activate");
       }
 
-      if (mailRes.ok && (mailData.success === "true" || mailData.success === true || mailRes.status === 200)) {
+      if (delivered) {
         if (txFill) txFill.style.width = "100%";
         playHudBlip(920, 0.1, "sine");
         statusEl.classList.add("is-success");
-        const needsActivate = String(mailData.message || "").toLowerCase().includes("activate");
         statusEl.textContent = needsActivate
           ? "Check yeto.aberasturi@gmail.com to click FormSubmit's one-time activation link!"
-          : "Transmission delivered straight to yeto.aberasturi@gmail.com!";
-        showHudToast("✓ TRANSMISSION SENT TO GMAIL");
+          : "Transmission received! Yeto will reply to your email shortly.";
+        showHudToast("✓ TRANSMISSION DELIVERED");
         if (uplinkReadout) uplinkReadout.textContent = "UPLINK COMPLETE · DELIVERED TO YETO ✓";
         form.reset();
         setTimeout(() => {
@@ -3632,20 +3658,18 @@ function initContactForm() {
             txFill.style.width = "0%";
           }
           updateSignalMeter();
-        }, 2400);
+        }, 2600);
       } else {
-        throw new Error(mailData.message || "Delivery failed");
+        throw new Error("Delivery failed");
       }
-    } catch (err) {
+    } catch {
       if (txProgress && txFill) {
         txProgress.hidden = true;
         txFill.style.width = "0%";
       }
       statusEl.classList.add("is-error");
       statusEl.textContent =
-        err && err.name === "AbortError"
-          ? "Mail server timed out — click 'Email Yeto Directly ↗' or try again."
-          : "Could not reach FormSubmit right now — click 'Email Yeto Directly ↗' to send immediately.";
+        "Could not send right now — click 'Email Yeto Directly ↗' to email immediately.";
     } finally {
       submitBtn.disabled = false;
       submitBtn.innerHTML = originalBtnHtml;
