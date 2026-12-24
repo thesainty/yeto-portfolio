@@ -3,22 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>YETO® — Creative Director | Design × Brand × Digital</title>
+  <title>YETO® // Creative Director, Graphic Designer &amp; App Developer</title>
   <meta
     name="description"
-    content="Creative portfolio of Jacinto 'Yeto' Aberasturi Jr. — Creative Director & Digital Creative in Cebu City specializing in graphic design, brand identity, and digital campaigns."
+    content="Dark-mode creative portfolio of Jacinto 'Yeto' Aberasturi Jr. — Creative Director, Graphic Designer, Digital Marketer, and Web/App Developer in Cebu City."
   />
-  <meta property="og:title" content="YETO® — Creative Director Portfolio" />
+  <meta property="og:title" content="YETO® // Creative Director &amp; App Developer" />
   <meta
     property="og:description"
-    content="Design × Brand × Digital — Creative portfolio of Jacinto 'Yeto' Aberasturi Jr., Cebu City."
+    content="Design × Brand × Digital × Code — Portfolio of Jacinto 'Yeto' Aberasturi Jr., Cebu City."
   />
-  <meta property="og:image" content="assets/hero-portrait.jpg" />
+  <meta property="og:image" content="assets/hero-portrait-dark.jpg" />
   <meta property="og:type" content="website" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,600;0,700;0,800;0,900;1,800;1,900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,700;0,900;1,800;1,900&family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
   <link rel="stylesheet" href="styles.css" />
@@ -26,35 +26,55 @@
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <!-- Header -->
+  <!-- Interactive Ambient Game-Grid & Particle Canvas -->
+  <canvas id="hud-canvas" class="hud-canvas" aria-hidden="true"></canvas>
+  <div class="cursor-glow" id="cursor-glow" aria-hidden="true"></div>
+
+  <!-- Tactical HUD Header -->
   <header class="site-header" id="top">
     <div class="container header-inner">
       <a class="brand-mark" href="#top" aria-label="YETO Home">
-        <svg class="brand-logo" width="34" height="28" viewBox="0 0 38 30" fill="none" aria-hidden="true">
+        <svg class="brand-logo" width="32" height="26" viewBox="0 0 38 30" fill="none" aria-hidden="true">
           <path
             d="M4 5L14.5 16.5V26M24.5 5L14.5 16.5M24.5 5L34 15.5"
-            stroke="#D12C2C"
+            stroke="#FF2A3B"
             stroke-width="5.2"
             stroke-linecap="round"
             stroke-linejoin="round"
           />
         </svg>
         <span class="brand-word">YETO<sup>®</sup></span>
+        <span class="hud-online-pill" aria-hidden="true">
+          <span class="led-dot"></span>ONLINE
+        </span>
       </a>
 
       <nav class="site-nav" aria-label="Primary navigation">
         <ul class="nav-list">
           <li><a href="#work">Work</a></li>
           <li><a href="#services">Services</a></li>
-          <li><a href="#about">About</a></li>
+          <li><a href="#about">Loadout</a></li>
+          <li><a href="#contact">Contact</a></li>
         </ul>
       </nav>
 
       <div class="header-actions">
-        <a class="btn-pill btn-red header-cta" href="#contact">
+        <button
+          class="sfx-toggle"
+          id="sfx-toggle"
+          type="button"
+          aria-pressed="false"
+          title="Toggle HUD Sound Effects"
+        >
+          <span class="sfx-dot" aria-hidden="true"></span>
+          <span id="sfx-label">SFX OFF</span>
+        </button>
+
+        <a class="btn-hud btn-red header-cta" href="#contact">
           <span>Let's Talk</span>
           <span class="btn-arrow" aria-hidden="true">↗</span>
         </a>
+
         <button
           class="menu-toggle"
           type="button"
@@ -70,167 +90,264 @@
 
     <div class="mobile-menu" id="mobile-menu" hidden>
       <div class="container mobile-menu-inner">
-        <a href="#work" class="mobile-link">Work</a>
-        <a href="#services" class="mobile-link">Services</a>
-        <a href="#about" class="mobile-link">About</a>
-        <a href="#contact" class="mobile-link mobile-link-red">Let's Talk ↗</a>
+        <a href="#work" class="mobile-link">01 // Work</a>
+        <a href="#services" class="mobile-link">02 // Services</a>
+        <a href="#about" class="mobile-link">03 // Loadout &amp; Resume</a>
+        <a href="#contact" class="mobile-link mobile-link-red">04 // Let's Talk ↗</a>
         <div class="mobile-meta">
           <a href="mailto:yeto.aberasturi@gmail.com">yeto.aberasturi@gmail.com</a>
-          <span>Cebu City, Philippines · 0926-22-33333</span>
+          <span>Cebu City, PH · 0926-22-33333</span>
         </div>
       </div>
     </div>
   </header>
 
   <main id="main">
-    <!-- Visual Hero Stage -->
+    <!-- Hero Stage (Dark-Mode Game Splash) -->
     <section class="hero" aria-labelledby="hero-title">
-      <div class="hero-blue-sweep" aria-hidden="true"></div>
+      <div class="hero-grid-floor" aria-hidden="true"></div>
+      <div class="hero-ambient-blue" aria-hidden="true"></div>
+      <div class="hero-ambient-red" aria-hidden="true"></div>
 
       <div class="container hero-stage">
         <div class="hero-copy">
-          <div class="hero-kicker animate-in" style="--delay: 0.05s">
-            <span>CREATIVE DIRECTOR</span>
+          <div class="hero-kicker gsap-hero">
+            <span class="mono-tag">PLAYER 01</span>
+            <span class="kicker-sep">//</span>
+            <span>CREATIVE DIRECTOR &amp; DEVELOPER</span>
             <span class="kicker-line" aria-hidden="true"></span>
           </div>
 
-          <h1 class="hero-headline animate-in" id="hero-title" style="--delay: 0.14s">
+          <h1 class="hero-headline gsap-hero" id="hero-title">
             PORTFOLIO
           </h1>
 
-          <p class="hero-disciplines animate-in" style="--delay: 0.22s">
+          <p class="hero-disciplines gsap-hero">
             <span>Design</span>
             <span class="red-x" aria-hidden="true">×</span>
             <span>Brand</span>
             <span class="red-x" aria-hidden="true">×</span>
             <span>Digital</span>
+            <span class="red-x" aria-hidden="true">×</span>
+            <span class="blue-text">Code</span>
           </p>
 
-          <p class="hero-intro animate-in" style="--delay: 0.3s">
-            I'm <strong>Jacinto "Yeto" Aberasturi Jr.</strong> — directing brand visuals, graphic design, and multi-channel digital campaigns for a five-company business group in Cebu City.
+          <p class="hero-intro gsap-hero">
+            I'm <strong>Jacinto "Yeto" Aberasturi Jr.</strong> — blending bold graphic direction, five-brand digital marketing, and full-stack web &amp; app development from Cebu City.
           </p>
 
-          <div class="hero-cta-row animate-in" style="--delay: 0.38s">
-            <a class="btn-pill btn-red btn-lg" href="#work">
-              <span>View Projects</span>
+          <div class="hero-cta-row gsap-hero">
+            <a class="btn-hud btn-red btn-lg" href="#work">
+              <span>Explore Quests</span>
               <span class="btn-arrow" aria-hidden="true">→</span>
             </a>
             <a
-              class="btn-pill btn-outline-dark"
-              href="https://yetoaberasturi.netlify.app/"
+              class="btn-hud btn-blue-outline btn-lg"
+              href="https://handyplaytherapy.com"
               target="_blank"
               rel="noopener noreferrer"
             >
-              <span>Interactive Resume ↗</span>
+              <span>HandyPlay App ↗</span>
             </a>
+          </div>
+
+          <div class="hero-hud-stats gsap-hero" aria-label="Quick telemetry">
+            <div class="hud-stat">
+              <span class="hud-stat-val"><span class="counter" data-target="5">5</span></span>
+              <span class="hud-stat-key">ACTIVE BRANDS</span>
+            </div>
+            <div class="hud-stat">
+              <span class="hud-stat-val"><span class="counter" data-target="25">25</span>+</span>
+              <span class="hud-stat-key">YRS EXPERIENCE</span>
+            </div>
+            <div class="hud-stat">
+              <span class="hud-stat-val">LVL 99</span>
+              <span class="hud-stat-key">META + CODE</span>
+            </div>
           </div>
         </div>
 
-        <div class="hero-visual animate-in" style="--delay: 0.2s">
-          <div class="portrait-stage" id="portrait-stage">
+        <div class="hero-visual gsap-hero-visual">
+          <div class="portrait-hud-frame" id="portrait-stage">
+            <span class="hud-corner tl" aria-hidden="true"></span>
+            <span class="hud-corner tr" aria-hidden="true"></span>
+            <span class="hud-corner bl" aria-hidden="true"></span>
+            <span class="hud-corner br" aria-hidden="true"></span>
+
             <img
-              src="assets/hero-portrait.jpg"
-              alt="Stylized portrait of Creative Director Jacinto Yeto Aberasturi Jr."
+              src="assets/hero-portrait-dark.jpg"
+              alt="Stylized 3/4 angle dark-mode portrait of Creative Director Jacinto Yeto Aberasturi Jr."
               class="hero-portrait-img"
               width="1200"
               height="900"
               fetchpriority="high"
             />
-            <div class="floating-chip chip-top" aria-hidden="true">
-              <span class="pulse-dot"></span>
-              <span>Cebu City, PH · Available</span>
+
+            <div class="hud-float float-top" aria-hidden="true">
+              <span class="pulse-led"></span>
+              <span>SERVER // CEBU CITY, PH</span>
             </div>
-            <div class="floating-chip chip-bottom" aria-hidden="true">
-              <strong>5 Brands</strong>
-              <span>1 Creative Desk</span>
+
+            <div class="hud-float float-bottom" aria-hidden="true">
+              <span class="float-label">CLASS</span>
+              <strong>CREATIVE DIRECTOR + DEV</strong>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Kinetic Marquee Band -->
+    <!-- Kinetic Neon Marquee -->
     <div class="marquee-band" aria-hidden="true">
       <div class="marquee-track">
         <div class="marquee-group">
+          <span>APP DEVELOPMENT &amp; CODING</span><span class="m-x">×</span>
           <span>BRAND IDENTITY</span><span class="m-x">×</span>
           <span>GRAPHIC DESIGN</span><span class="m-x">×</span>
           <span>DIGITAL CAMPAIGNS</span><span class="m-x">×</span>
           <span>META BUSINESS SUITE</span><span class="m-x">×</span>
-          <span>SHORT-FORM VIDEO</span><span class="m-x">×</span>
-          <span>AI VISUAL CREATION</span><span class="m-x">×</span>
+          <span>HANDYPLAYTHERAPY.COM</span><span class="m-x">×</span>
+          <span>VIDEO &amp; AI VISUALS</span><span class="m-x">×</span>
         </div>
         <div class="marquee-group">
+          <span>APP DEVELOPMENT &amp; CODING</span><span class="m-x">×</span>
           <span>BRAND IDENTITY</span><span class="m-x">×</span>
           <span>GRAPHIC DESIGN</span><span class="m-x">×</span>
           <span>DIGITAL CAMPAIGNS</span><span class="m-x">×</span>
           <span>META BUSINESS SUITE</span><span class="m-x">×</span>
-          <span>SHORT-FORM VIDEO</span><span class="m-x">×</span>
-          <span>AI VISUAL CREATION</span><span class="m-x">×</span>
+          <span>HANDYPLAYTHERAPY.COM</span><span class="m-x">×</span>
+          <span>VIDEO &amp; AI VISUALS</span><span class="m-x">×</span>
         </div>
       </div>
     </div>
 
-    <!-- Animated Highlights Strip -->
-    <section class="stats-strip" aria-label="Career highlights">
-      <div class="container stats-grid">
-        <div class="stat-card reveal">
-          <div class="stat-num"><span class="counter" data-target="5">0</span><span class="stat-accent">+</span></div>
-          <div class="stat-label">Active Brands Managed</div>
-          <p class="stat-sub">HESREAL Group across 5 distinct industries</p>
-        </div>
-        <div class="stat-card reveal" style="--reveal-delay: 0.08s">
-          <div class="stat-num"><span class="counter" data-target="25">0</span><span class="stat-accent">+</span></div>
-          <div class="stat-label">Years Business &amp; Creative</div>
-          <p class="stat-sub">Creative comms, sales, venture &amp; corporate work</p>
-        </div>
-        <div class="stat-card reveal" style="--reveal-delay: 0.16s">
-          <div class="stat-num"><span class="counter" data-target="100">0</span><span class="stat-accent">%</span></div>
-          <div class="stat-label">Meta Suite Command</div>
-          <p class="stat-sub">Synced calendars, boosted ads &amp; weekly insights</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Selected Work Visual Gallery -->
+    <!-- Selected Work Section -->
     <section class="section work-section" id="work" aria-labelledby="work-title">
       <div class="container">
-        <div class="section-head reveal">
+        <div class="section-head gsap-reveal">
           <div>
-            <div class="eyebrow">
-              <span>SELECTED WORK</span>
+            <div class="hud-eyebrow">
+              <span>01 // MISSION ARCHIVE</span>
               <span class="eyebrow-bar" aria-hidden="true"></span>
             </div>
-            <h2 class="section-title" id="work-title">Visual Showcase</h2>
+            <h2 class="section-title" id="work-title">Featured Builds &amp; Brands</h2>
           </div>
-
-          <div class="filter-bar" role="tablist" aria-label="Filter projects">
-            <button class="filter-pill is-active" type="button" role="tab" aria-selected="true" data-filter="all">All Work</button>
-            <button class="filter-pill" type="button" role="tab" aria-selected="false" data-filter="branding">Brand Systems</button>
-            <button class="filter-pill" type="button" role="tab" aria-selected="false" data-filter="digital">Digital Campaigns</button>
-            <button class="filter-pill" type="button" role="tab" aria-selected="false" data-filter="template">Editable Slot</button>
-          </div>
+          <p class="section-lead">
+            Live coded applications paired with compact logo facecards for my active brand &amp; digital campaign roster.
+          </p>
         </div>
 
-        <div class="work-grid" id="work-grid">
-          <!-- Rendered from app.js -->
+        <!-- Flagship Coded Apps Showcase -->
+        <div class="featured-apps-grid">
+          <article class="app-feature-card gsap-reveal">
+            <div class="app-feature-media">
+              <img
+                src="assets/project-handyplay.jpg"
+                alt="HandyPlay Therapy web application and mobile parent portal UI showcase"
+                class="app-feature-img"
+                loading="eager"
+              />
+              <span class="app-status-badge">
+                <span class="pulse-led"></span>LIVE WEB APP
+              </span>
+            </div>
+
+            <div class="app-feature-body">
+              <div class="app-meta-row">
+                <span class="mono-blue">FEATURED BUILD // APP &amp; WEB DEV</span>
+                <span class="mono-muted">handyplaytherapy.com</span>
+              </div>
+              <h3 class="app-feature-title">HandyPlay Therapy Platform</h3>
+              <p class="app-feature-desc">
+                Full-stack therapy center management platform and parent portal engineered for real clinical operations — scheduling, staff/admin workflows, progress tracking, and automated document exports.
+              </p>
+
+              <div class="tech-pills">
+                <span>React 19</span>
+                <span>TypeScript</span>
+                <span>Tailwind CSS</span>
+                <span>Supabase</span>
+                <span>Firebase</span>
+                <span>Netlify Functions</span>
+              </div>
+
+              <div class="app-feature-actions">
+                <a
+                  class="btn-hud btn-red"
+                  href="https://handyplaytherapy.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span>Launch HandyPlay ↗</span>
+                </a>
+                <button class="btn-hud btn-ghost" type="button" data-project-id="handyplay-app">
+                  Inspect Specs
+                </button>
+              </div>
+            </div>
+          </article>
+
+          <!-- Secondary Coded Build Strip -->
+          <article class="mini-code-card gsap-reveal">
+            <div class="mini-code-left">
+              <span class="mono-blue">SIDE QUEST // INTERACTIVE WEB BUILD</span>
+              <h3>8-Bit RPG Interactive Resume</h3>
+              <p>
+                Playable retro-game resume site with sound effects, custom canvas mini-game ("Yeto Jump"), and executive deck switcher hosted on Netlify.
+              </p>
+            </div>
+            <div class="mini-code-actions">
+              <a
+                class="btn-hud btn-blue-outline"
+                href="https://yetoaberasturi.netlify.app/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span>Play Live Resume ↗</span>
+              </a>
+            </div>
+          </article>
+        </div>
+
+        <!-- Brand Systems & Digital Campaigns: Small Logo Facecards -->
+        <div class="roster-block">
+          <div class="roster-head gsap-reveal">
+            <div>
+              <div class="hud-eyebrow">
+                <span>BRAND SYSTEMS &amp; DIGITAL CAMPAIGNS</span>
+                <span class="eyebrow-bar" aria-hidden="true"></span>
+              </div>
+              <h3 class="roster-title">Active Brand Roster <span class="mono-muted">(Logo Facecards)</span></h3>
+            </div>
+
+            <div class="filter-bar" role="tablist" aria-label="Filter brand facecards">
+              <button class="filter-pill is-active" type="button" role="tab" aria-selected="true" data-filter="all">All (7)</button>
+              <button class="filter-pill" type="button" role="tab" aria-selected="false" data-filter="branding">Brand Systems</button>
+              <button class="filter-pill" type="button" role="tab" aria-selected="false" data-filter="digital">Digital Campaigns</button>
+              <button class="filter-pill" type="button" role="tab" aria-selected="false" data-filter="template">Editable Slot</button>
+            </div>
+          </div>
+
+          <div class="facecard-grid" id="facecard-grid">
+            <!-- Compact logo facecards rendered from app.js -->
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- Services Visual Cards -->
+    <!-- Services Section (Skill Tree) -->
     <section class="section services-section" id="services" aria-labelledby="services-title">
       <div class="container">
-        <div class="section-head reveal">
+        <div class="section-head gsap-reveal">
           <div>
-            <div class="eyebrow">
-              <span>CAPABILITIES</span>
+            <div class="hud-eyebrow">
+              <span>02 // SKILL TREE</span>
               <span class="eyebrow-bar" aria-hidden="true"></span>
             </div>
-            <h2 class="section-title" id="services-title">What I Create</h2>
+            <h2 class="section-title" id="services-title">Services &amp; Capabilities</h2>
           </div>
           <p class="section-lead">
-            Visual systems built to catch attention fast and convert real audiences across print, social, and web.
+            From brand visuals and Meta campaigns to custom full-stack web apps — one creative &amp; technical desk.
           </p>
         </div>
 
@@ -240,72 +357,83 @@
       </div>
     </section>
 
-    <!-- About & Resume Bento -->
+    <!-- About & Resume Section (Character Loadout) -->
     <section class="section about-section" id="about" aria-labelledby="about-title">
       <div class="container">
-        <div class="section-head reveal">
+        <div class="section-head gsap-reveal">
           <div>
-            <div class="eyebrow">
-              <span>BEHIND THE DESK</span>
+            <div class="hud-eyebrow">
+              <span>03 // CHARACTER LOADOUT</span>
               <span class="eyebrow-bar" aria-hidden="true"></span>
             </div>
             <h2 class="section-title" id="about-title">About Yeto</h2>
           </div>
         </div>
 
-        <div class="about-bento">
-          <!-- Bio Card -->
-          <div class="bento-card bento-bio reveal">
-            <div class="bio-badge">Jacinto "Yeto" Aberasturi Jr. · Cebu City, PH</div>
-            <h3 class="bio-headline">Creative craft backed by sales, entrepreneurship, and psychology.</h3>
+        <div class="loadout-bento">
+          <!-- Bio Panel -->
+          <div class="hud-panel panel-bio gsap-reveal">
+            <span class="mono-pill">JACINTO "YETO" ABERASTURI JR. · CEBU CITY, PH</span>
+            <h3 class="bio-headline">Graphic editor, web designer, and creative strategist built for real business results.</h3>
             <p class="bio-copy">
-              Currently directing visual content for five distinct companies under <strong>HESREAL Group of Companies</strong> — heavy equipment rental, 24/7 emergency towing, sand &amp; aggregates, bulk commercial diesel, and warehouse real estate.
+              I lead multi-brand visual content and Meta Business Suite operations for five companies under <strong>HESREAL Group of Companies</strong> — spanning heavy equipment rental, 24/7 towing, sand &amp; aggregates, bulk commercial diesel, and commercial warehouse leasing — while also building modern web applications like <strong>HandyPlay Therapy</strong>.
             </p>
             <p class="bio-copy">
-              Before leading multi-brand creative communications, I co-founded an agri-biotech venture (<strong>Applied Bio-Solutions / Hosaku</strong>) and built a track record in corporate sales, business development, HR, and enterprise SAP migration.
+              My creative work is backed by years in entrepreneurship (Co-Founder of <strong>Applied Bio-Solutions / Hosaku</strong>), corporate sales, business development, HR, and enterprise SAP migration — grounded in a <strong>BS in Psychology</strong> from the University of San Carlos.
             </p>
-            <div class="bio-links">
-              <a class="btn-pill btn-blue" href="https://yetoaberasturi.netlify.app/" target="_blank" rel="noopener noreferrer">
-                <span>Full Interactive Resume ↗</span>
+            <div class="bio-actions">
+              <a class="btn-hud btn-blue" href="https://yetoaberasturi.netlify.app/" target="_blank" rel="noopener noreferrer">
+                <span>Interactive Resume ↗</span>
               </a>
-              <a class="btn-pill btn-outline-dark" href="https://www.facebook.com/Yeto.Ph" target="_blank" rel="noopener noreferrer">
+              <a class="btn-hud btn-ghost" href="https://www.facebook.com/Yeto.Ph" target="_blank" rel="noopener noreferrer">
                 <span>fb.com/Yeto.Ph</span>
               </a>
             </div>
           </div>
 
-          <!-- Stack & Education Visual Cards -->
-          <div class="bento-side">
-            <div class="bento-card bento-stack reveal" style="--reveal-delay: 0.08s">
-              <h3 class="bento-label">Daily Creative Stack</h3>
-              <div class="tool-chips">
-                <span class="tool-chip is-primary">Canva Pro</span>
-                <span class="tool-chip is-primary">CapCut</span>
-                <span class="tool-chip is-primary">Meta Business Suite</span>
-                <span class="tool-chip is-primary">AI Image Prompting</span>
-                <span class="tool-chip">Logo &amp; Vector Marks</span>
-                <span class="tool-chip">Photo Restoration</span>
-                <span class="tool-chip">Photography</span>
-                <span class="tool-chip">Web &amp; Netlify</span>
+          <!-- Skill Bars & Education -->
+          <div class="loadout-side">
+            <div class="hud-panel panel-stats gsap-reveal">
+              <h3 class="panel-heading">Core Stat Bars</h3>
+              <div class="skill-bars" id="skill-bars">
+                <div class="skill-bar-row">
+                  <div class="skill-bar-top"><span>Graphic Design &amp; Brand Systems</span><span>96%</span></div>
+                  <div class="bar-track"><div class="bar-fill" data-level="96"></div></div>
+                </div>
+                <div class="skill-bar-row">
+                  <div class="skill-bar-top"><span>Meta Business Suite &amp; Campaigns</span><span>95%</span></div>
+                  <div class="bar-track"><div class="bar-fill" data-level="95"></div></div>
+                </div>
+                <div class="skill-bar-row">
+                  <div class="skill-bar-top"><span>App Development &amp; Web Coding</span><span>90%</span></div>
+                  <div class="bar-track"><div class="bar-fill is-red" data-level="90"></div></div>
+                </div>
+                <div class="skill-bar-row">
+                  <div class="skill-bar-top"><span>Short-Form Video &amp; AI Visuals</span><span>94%</span></div>
+                  <div class="bar-track"><div class="bar-fill" data-level="94"></div></div>
+                </div>
               </div>
             </div>
 
-            <div class="bento-card bento-edu reveal" style="--reveal-delay: 0.14s">
-              <div class="edu-pill">1994 – 1999 · Education</div>
-              <h3 class="edu-degree">BS in Psychology</h3>
+            <div class="hud-panel panel-edu gsap-reveal">
+              <span class="mono-blue">EDUCATION // 1994 – 1999</span>
+              <h3 class="edu-title">BS in Psychology</h3>
               <p class="edu-school">University of San Carlos · Cebu City</p>
               <p class="edu-note">
-                Behavioral psychology applied to visual hierarchy, trust-building, and conversion-ready design.
+                Behavioral psychology applied to visual hierarchy, user interfaces, trust-building, and conversion copy.
               </p>
             </div>
           </div>
 
-          <!-- Experience Timeline Card -->
-          <div class="bento-card bento-exp reveal" style="--reveal-delay: 0.1s">
+          <!-- Quest Log / Experience Timeline -->
+          <div class="hud-panel panel-exp gsap-reveal">
             <div class="exp-header">
-              <h3 class="bento-label">Experience Timeline</h3>
+              <div>
+                <span class="mono-blue">CAREER QUEST LOG</span>
+                <h3 class="panel-heading">Experience Timeline</h3>
+              </div>
               <button
-                class="btn-pill btn-sm-ghost"
+                class="btn-hud btn-sm"
                 id="toggle-earlier-roles"
                 type="button"
                 aria-expanded="false"
@@ -321,49 +449,47 @@
       </div>
     </section>
 
-    <!-- Contact Section -->
+    <!-- Contact Console -->
     <section class="section contact-section" id="contact" aria-labelledby="contact-title">
-      <div class="contact-bg-glow" aria-hidden="true"></div>
       <div class="container contact-grid">
-        <div class="contact-left reveal">
-          <div class="eyebrow eyebrow-light">
-            <span>START A PROJECT</span>
+        <div class="contact-left gsap-reveal">
+          <div class="hud-eyebrow">
+            <span>04 // TRANSMISSION CONSOLE</span>
             <span class="eyebrow-bar" aria-hidden="true"></span>
           </div>
           <h2 class="contact-headline" id="contact-title">
-            LET'S MAKE<br />IT BOLD<span class="red-dot">.</span>
+            READY TO<br />PLAYER UP<span class="red-dot">?</span>
           </h2>
           <p class="contact-copy">
-            Looking for brand identity, standout social graphics, short-form reels, or a reliable Meta Business Suite creative lead? Let's talk.
+            Need a bold brand identity, high-converting digital campaigns, or a custom web application built and deployed? Send a transmission directly.
           </p>
 
           <div class="contact-buttons">
-            <a class="btn-pill btn-red btn-lg" href="mailto:yeto.aberasturi@gmail.com?subject=Project%20Inquiry%20%E2%80%94%20YETO%20Portfolio">
-              <span>Email Yeto Directly</span>
-              <span class="btn-arrow" aria-hidden="true">↗</span>
+            <a class="btn-hud btn-red btn-lg" href="mailto:yeto.aberasturi@gmail.com?subject=Project%20Inquiry%20%E2%80%94%20YETO%20Portfolio">
+              <span>Email Yeto Directly ↗</span>
             </a>
-            <button class="btn-pill btn-glass" type="button" id="copy-email-btn" data-email="yeto.aberasturi@gmail.com">
+            <button class="btn-hud btn-ghost btn-lg" type="button" id="copy-email-btn" data-email="yeto.aberasturi@gmail.com">
               Copy Email
             </button>
           </div>
 
-          <div class="contact-cards-mini">
-            <div class="mini-info">
-              <span>Direct Email</span>
+          <div class="contact-telemetry">
+            <div class="tel-box">
+              <span>INBOX</span>
               <strong>yeto.aberasturi@gmail.com</strong>
             </div>
-            <div class="mini-info">
-              <span>Mobile / Hotline</span>
+            <div class="tel-box">
+              <span>HOTLINE</span>
               <strong><a href="tel:+639262233333">0926-22-33333</a></strong>
             </div>
-            <div class="mini-info">
-              <span>Base</span>
-              <strong>Cebu City, Philippines</strong>
+            <div class="tel-box">
+              <span>LIVE APP</span>
+              <strong><a href="https://handyplaytherapy.com" target="_blank" rel="noopener noreferrer">handyplaytherapy.com</a></strong>
             </div>
           </div>
         </div>
 
-        <div class="contact-form-card reveal" style="--reveal-delay: 0.1s">
+        <div class="hud-panel contact-form-panel gsap-reveal">
           <form
             class="contact-form"
             name="portfolio-contact"
@@ -390,13 +516,13 @@
             </div>
 
             <div class="form-field">
-              <label for="project-type">What do you need?</label>
+              <label for="project-type">Mission Type</label>
               <select id="project-type" name="projectType">
+                <option value="App Development & Coding">App Development &amp; Web Coding</option>
                 <option value="Brand Identity">Brand Identity &amp; Logo System</option>
                 <option value="Graphic Design">Graphic Design &amp; Collateral</option>
                 <option value="Digital Campaigns">Digital Campaigns &amp; Meta Suite</option>
                 <option value="Video & AI Visuals">Short-Form Video &amp; AI Visuals</option>
-                <option value="Other">Collaboration / Full-Time Role</option>
               </select>
             </div>
 
@@ -407,13 +533,12 @@
                 name="message"
                 rows="4"
                 required
-                placeholder="Share your brand, goals, or timeline..."
+                placeholder="Tell me about your brand, app idea, or timeline..."
               ></textarea>
             </div>
 
-            <button class="btn-pill btn-blue btn-full" type="submit" id="submit-btn">
-              <span>Send Message</span>
-              <span class="btn-arrow" aria-hidden="true">→</span>
+            <button class="btn-hud btn-blue btn-full" type="submit" id="submit-btn">
+              <span>Transmit Inquiry →</span>
             </button>
 
             <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
@@ -428,37 +553,43 @@
     <div class="container footer-inner">
       <div class="footer-brand-wrap">
         <span class="footer-brand">YETO<sup>®</sup></span>
-        <span class="footer-copy">© <span id="year"></span> Jacinto "Yeto" Aberasturi Jr. · Cebu City</span>
+        <span class="footer-copy">© <span id="year"></span> Jacinto "Yeto" Aberasturi Jr. · Cebu City, PH</span>
       </div>
       <div class="footer-links">
         <a href="#work">Work</a>
         <a href="#services">Services</a>
-        <a href="#about">About</a>
+        <a href="#about">Loadout</a>
         <a href="#contact">Contact</a>
-        <a href="#top" class="footer-top">Back to Top ↑</a>
+        <a href="#top" class="footer-top">Top ↑</a>
       </div>
     </div>
   </footer>
 
-  <!-- Visual Case Study Modal -->
+  <!-- Mission Detail Modal -->
   <dialog class="project-dialog" id="project-dialog" aria-labelledby="dialog-title">
-    <div class="dialog-visual-wrap" id="dialog-visual-wrap">
-      <img id="dialog-img" src="" alt="" class="dialog-img" />
-      <button class="dialog-close" type="button" id="dialog-close" aria-label="Close project">✕</button>
-    </div>
-    <div class="dialog-body">
-      <div class="dialog-meta" id="dialog-category"></div>
-      <h3 class="dialog-title" id="dialog-title"></h3>
-      <p class="dialog-role" id="dialog-role"></p>
-      <p class="dialog-summary" id="dialog-summary"></p>
+    <div class="dialog-shell">
+      <div class="dialog-head">
+        <span class="mono-blue" id="dialog-category"></span>
+        <button class="dialog-close" type="button" id="dialog-close" aria-label="Close modal">✕</button>
+      </div>
+      <div class="dialog-body">
+        <h3 class="dialog-title" id="dialog-title"></h3>
+        <p class="dialog-role" id="dialog-role"></p>
+        <p class="dialog-summary" id="dialog-summary"></p>
 
-      <h4 class="dialog-subhead">Key Deliverables</h4>
-      <ul class="dialog-deliverables" id="dialog-deliverables"></ul>
+        <h4 class="dialog-subhead">Deliverables &amp; Scope</h4>
+        <ul class="dialog-deliverables" id="dialog-deliverables"></ul>
 
-      <div class="dialog-actions" id="dialog-actions"></div>
+        <p class="dialog-logo-tip" id="dialog-logo-tip" hidden></p>
+
+        <div class="dialog-actions" id="dialog-actions"></div>
+      </div>
     </div>
   </dialog>
 
+  <!-- GSAP 3 + ScrollTrigger for 60fps GPU-accelerated animations -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
   <script src="app.js" defer></script>
 </body>
 </html>

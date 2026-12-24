@@ -1,26 +1,46 @@
 /* ==========================================================================
-   YETO® Portfolio — Visual Content, Motion & Interactions
-   Edit PROJECTS, SERVICES, and EXPERIENCE below to update your site anytime.
+   YETO® Dark-Mode Game-Theme Portfolio — Data, GSAP Motion & HUD Interactions
+   Drop brand logo PNGs/SVGs into assets/logos/ using the filenames listed below.
    ========================================================================== */
 
-const PROJECTS = [
+const FEATURED_APPS = {
+  "handyplay-app": {
+    title: "HandyPlay Therapy Platform",
+    categoryLabel: "APP DEVELOPMENT & CODING · LIVE",
+    year: "2026",
+    role: "Creator, UI Designer & Full-Stack Developer",
+    summary:
+      "Full-stack therapy center management platform and parent portal built for real-world clinical operations — scheduling, parent portal access, staff/admin workflows, and automated PDF/DOCX exports.",
+    deliverables: [
+      "React 19 + TypeScript + Tailwind CSS responsive web application",
+      "Supabase database & Firebase integration with Netlify Functions",
+      "Parent Portal, Staff/Admin workflows & automated document generation",
+    ],
+    liveUrl: "https://handyplaytherapy.com",
+    liveLabel: "Launch handyplaytherapy.com ↗",
+    logoTip: "",
+  },
+};
+
+const BRAND_FACECARDS = [
   {
     id: "hesreal-equipment",
     title: "HESREAL Equipment Rental",
     category: "branding",
-    badge: "Heavy Equipment · B2B",
+    categoryLabel: "Brand Systems · Heavy Equipment",
     year: "2025 – Present",
     role: "Creative Communications · HESREAL Group",
-    image: "assets/project-hesreal.jpg",
-    featured: true,
+    monogram: "HE",
+    logoImage: "",
+    logoSlotHint: "assets/logos/hesreal.png",
+    shortSub: "Catalogs · Spec Sheets · Reels",
     summary:
-      "Fleet spec sheets, rental catalogs, and equipment showcase reels engineered for B2B contractors and logistics teams in Cebu.",
+      "Visual direction and social content system for heavy equipment rentals serving contractors and project logistics teams in Cebu.",
     deliverables: [
       "Fleet specification sheets & rental catalogs",
-      "Operator demos & heavy equipment showcase reels",
-      "Consistent brand templates via Meta Business Suite",
+      "Operator demos & equipment showcase reels",
+      "Consistent Facebook & Instagram templates via Meta Business Suite",
     ],
-    tags: ["Catalogs", "Spec Sheets", "Reels"],
     liveUrl: "https://www.facebook.com/hesrealequipment",
     liveLabel: "Visit Facebook Page ↗",
   },
@@ -28,19 +48,20 @@ const PROJECTS = [
     id: "aplus-towing",
     title: "A-Plus Towing Services",
     category: "digital",
-    badge: "24/7 Emergency Ops",
+    categoryLabel: "Digital Campaigns · 24/7 Ops",
     year: "2025 – Present",
     role: "Creative Communications · HESREAL Group",
-    image: "assets/project-aplus.jpg",
-    featured: false,
+    monogram: "A+",
+    logoImage: "",
+    logoSlotHint: "assets/logos/aplus.png",
+    shortSub: "Hotline Posters · Meta Ads · Reels",
     summary:
-      "High-contrast 24/7 hotline posters, rescue spotlights, and boosted local Meta campaigns built for instant roadside response.",
+      "High-contrast 24/7 hotline posters, rescue spotlights, and geotargeted Meta ads built for instant roadside response.",
     deliverables: [
       "24/7 emergency hotline graphics & trust badges",
-      "Roadside rescue videos & rapid-response reels",
+      "Roadside rescue spotlight videos",
       "Geotargeted Meta ads across Cebu & Visayas",
     ],
-    tags: ["Hotline Posters", "Meta Ads", "Reels"],
     liveUrl: "https://www.facebook.com/aplustowingservices",
     liveLabel: "Visit Facebook Page ↗",
   },
@@ -48,19 +69,20 @@ const PROJECTS = [
     id: "rockmaster-dev",
     title: "Rockmaster Dev Corp",
     category: "branding",
-    badge: "Sand & Aggregates",
+    categoryLabel: "Brand Systems · Aggregates",
     year: "2025 – Present",
     role: "Creative Communications · HESREAL Group",
-    image: "assets/project-rockmaster.jpg",
-    featured: false,
+    monogram: "RM",
+    logoImage: "",
+    logoSlotHint: "assets/logos/rockmaster.png",
+    shortSub: "Price Charts · Infographics",
     summary:
       "Structured bulk aggregate promos, grade spec infographics, and convoy showcases for construction supply buyers.",
     deliverables: [
       "Bulk aggregate pricing charts & promos",
-      "Material grade specification infographics",
+      "Grade specification infographics",
       "Stockpile updates & logistics photography",
     ],
-    tags: ["Price Charts", "Infographics", "Photo"],
     liveUrl: "https://www.facebook.com/RockmasterDevCorp",
     liveLabel: "Visit Facebook Page ↗",
   },
@@ -68,11 +90,13 @@ const PROJECTS = [
     id: "pump-n-go",
     title: "Pump n' Go Fuel Supply",
     category: "digital",
-    badge: "Bulk Commercial Fuel",
+    categoryLabel: "Digital Campaigns · Bulk Fuel",
     year: "2025 – Present",
     role: "Creative Communications · HESREAL Group",
-    image: "assets/project-pumpngo.jpg",
-    featured: false,
+    monogram: "PG",
+    logoImage: "",
+    logoSlotHint: "assets/logos/pumpngo.png",
+    shortSub: "Diesel Sheets · Delivery Banners",
     summary:
       "Direct B2B commercial diesel rate sheets, fleet fueling promos, and safety compliance visuals for transport clients.",
     deliverables: [
@@ -80,7 +104,6 @@ const PROJECTS = [
       "Fleet refueling campaign graphics",
       "Scheduled multi-channel Meta publishing",
     ],
-    tags: ["Diesel Sheets", "Delivery Banners"],
     liveUrl: "https://www.facebook.com/PumpnGoFuel",
     liveLabel: "Visit Facebook Page ↗",
   },
@@ -88,19 +111,20 @@ const PROJECTS = [
     id: "spacedepot-ph",
     title: "SpaceDepot.ph Real Estate",
     category: "digital",
-    badge: "Commercial Warehousing",
+    categoryLabel: "Digital Campaigns · Warehousing",
     year: "2025 – Present",
     role: "Creative Communications · HESREAL Group",
-    image: "assets/project-spacedepot.jpg",
-    featured: false,
+    monogram: "SD",
+    logoImage: "",
+    logoSlotHint: "assets/logos/spacedepot.png",
+    shortSub: "Listings · Site Tours · Maps",
     summary:
       "Commercial warehouse leasing listings, property walkthrough videos, site maps, and tenant acquisition campaigns.",
     deliverables: [
-      "Warehouse listing cards & lease highlight decks",
-      "Site tour videos & location map graphics",
+      "Warehouse listing graphics & lease decks",
+      "Site tour videos & location maps",
       "Lead-generation Meta campaign management",
     ],
-    tags: ["Listings", "Site Tours", "Maps"],
     liveUrl: "https://www.facebook.com/spacedepot.ph",
     liveLabel: "Visit Facebook Page ↗",
   },
@@ -108,38 +132,40 @@ const PROJECTS = [
     id: "abs-hosaku",
     title: "Applied Bio-Solutions (Hosaku)",
     category: "branding",
-    badge: "Agri-Biotech Venture",
+    categoryLabel: "Brand Systems · Agri-Biotech",
     year: "2015 – 2023",
     role: "Co-Founder / Sales & Marketing Head",
-    image: "assets/project-hosaku.jpg",
-    featured: false,
+    monogram: "HS",
+    logoImage: "",
+    logoSlotHint: "assets/logos/hosaku.png",
+    shortSub: "Positioning · Education · Venture",
     summary:
       "Brand positioning, farmer education materials, and nationwide dealer outreach for Hosaku microbial inoculant.",
     deliverables: [
       "Product positioning & farmer field guides",
-      "Dealer pitch decks & trade partnership collateral",
+      "Dealer pitch decks & trade collateral",
       "Sustainable agriculture brand storytelling",
     ],
-    tags: ["Positioning", "Venture", "Education"],
     liveUrl: "https://www.facebook.com/ABSHosaku",
     liveLabel: "Visit Facebook Page ↗",
   },
   {
     id: "editable-slot-01",
-    title: "Next Case Study [Editable Slot]",
+    title: "Add New Brand [Editable Slot]",
     category: "template",
-    badge: "Editable Placeholder",
+    categoryLabel: "Editable Facecard",
     year: "Add Year",
-    role: "Drop in your next branding or design project",
-    image: "",
-    featured: false,
+    role: "Drop logo in assets/logos/ & edit in app.js",
+    monogram: "+",
+    logoImage: "",
+    logoSlotHint: "",
+    shortSub: "Click for quick setup instructions",
     summary:
-      "Ready-to-edit project slot. Drop an image into assets/ and update this item in app.js — no invented clients or fake metrics.",
+      "Editable brand facecard slot. Drop your client's logo into assets/logos/ and update this entry in app.js.",
     deliverables: [
-      "Add your real project deliverables here",
-      "Attach a live link, Canva deck, or Behance showcase",
+      "Replace with real project deliverables",
+      "Add Facebook, Instagram, or live website URL",
     ],
-    tags: ["Editable Slot", "Ready for Upload"],
     liveUrl: "",
     liveLabel: "",
   },
@@ -147,28 +173,52 @@ const PROJECTS = [
 
 const SERVICES = [
   {
+    tier: "TIER S // CODE",
+    title: "App Development & Coding",
+    desc: "Custom web apps, interactive portfolios, portals, and full-stack tools engineered from UI design to live Netlify & GitHub deployment.",
+    items: ["React, TypeScript & modern JS", "Supabase, Firebase & Netlify", "Interactive UI & dashboards"],
+    highlight: true,
+    icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>`,
+  },
+  {
+    tier: "TIER S // BRAND",
     title: "Brand Identity",
-    desc: "Distinctive marks and cohesive visual systems built to scale across single or multi-brand groups.",
-    items: ["Logo & vector marks", "Brand guidelines", "Multi-brand systems"],
-    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>`,
+    desc: "Distinctive logos, vector marks, and cohesive brand systems built to hold together across single or multi-brand groups.",
+    items: ["Logo & vector marks", "Visual guidelines & lockups", "Multi-brand consistency"],
+    highlight: false,
+    icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>`,
   },
   {
+    tier: "TIER A // VISUAL",
     title: "Graphic Design",
-    desc: "High-impact social graphics, catalogs, pitch decks, and print-ready commercial collateral.",
-    items: ["Posters & price sheets", "Catalogs & pitch decks", "Photo restoration"],
-    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>`,
+    desc: "High-hierarchy social graphics, catalogs, pitch decks, price sheets, and crisp photo editing & restoration.",
+    items: ["Banners, flyers & price sheets", "Catalogs & pitch decks", "Photo editing & restoration"],
+    highlight: false,
+    icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>`,
   },
   {
-    title: "Digital Campaigns",
-    desc: "End-to-end Meta Business Suite operations from concept hooks and ads to weekly analytics.",
-    items: ["Campaign concepts", "Meta ads & boosting", "Calendars & insights"],
-    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>`,
+    tier: "TIER S // GROWTH",
+    title: "Digital Campaigns & Meta",
+    desc: "Full-cycle Meta Business Suite command: multi-page calendars, boosted ads, geotargeting, inbox triage, and weekly insights.",
+    items: ["Campaign concepts & hooks", "Meta Ads & boosting", "Multi-page analytics"],
+    highlight: false,
+    icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>`,
   },
   {
+    tier: "TIER A // MOTION",
     title: "Video & AI Visuals",
-    desc: "Fast-turnaround short-form reels, on-site photography, and prompt-engineered AI concepts.",
-    items: ["CapCut short-form reels", "Equipment & site photo", "AI concept mockups"],
-    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>`,
+    desc: "Short-form CapCut reels, on-site equipment & property photography, and prompt-engineered AI concept visuals.",
+    items: ["Short-form reels & demos", "Commercial photography", "AI-assisted concept renders"],
+    highlight: false,
+    icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>`,
+  },
+  {
+    tier: "TIER A // WEB",
+    title: "Web Design & Hosting",
+    desc: "Fast, mobile-ready landing pages, domain routing, DNS setup, and continuous deployment workflows on Netlify & GitHub.",
+    items: ["Responsive UI/UX design", "Netlify, GitHub & DNS setup", "Speed & mobile optimization"],
+    highlight: false,
+    icon: `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`,
   },
 ];
 
@@ -186,7 +236,7 @@ const EXPERIENCE = [
     org: "Aboitiz GMR MEGAWIDE Cebu Airport Corp.",
     period: "May 2024 – Aug 2024",
     summary:
-      "Supported data validation, legacy record auditing, and workflow coordination for Cebu International Airport's enterprise SAP migration.",
+      "Supported data validation, legacy record auditing, and workflow coordination for Cebu International Airport's enterprise SAP transition.",
     earlier: false,
   },
   {
@@ -236,14 +286,40 @@ const EXPERIENCE = [
 ];
 
 /* ==========================================================================
-   Init & Motion
+   Optional Web Audio Game HUD SFX (Muted by default, toggle in navbar)
+   ========================================================================== */
+
+let sfxEnabled = false;
+let audioCtx = null;
+
+function playHudBlip(freq = 640, duration = 0.055, type = "triangle") {
+  if (!sfxEnabled) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  } catch {
+    // Ignore audio context restrictions
+  }
+}
+
+/* ==========================================================================
+   Init
    ========================================================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
   const yearEl = document.getElementById("year");
   if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 
-  renderProjects("all");
+  renderFacecards("all");
   renderServices();
   renderExperience();
   initFilters();
@@ -252,67 +328,55 @@ document.addEventListener("DOMContentLoaded", () => {
   initDialog();
   initCopyEmail();
   initContactForm();
-  initScrollReveal();
-  initCounters();
-  initHeroParallax();
+  initSfxToggle();
+  initHudCanvas();
+  initGsapAnimations();
 });
 
-function renderProjects(filter) {
-  const grid = document.getElementById("work-grid");
+function renderFacecards(filter) {
+  const grid = document.getElementById("facecard-grid");
   if (!grid) return;
 
   const list =
     filter === "all"
-      ? PROJECTS
-      : PROJECTS.filter((project) => project.category === filter);
+      ? BRAND_FACECARDS
+      : BRAND_FACECARDS.filter((item) => item.category === filter);
 
   grid.innerHTML = "";
 
-  list.forEach((project, idx) => {
+  list.forEach((brand) => {
     const card = document.createElement("article");
-    const isFeatured = filter === "all" && project.featured && idx === 0;
-    card.className = `work-card${isFeatured ? " is-featured" : ""}`;
-    card.dataset.projectId = project.id;
+    const isSlot = brand.category === "template";
+    card.className = `facecard${isSlot ? " is-slot" : ""}`;
+    card.dataset.projectId = brand.id;
     card.setAttribute("tabindex", "0");
     card.setAttribute("role", "button");
-    card.setAttribute("aria-label", `View ${project.title}`);
+    card.setAttribute("aria-label", `Inspect ${brand.title}`);
 
-    const mediaHtml = project.image
+    const logoHtml = brand.logoImage
       ? `
-        <div class="work-media">
-          <img src="${project.image}" alt="${project.title}" class="work-img" loading="${idx === 0 ? "eager" : "lazy"}" />
-          <span class="work-badge">${project.badge}</span>
-          <span class="work-open-dot" aria-hidden="true">↗</span>
-        </div>
+        <img
+          src="${brand.logoImage}"
+          alt="${brand.title} logo"
+          class="facecard-logo-img"
+        />
       `
       : `
-        <div class="work-media is-slot">
-          <div class="slot-inner">
-            <div class="slot-plus">+</div>
-            <strong>Drop New Project Here</strong>
-            <span>Replace image &amp; copy in app.js</span>
-          </div>
-          <span class="work-badge">${project.badge}</span>
-        </div>
+        <span class="facecard-monogram">${brand.monogram}</span>
+        <span class="facecard-logo-hint">${isSlot ? "ADD LOGO" : "LOGO SLOT"}</span>
       `;
 
     card.innerHTML = `
-      ${mediaHtml}
-      <div class="work-info">
-        <div>
-          <div class="work-meta-row">
-            <span>${project.badge}</span>
-            <span>${project.year}</span>
-          </div>
-          <h3 class="work-title">${project.title}</h3>
-          <p class="work-desc">${project.summary}</p>
-        </div>
-        <div class="work-tags-row">
-          ${project.tags.map((t) => `<span class="work-tag">${t}</span>`).join("")}
-        </div>
+      <div class="facecard-logo-box">${logoHtml}</div>
+      <div class="facecard-info">
+        <span class="facecard-cat">${brand.categoryLabel}</span>
+        <h4 class="facecard-title">${brand.title}</h4>
+        <p class="facecard-sub">${brand.shortSub}</p>
       </div>
+      <span class="facecard-arrow" aria-hidden="true">↗</span>
     `;
 
+    card.addEventListener("mouseenter", () => playHudBlip(540, 0.035));
     grid.appendChild(card);
   });
 }
@@ -322,9 +386,12 @@ function renderServices() {
   if (!grid) return;
 
   grid.innerHTML = SERVICES.map(
-    (s, i) => `
-      <article class="service-card reveal" style="--reveal-delay: ${i * 0.07}s">
-        <div class="service-icon" aria-hidden="true">${s.icon}</div>
+    (s) => `
+      <article class="service-card${s.highlight ? " is-highlight" : ""} gsap-service">
+        <div class="service-top">
+          <div class="service-icon" aria-hidden="true">${s.icon}</div>
+          <span class="service-tier">${s.tier}</span>
+        </div>
         <h3 class="service-title">${s.title}</h3>
         <p class="service-desc">${s.desc}</p>
         <ul class="service-list">
@@ -355,14 +422,28 @@ function initFilters() {
   const buttons = document.querySelectorAll(".filter-pill");
   buttons.forEach((btn) => {
     btn.addEventListener("click", () => {
+      playHudBlip(760, 0.05);
       buttons.forEach((b) => {
         b.classList.remove("is-active");
         b.setAttribute("aria-selected", "false");
       });
       btn.classList.add("is-active");
       btn.setAttribute("aria-selected", "true");
-      renderProjects(btn.dataset.filter || "all");
+      renderFacecards(btn.dataset.filter || "all");
     });
+  });
+}
+
+function initSfxToggle() {
+  const btn = document.getElementById("sfx-toggle");
+  const label = document.getElementById("sfx-label");
+  if (!btn || !label) return;
+
+  btn.addEventListener("click", () => {
+    sfxEnabled = !sfxEnabled;
+    btn.setAttribute("aria-pressed", String(sfxEnabled));
+    label.textContent = sfxEnabled ? "SFX ON" : "SFX OFF";
+    if (sfxEnabled) playHudBlip(880, 0.08, "sine");
   });
 }
 
@@ -385,7 +466,6 @@ function initMobileMenu() {
   });
 
   menu.querySelectorAll("a").forEach((link) => link.addEventListener("click", closeMenu));
-
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && !menu.hidden) {
       closeMenu();
@@ -399,6 +479,7 @@ function initEarlierRolesToggle() {
   if (!btn) return;
 
   btn.addEventListener("click", () => {
+    playHudBlip(680, 0.05);
     const expanded = btn.getAttribute("aria-expanded") === "true";
     document.querySelectorAll('.exp-card[data-earlier="true"]').forEach((el) => {
       el.classList.toggle("is-hidden", expanded);
@@ -411,27 +492,17 @@ function initEarlierRolesToggle() {
 function initDialog() {
   const dialog = document.getElementById("project-dialog");
   const closeBtn = document.getElementById("dialog-close");
-  const workGrid = document.getElementById("work-grid");
-  const visualWrap = document.getElementById("dialog-visual-wrap");
-  const dialogImg = document.getElementById("dialog-img");
-  if (!dialog || !closeBtn || !workGrid) return;
+  if (!dialog || !closeBtn) return;
 
   let lastTrigger = null;
 
   const openProject = (id, trigger) => {
-    const project = PROJECTS.find((p) => p.id === id);
+    const project = FEATURED_APPS[id] || BRAND_FACECARDS.find((b) => b.id === id);
     if (!project) return;
     lastTrigger = trigger;
+    playHudBlip(720, 0.06);
 
-    if (project.image) {
-      visualWrap.style.display = "block";
-      dialogImg.src = project.image;
-      dialogImg.alt = project.title;
-    } else {
-      visualWrap.style.display = "none";
-    }
-
-    document.getElementById("dialog-category").textContent = `${project.badge} · ${project.year}`;
+    document.getElementById("dialog-category").textContent = `${project.categoryLabel} · ${project.year}`;
     document.getElementById("dialog-title").textContent = project.title;
     document.getElementById("dialog-role").textContent = project.role;
     document.getElementById("dialog-summary").textContent = project.summary;
@@ -439,40 +510,48 @@ function initDialog() {
       .map((d) => `<li>${d}</li>`)
       .join("");
 
+    const logoTipEl = document.getElementById("dialog-logo-tip");
+    if (project.logoSlotHint) {
+      logoTipEl.hidden = false;
+      logoTipEl.textContent = `LOGO SLOT: Save your logo at "${project.logoSlotHint}" and set logoImage in app.js to display it on this facecard.`;
+    } else {
+      logoTipEl.hidden = true;
+    }
+
     const actionsEl = document.getElementById("dialog-actions");
     actionsEl.innerHTML = "";
 
     if (project.liveUrl) {
       const liveLink = document.createElement("a");
-      liveLink.className = "btn-pill btn-blue";
+      liveLink.className = "btn-hud btn-blue";
       liveLink.href = project.liveUrl;
       liveLink.target = "_blank";
       liveLink.rel = "noopener noreferrer";
-      liveLink.textContent = project.liveLabel || "Visit Live Page ↗";
+      liveLink.textContent = project.liveLabel || "Visit Live Link ↗";
       actionsEl.appendChild(liveLink);
     }
 
     const inquireLink = document.createElement("a");
-    inquireLink.className = "btn-pill btn-red";
+    inquireLink.className = "btn-hud btn-red";
     inquireLink.href = "#contact";
-    inquireLink.textContent = "Start a Similar Project →";
+    inquireLink.textContent = "Discuss a Similar Project →";
     inquireLink.addEventListener("click", () => dialog.close());
     actionsEl.appendChild(inquireLink);
 
     dialog.showModal();
   };
 
-  workGrid.addEventListener("click", (event) => {
-    const card = event.target.closest("[data-project-id]");
-    if (card) openProject(card.dataset.projectId, card);
+  document.addEventListener("click", (event) => {
+    const trigger = event.target.closest("[data-project-id]");
+    if (trigger) openProject(trigger.dataset.projectId, trigger);
   });
 
-  workGrid.addEventListener("keydown", (event) => {
+  document.addEventListener("keydown", (event) => {
     if (event.key === "Enter" || event.key === " ") {
-      const card = event.target.closest("[data-project-id]");
-      if (card) {
+      const trigger = event.target.closest(".facecard[data-project-id]");
+      if (trigger) {
         event.preventDefault();
-        openProject(card.dataset.projectId, card);
+        openProject(trigger.dataset.projectId, trigger);
       }
     }
   });
@@ -486,75 +565,192 @@ function initDialog() {
   });
 }
 
-function initScrollReveal() {
-  const els = document.querySelectorAll(".reveal");
-  if (!("IntersectionObserver" in window)) {
-    els.forEach((el) => el.classList.add("is-visible"));
+/* ==========================================================================
+   GSAP 3 + ScrollTrigger (GPU-Accelerated Transforms & Opacity Only)
+   ========================================================================== */
+
+function initGsapAnimations() {
+  const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const bars = document.querySelectorAll(".bar-fill");
+
+  if (prefersReduced || typeof window.gsap === "undefined") {
+    bars.forEach((bar) => {
+      bar.style.width = `${bar.dataset.level || 90}%`;
+    });
     return;
   }
 
-  const obs = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-visible");
-          obs.unobserve(entry.target);
-        }
-      });
-    },
-    { threshold: 0.12 }
-  );
+  const gsap = window.gsap;
+  if (window.ScrollTrigger) gsap.registerPlugin(window.ScrollTrigger);
 
-  els.forEach((el) => obs.observe(el));
+  // Hero entrance timeline
+  const heroTl = gsap.timeline({ defaults: { ease: "power3.out" } });
+  heroTl
+    .from(".gsap-hero", {
+      y: 26,
+      opacity: 0,
+      duration: 0.7,
+      stagger: 0.08,
+      clearProps: "transform",
+    })
+    .from(
+      ".gsap-hero-visual",
+      {
+        x: 32,
+        opacity: 0,
+        scale: 0.96,
+        duration: 0.85,
+        clearProps: "transform",
+      },
+      "-=0.45"
+    );
+
+  // 60fps mouse parallax + cursor glow using gsap.quickTo()
+  const portrait = document.getElementById("portrait-stage");
+  const glow = document.getElementById("cursor-glow");
+  if (window.innerWidth >= 900) {
+    const px = portrait ? gsap.quickTo(portrait, "x", { duration: 0.45, ease: "power3" }) : null;
+    const py = portrait ? gsap.quickTo(portrait, "y", { duration: 0.45, ease: "power3" }) : null;
+    const gx = glow ? gsap.quickTo(glow, "x", { duration: 0.35, ease: "power2" }) : null;
+    const gy = glow ? gsap.quickTo(glow, "y", { duration: 0.35, ease: "power2" }) : null;
+
+    document.addEventListener("mousemove", (e) => {
+      if (gx && gy) {
+        gx(e.clientX);
+        gy(e.clientY);
+      }
+      if (px && py) {
+        px((e.clientX / window.innerWidth - 0.5) * 16);
+        py((e.clientY / window.innerHeight - 0.5) * 12);
+      }
+    });
+  }
+
+  // Scroll-triggered reveals
+  if (window.ScrollTrigger) {
+    gsap.utils.toArray(".gsap-reveal").forEach((el) => {
+      gsap.from(el, {
+        y: 28,
+        opacity: 0,
+        duration: 0.65,
+        ease: "power3.out",
+        clearProps: "transform",
+        scrollTrigger: {
+          trigger: el,
+          start: "top 88%",
+          once: true,
+        },
+      });
+    });
+
+    gsap.from(".gsap-service", {
+      y: 24,
+      opacity: 0,
+      duration: 0.55,
+      stagger: 0.07,
+      ease: "power3.out",
+      clearProps: "transform",
+      scrollTrigger: {
+        trigger: "#services-grid",
+        start: "top 86%",
+        once: true,
+      },
+    });
+
+    // Animated stat bars
+    bars.forEach((bar) => {
+      const target = bar.dataset.level || 90;
+      gsap.to(bar, {
+        width: `${target}%`,
+        duration: 1.0,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: "#skill-bars",
+          start: "top 88%",
+          once: true,
+        },
+      });
+    });
+  } else {
+    bars.forEach((bar) => {
+      bar.style.width = `${bar.dataset.level || 90}%`;
+    });
+  }
 }
 
-function initCounters() {
-  const counters = document.querySelectorAll(".counter");
-  if (!counters.length) return;
+/* ==========================================================================
+   Lightweight Ambient Cyber-Particle Canvas
+   ========================================================================== */
 
-  const animate = (el) => {
-    const target = Number(el.dataset.target || 0);
-    const duration = 900;
-    const start = performance.now();
+function initHudCanvas() {
+  const canvas = document.getElementById("hud-canvas");
+  if (!canvas || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const step = (now) => {
-      const progress = Math.min((now - start) / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      el.textContent = String(Math.round(eased * target));
-      if (progress < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
+  const ctx = canvas.getContext("2d");
+  let w = 0;
+  let h = 0;
+  let rafId = null;
+
+  const resize = () => {
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+  };
+  resize();
+  window.addEventListener("resize", resize);
+
+  const count = Math.min(36, Math.floor(window.innerWidth / 42));
+  const nodes = Array.from({ length: count }, (_, i) => ({
+    x: Math.random() * w,
+    y: Math.random() * h,
+    vx: (Math.random() - 0.5) * 0.35,
+    vy: (Math.random() - 0.5) * 0.35,
+    r: Math.random() * 1.6 + 0.8,
+    red: i % 7 === 0,
+  }));
+
+  const tick = () => {
+    ctx.clearRect(0, 0, w, h);
+
+    for (let i = 0; i < nodes.length; i++) {
+      const n = nodes[i];
+      n.x += n.vx;
+      n.y += n.vy;
+      if (n.x < 0 || n.x > w) n.vx *= -1;
+      if (n.y < 0 || n.y > h) n.vy *= -1;
+
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+      ctx.fillStyle = n.red ? "rgba(255, 42, 59, 0.75)" : "rgba(92, 141, 255, 0.75)";
+      ctx.fill();
+
+      for (let j = i + 1; j < nodes.length; j++) {
+        const m = nodes[j];
+        const dx = n.x - m.x;
+        const dy = n.y - m.y;
+        const dist = dx * dx + dy * dy;
+        if (dist < 18000) {
+          ctx.beginPath();
+          ctx.moveTo(n.x, n.y);
+          ctx.lineTo(m.x, m.y);
+          ctx.strokeStyle = `rgba(37, 99, 255, ${(1 - dist / 18000) * 0.16})`;
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
+      }
+    }
+
+    rafId = requestAnimationFrame(tick);
   };
 
-  if (!("IntersectionObserver" in window)) {
-    counters.forEach((c) => (c.textContent = c.dataset.target || "0"));
-    return;
-  }
+  tick();
 
-  const obs = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          animate(entry.target);
-          obs.unobserve(entry.target);
-        }
-      });
-    },
-    { threshold: 0.4 }
-  );
-
-  counters.forEach((c) => obs.observe(c));
-}
-
-function initHeroParallax() {
-  const stage = document.getElementById("portrait-stage");
-  if (!stage || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-  document.addEventListener("mousemove", (event) => {
-    if (window.innerWidth < 900) return;
-    const x = (event.clientX / window.innerWidth - 0.5) * 14;
-    const y = (event.clientY / window.innerHeight - 0.5) * 10;
-    stage.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    } else if (!document.hidden && !rafId) {
+      tick();
+    }
   });
 }
 
@@ -563,6 +759,7 @@ function initCopyEmail() {
   if (!btn) return;
 
   btn.addEventListener("click", async () => {
+    playHudBlip(820, 0.06);
     const email = btn.dataset.email || "yeto.aberasturi@gmail.com";
     try {
       await navigator.clipboard.writeText(email);
@@ -608,8 +805,9 @@ function initContactForm() {
       });
 
       if (res.ok) {
+        playHudBlip(920, 0.1, "sine");
         statusEl.classList.add("is-success");
-        statusEl.textContent = "Message sent! Yeto will reply soon.";
+        statusEl.textContent = "Transmission sent! Yeto will get back to you soon.";
         form.reset();
       } else {
         throw new Error("Non-OK");
