@@ -3531,9 +3531,11 @@ function initCrtPreloader() {
 
   const canvas = document.getElementById("splash-canvas");
   const caps = Array.from(splash.querySelectorAll(".s-cap"));
+  const yetoChars = Array.from(splash.querySelectorAll(".yeto-char"));
   const corners = Array.from(splash.querySelectorAll(".splash-hud-corner"));
+  const barTop = document.getElementById("splash-bar-top");
+  const barBottom = document.getElementById("splash-bar-bottom");
   const actBadge = document.getElementById("splash-act-badge");
-  const yetoEl = document.getElementById("splash-yeto");
   const surnameEl = document.getElementById("splash-surname");
   const reelWrap = document.getElementById("splash-reel-wrap");
   const reelText = document.getElementById("splash-reel-text");
@@ -3542,7 +3544,6 @@ function initCrtPreloader() {
   const laserVEl = document.getElementById("splash-laser-v");
   const shockEl = document.getElementById("splash-shockwave");
   const shock2El = document.getElementById("splash-shockwave-2");
-  const glintEl = document.getElementById("splash-glint");
   const fillEl = document.getElementById("splash-progress-fill");
   const pctEl = document.getElementById("splash-pct");
   const timecodeEl = document.getElementById("splash-timecode");
@@ -3555,8 +3556,9 @@ function initCrtPreloader() {
   let rafId = null;
   let tl = null;
   let burstEnergy = 0;
+  let warpSpeed = 1.8;
 
-  // 60fps Orbital Radar & Energy Spark Canvas Backdrop
+  // 60fps 3D Hyperspace Warp Starfield + Orbital Gyro Rings Backdrop
   if (canvas) {
     const ctx = canvas.getContext("2d");
     let W = window.innerWidth;
@@ -3574,12 +3576,11 @@ function initCrtPreloader() {
     resize();
     window.addEventListener("resize", resize);
 
-    const sparks = Array.from({ length: 48 }, (_, i) => ({
-      angle: Math.random() * Math.PI * 2,
-      radius: 90 + Math.random() * Math.min(W, H) * 0.45,
-      speed: (0.002 + Math.random() * 0.005) * (i % 2 === 0 ? 1 : -1),
-      r: 1.1 + Math.random() * 2.1,
-      color: i % 5 === 0 ? "#e8534a" : i % 3 === 0 ? "#5cb883" : "#5c8dff",
+    const stars = Array.from({ length: 75 }, (_, i) => ({
+      x: (Math.random() - 0.5) * 1400,
+      y: (Math.random() - 0.5) * 900,
+      z: 80 + Math.random() * 900,
+      color: i % 6 === 0 ? "#e8534a" : i % 4 === 0 ? "#5cb883" : "#5c8dff",
     }));
 
     const drawBackdrop = () => {
@@ -3587,6 +3588,7 @@ function initCrtPreloader() {
       if (!paused) {
         t += 0.016;
         burstEnergy *= 0.93;
+        warpSpeed += (0.55 - warpSpeed) * 0.012;
       }
 
       ctx.clearRect(0, 0, W, H);
@@ -3594,36 +3596,53 @@ function initCrtPreloader() {
       const cy = H / 2;
       const baseR = Math.min(W, H) * 0.28;
 
-      // Concentric rotating HUD radar rings
+      // 3D Hyperspace Warp Starfield streaking from center
+      const speed = (warpSpeed + burstEnergy * 3.8) * 7.5;
+      stars.forEach((s) => {
+        const prevZ = s.z;
+        if (!paused) s.z -= speed;
+        if (s.z < 12) {
+          s.x = (Math.random() - 0.5) * 1400;
+          s.y = (Math.random() - 0.5) * 900;
+          s.z = 920;
+          return;
+        }
+        const sx = cx + (s.x / s.z) * 320;
+        const sy = cy + (s.y / s.z) * 320;
+        const px = cx + (s.x / prevZ) * 320;
+        const py = cy + (s.y / prevZ) * 320;
+        const alpha = Math.min(0.85, (1 - s.z / 920) * 0.95);
+
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(sx, sy);
+        ctx.strokeStyle = s.color;
+        ctx.globalAlpha = alpha;
+        ctx.lineWidth = Math.max(1, (1 - s.z / 920) * 2.4);
+        ctx.stroke();
+      });
+      ctx.globalAlpha = 1;
+
+      // Concentric rotating HUD orbital rings
       [0.72, 1.0, 1.32].forEach((mult, idx) => {
-        const r = baseR * mult + burstEnergy * 18;
+        const r = baseR * mult + burstEnergy * 20;
         ctx.beginPath();
         ctx.arc(cx, cy, r, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(92, 141, 255, ${0.09 - idx * 0.02 + burstEnergy * 0.14})`;
+        ctx.strokeStyle = `rgba(92, 141, 255, ${0.08 - idx * 0.02 + burstEnergy * 0.14})`;
         ctx.lineWidth = 1;
         ctx.stroke();
 
-        // Rotating arc sweep
         const start = t * (idx % 2 === 0 ? 0.55 : -0.4) + idx * 2;
         ctx.beginPath();
         ctx.arc(cx, cy, r, start, start + Math.PI * 0.42);
-        ctx.strokeStyle = idx === 1 ? "rgba(92, 184, 131, 0.42)" : idx === 2 ? "rgba(232, 83, 74, 0.35)" : "rgba(92, 141, 255, 0.45)";
+        ctx.strokeStyle =
+          idx === 1
+            ? "rgba(92, 184, 131, 0.44)"
+            : idx === 2
+              ? "rgba(232, 83, 74, 0.38)"
+              : "rgba(92, 141, 255, 0.48)";
         ctx.lineWidth = 2;
         ctx.stroke();
-      });
-
-      // Orbiting energy sparks
-      sparks.forEach((s) => {
-        if (!paused) s.angle += s.speed * (1 + burstEnergy * 3.5);
-        const rad = s.radius + Math.sin(t * 2 + s.angle) * 10 + burstEnergy * 36;
-        const x = cx + Math.cos(s.angle) * rad;
-        const y = cy + Math.sin(s.angle) * rad;
-        ctx.beginPath();
-        ctx.arc(x, y, s.r, 0, Math.PI * 2);
-        ctx.fillStyle = s.color;
-        ctx.globalAlpha = 0.65;
-        ctx.fill();
-        ctx.globalAlpha = 1;
       });
 
       rafId = requestAnimationFrame(drawBackdrop);
@@ -3656,10 +3675,11 @@ function initCrtPreloader() {
         const scale = Math.max(0.24, Math.min(0.45, nRect.height / Math.max(1, sRect.height)));
 
         exitTl
+          .to([barTop, barBottom], { yPercent: (i) => (i === 0 ? -100 : 100), duration: 0.35, ease: "power3.in" }, 0)
           .to([actBadge, reelWrap, mottoEl, ".splash-progress-wrap", ".splash-controls", ...corners], {
             opacity: 0,
             y: 12,
-            duration: 0.28,
+            duration: 0.25,
             ease: "power2.in",
           }, 0)
           .to(splashLogo, {
@@ -3717,6 +3737,16 @@ function initCrtPreloader() {
     dy: rects[to] && rects[i] ? rects[to].top - rects[i].top : 0,
   });
 
+  // 6 spatial arrival vectors so keycaps converge from 3D space
+  const arrivalVecs = [
+    { x: -120, y: -90, rz: -28 },
+    { x: 0, y: -120, rz: 14 },
+    { x: 120, y: -90, rz: 28 },
+    { x: -120, y: 90, rz: -22 },
+    { x: 0, y: 120, rz: -16 },
+    { x: 120, y: 90, rz: 26 },
+  ];
+
   const decodeSurname = () => {
     if (!surnameEl) return;
     const target = "ABERASTURI";
@@ -3750,7 +3780,7 @@ function initCrtPreloader() {
     "25+ YEARS OF CRAFT · CEBU PH",
   ];
 
-  // Master 15.0-Second GSAP Timeline (structured with addLabel & defaults)
+  // Master 15.0-Second Premium GSAP Timeline (zero white sheen box, pure GPU transforms)
   tl = gsap.timeline({
     defaults: { ease: "power3.out" },
     onUpdate: () => {
@@ -3765,97 +3795,125 @@ function initCrtPreloader() {
   });
 
   // =========================================================================
-  // ACT 1 (0.0s – 2.6s): System Ignition, Corner Reticles & Dual Crosshair Laser
+  // ACT 1 (0.0s – 2.5s): Cinema Letterbox Open + Hyperspace Ignition + Crosshair
   // =========================================================================
   tl.addLabel("act1", 0)
-    .to(corners, { opacity: 1, duration: 0.65, stagger: 0.1 }, "act1")
-    .to(actBadge, { opacity: 1, duration: 0.5 }, "act1+=0.2")
-    .fromTo(laserEl, { scaleX: 0, opacity: 0.95 }, { scaleX: 1, opacity: 0.5, duration: 0.85 }, "act1+=0.3")
-    .fromTo(laserVEl, { scaleY: 0, opacity: 0.85 }, { scaleY: 1, opacity: 0.4, duration: 0.85 }, "act1+=0.55")
-    .to([laserEl, laserVEl], { opacity: 0, duration: 0.6, ease: "power2.out" }, "act1+=1.65");
+    .fromTo(barTop, { yPercent: -100 }, { yPercent: 0, duration: 0.75, ease: "power3.out" }, "act1")
+    .fromTo(barBottom, { yPercent: 100 }, { yPercent: 0, duration: 0.75, ease: "power3.out" }, "act1")
+    .to(corners, { opacity: 1, duration: 0.65, stagger: 0.1 }, "act1+=0.2")
+    .to(actBadge, { opacity: 1, duration: 0.5 }, "act1+=0.25")
+    .fromTo(laserEl, { scaleX: 0, opacity: 0.9 }, { scaleX: 1, opacity: 0.45, duration: 0.8 }, "act1+=0.35")
+    .fromTo(laserVEl, { scaleY: 0, opacity: 0.8 }, { scaleY: 1, opacity: 0.35, duration: 0.8 }, "act1+=0.55")
+    .to([laserEl, laserVEl], { opacity: 0, duration: 0.6, ease: "power2.out" }, "act1+=1.6");
 
   // =========================================================================
-  // ACT 2 (2.4s – 7.0s): 3D Keycap Drop + Double Kinetic Scramble + Shockwaves
+  // ACT 2 (2.3s – 7.0s): 3D Exploded Spatial Convergence + Double Magnetic Scramble
   // =========================================================================
-  tl.addLabel("act2", 2.4)
-    .call(() => setAct("ACT 02 // KEYCAP MATRIX", "ASSEMBLING 3×2 KEYCAP LOCKUP..."), null, "act2")
+  tl.addLabel("act2", 2.3)
+    .call(() => {
+      setAct("ACT 02 // 3D KEYCAP CONVERGENCE", "LOCKING 3×2 KEYCAP MATRIX...");
+      burstEnergy = 0.65;
+    }, null, "act2")
     .from(
       caps,
       {
-        y: -78,
-        rotationX: -78,
-        scale: 0.65,
+        x: (i) => arrivalVecs[i]?.x || 0,
+        y: (i) => arrivalVecs[i]?.y || -80,
+        rotationZ: (i) => arrivalVecs[i]?.rz || 0,
+        rotationX: -72,
+        scale: 0.45,
         opacity: 0,
-        duration: 0.78,
-        stagger: 0.11,
-        ease: "back.out(1.8)",
+        duration: 0.92,
+        stagger: 0.09,
+        ease: "back.out(1.65)",
       },
       "act2+=0.1"
     )
-    // Shuffle 1
+    // Magnetic Scramble 1 with 3D Y-flip on accent tiles
     .to(
       caps,
       {
         x: (i) => delta(i, perm1[i]).dx,
         y: (i) => delta(i, perm1[i]).dy,
-        rotationZ: (i) => (i % 2 === 0 ? -6 : 6),
-        scale: 0.92,
-        duration: 0.58,
+        rotationY: (i) => (i >= 4 ? 180 : 0),
+        scale: 0.93,
+        duration: 0.62,
         stagger: 0.035,
         ease: "power2.inOut",
       },
-      "act2+=1.55"
+      "act2+=1.6"
     )
-    // Shuffle 2
+    // Magnetic Scramble 2
     .to(
       caps,
       {
         x: (i) => delta(i, perm2[i]).dx,
         y: (i) => delta(i, perm2[i]).dy,
-        rotationZ: (i) => (i % 2 === 0 ? 5 : -5),
-        scale: 0.96,
-        duration: 0.6,
+        rotationY: (i) => (i >= 4 ? 360 : 0),
+        scale: 0.97,
+        duration: 0.62,
         stagger: 0.035,
         ease: "power2.inOut",
       },
-      "act2+=2.35"
+      "act2+=2.4"
     )
-    // Snap Home + Double Shockwave + Canvas Burst
+    // Snap Home + Double Shockwave + Hyperspace Warp Pulse
     .to(
       caps,
       {
         x: 0,
         y: 0,
+        rotationY: 0,
         rotationZ: 0,
         scale: 1,
-        duration: 0.68,
+        duration: 0.72,
         stagger: 0.04,
         ease: "back.out(1.75)",
-        onStart: () => { burstEnergy = 1.0; },
+        onStart: () => {
+          burstEnergy = 1.15;
+          warpSpeed = 2.4;
+        },
       },
-      "act2+=3.2"
+      "act2+=3.25"
     )
-    .fromTo(shockEl, { scale: 0.3, opacity: 0.85 }, { scale: 3.1, opacity: 0, duration: 1.05, ease: "power2.out" }, "act2+=3.35")
-    .fromTo(shock2El, { scale: 0.3, opacity: 0.75 }, { scale: 2.5, opacity: 0, duration: 0.95, ease: "power2.out" }, "act2+=3.55");
+    .fromTo(shockEl, { scale: 0.3, opacity: 0.85 }, { scale: 3.2, opacity: 0, duration: 1.05, ease: "power2.out" }, "act2+=3.4")
+    .fromTo(shock2El, { scale: 0.3, opacity: 0.72 }, { scale: 2.6, opacity: 0, duration: 0.95, ease: "power2.out" }, "act2+=3.6");
 
   // =========================================================================
-  // ACT 3 (6.8s – 12.2s): Brand Lockup Reveal + 5-Beat Kinetic Discipline Reel
+  // ACT 3 (6.8s – 12.2s): Per-Letter 3D YETO Kinetic Reveal + Tracking ABERASTURI + Reel
   // =========================================================================
   tl.addLabel("act3", 6.8)
-    .call(() => setAct("ACT 03 // IDENTITY & CRAFT", "CALIBRATING BRAND SIGNATURE..."), null, "act3")
-    .from(yetoEl, { yPercent: 115, opacity: 0, duration: 0.85, ease: "power4.out" }, "act3+=0.05")
-    .to(surnameEl, { opacity: 1, duration: 0.4, onStart: decodeSurname }, "act3+=0.42")
-    .fromTo(glintEl, { xPercent: -120 }, { xPercent: 140, duration: 0.95, ease: "power2.inOut" }, "act3+=1.05")
-    .fromTo(mottoEl, { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.65 }, "act3+=1.2")
-    .to(reelWrap, { opacity: 1, duration: 0.4 }, "act3+=1.45");
+    .call(() => setAct("ACT 03 // IDENTITY & CRAFT", "RENDERING BRAND SIGNATURE..."), null, "act3")
+    .from(
+      yetoChars,
+      {
+        y: 44,
+        rotationX: -78,
+        scale: 0.82,
+        opacity: 0,
+        duration: 0.72,
+        stagger: 0.09,
+        ease: "back.out(1.6)",
+      },
+      "act3+=0.05"
+    )
+    .fromTo(
+      surnameEl,
+      { opacity: 0, letterSpacing: "0.68em" },
+      { opacity: 1, letterSpacing: "0.34em", duration: 0.95, ease: "power3.out", onStart: decodeSurname },
+      "act3+=0.48"
+    )
+    .fromTo(mottoEl, { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.65 }, "act3+=1.15")
+    .to(reelWrap, { opacity: 1, duration: 0.4 }, "act3+=1.4");
 
-  // Cycle through Yeto's 5 real disciplines cleanly inside Act 3
+  // 5-Beat Kinetic Discipline Reel with crisp 3D vertical flip
   roles.forEach((role, idx) => {
-    const pos = `act3+=${(1.5 + idx * 0.78).toFixed(2)}`;
+    const pos = `act3+=${(1.45 + idx * 0.78).toFixed(2)}`;
     tl.to(
       reelText,
       {
         y: -14,
+        rotationX: 65,
         opacity: 0,
         duration: 0.18,
         ease: "power2.in",
@@ -3866,37 +3924,55 @@ function initCrtPreloader() {
       pos
     ).fromTo(
       reelText,
-      { y: 14, opacity: 0 },
-      { y: 0, opacity: 1, duration: 0.28, ease: "power3.out" },
+      { y: 14, rotationX: -65, opacity: 0 },
+      { y: 0, rotationX: 0, opacity: 1, duration: 0.3, ease: "power3.out" },
       `${pos}+=0.19`
     );
   });
 
   // =========================================================================
-  // ACT 4 (12.2s – 15.0s): Power-Up Keycap Wave + Final Glint + Morph Launch
+  // ACT 4 (12.2s – 15.0s): Tactile Keyboard Domino Press + Morph Launch
   // =========================================================================
   tl.addLabel("act4", 12.2)
     .call(() => {
       setAct("ACT 04 // SYSTEM READY", "LAUNCHING 5-SCREEN GAME-OS...");
-      burstEnergy = 0.85;
+      burstEnergy = 0.9;
     }, null, "act4")
-    // Tactile wave press across all 6 keycaps
     .to(
       caps,
       {
-        y: -10,
-        scale: 1.09,
-        duration: 0.26,
+        y: 5,
+        scale: 0.88,
+        duration: 0.16,
         stagger: 0.08,
-        yoyo: true,
-        repeat: 1,
-        ease: "power2.inOut",
+        ease: "power2.in",
       },
       "act4+=0.15"
     )
-    .fromTo(glintEl, { xPercent: -120 }, { xPercent: 140, duration: 0.9, ease: "power2.inOut" }, "act4+=0.95")
+    .to(
+      caps,
+      {
+        y: -7,
+        scale: 1.07,
+        duration: 0.22,
+        stagger: 0.08,
+        ease: "power2.out",
+      },
+      "act4+=0.31"
+    )
+    .to(
+      caps,
+      {
+        y: 0,
+        scale: 1,
+        duration: 0.3,
+        stagger: 0.06,
+        ease: "back.out(1.6)",
+      },
+      "act4+=0.65"
+    )
     // Hold cleanly to reach full 15.0s before Morph-to-Navbar exit triggers
-    .to({}, { duration: 1.05 }, "act4+=1.75");
+    .to({}, { duration: 1.45 }, "act4+=1.35");
 }
 
 /* ==========================================================================

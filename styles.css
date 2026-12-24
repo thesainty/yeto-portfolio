@@ -5426,30 +5426,37 @@ body {
   pointer-events: none;
 }
 
+.splash-cinema-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 9vh;
+  background: #020308;
+  z-index: 4;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.splash-cinema-bar.is-top {
+  top: 0;
+  border-bottom: 1px solid rgba(92, 141, 255, 0.14);
+}
+
+.splash-cinema-bar.is-bottom {
+  bottom: 0;
+  border-top: 1px solid rgba(92, 141, 255, 0.14);
+}
+
 .splash-logo-lockup {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: clamp(1rem, 3vw, 1.8rem);
-  padding: 1.4rem 2rem;
-  border-radius: 26px;
-  overflow: hidden;
-  perspective: 900px;
-}
-
-.splash-glint {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    110deg,
-    transparent 35%,
-    rgba(255, 255, 255, 0.22) 50%,
-    transparent 65%
-  );
-  transform: translateX(-120%);
-  pointer-events: none;
-  z-index: 5;
+  padding: 1rem 1.4rem;
+  background: transparent;
+  overflow: visible;
+  perspective: 1000px;
 }
 
 .splash-keycaps {
@@ -5472,7 +5479,7 @@ body {
   line-height: 1;
   box-shadow:
     inset 0 -4px 0 rgba(0, 0, 0, 0.16),
-    0 10px 24px rgba(0, 0, 0, 0.55);
+    0 8px 18px rgba(0, 0, 0, 0.52);
   will-change: transform, opacity;
 }
 
@@ -5481,7 +5488,7 @@ body {
   color: #ffffff;
   box-shadow:
     inset 0 -4px 0 rgba(0, 0, 0, 0.2),
-    0 10px 28px rgba(92, 184, 131, 0.42);
+    0 8px 18px rgba(0, 0, 0, 0.52);
 }
 
 .s-cap.is-coral {
@@ -5489,7 +5496,7 @@ body {
   color: #ffffff;
   box-shadow:
     inset 0 -4px 0 rgba(0, 0, 0, 0.22),
-    0 10px 28px rgba(232, 83, 74, 0.46);
+    0 8px 18px rgba(0, 0, 0, 0.52);
 }
 
 .splash-wordmark {
@@ -5497,19 +5504,23 @@ body {
   flex-direction: column;
   justify-content: center;
   gap: 0.25rem;
+  background: transparent;
 }
 
 .splash-yeto-mask {
-  overflow: hidden;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.04em;
   line-height: 0.94;
+  perspective: 700px;
+  overflow: visible;
 }
 
-.splash-yeto {
+.yeto-char {
   display: inline-block;
   font-family: var(--font-display);
   font-weight: 900;
   font-size: clamp(2.8rem, 8.2vw, 4.9rem);
-  letter-spacing: 0.04em;
   color: #f8fafc;
   will-change: transform, opacity;
 }
@@ -7279,7 +7290,8 @@ body {
     border-radius: 9px;
   }
 
-  .splash-yeto {
+  .splash-yeto,
+  .yeto-char {
     font-size: 2.45rem;
   }
 
@@ -7833,6 +7845,199 @@ body {
   font-style: normal;
   color: #93c5fd;
   margin-top: 0.25rem;
+}
+
+/* ==========================================================================
+   Universal iPhone Safe-Area & Zero-Overflow Mobile Fit (All 5 Tabs)
+   ========================================================================== */
+
+/* Respect iPhone Status Bar / Dynamic Island safe area on top header */
+.site-header {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* Guarantee ZERO grid-blowout / right-edge clipping on ANY of the 5 tabs */
+.container,
+.os-view,
+.hero-stage > *,
+.app-feature-card > *,
+.skill-tree-layout > *,
+.loadout-bento > *,
+.loadout-right-stack > *,
+.loadout-subgrid > *,
+.hosaku-dossier-grid > *,
+.contact-grid > *,
+.hud-panel,
+.dos-terminal,
+.java-ide,
+.skill-revolver-stage,
+.skill-inspector,
+.loadout-dock,
+.scope-estimator,
+.quest-rail-wrap,
+.quest-stage,
+.hosaku-dossier,
+.orbital-comms-stage,
+.tz-overlap-card,
+.contact-form-panel {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+@media (max-width: 720px) {
+  .container {
+    width: 100% !important;
+    max-width: 100vw !important;
+    padding-inline: 1rem !important;
+  }
+
+  .section {
+    padding: 1rem 0 calc(5.8rem + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  /* Tab 5 (Contact): Fix right-edge clipping on globe, timezone bar, speed dial & buttons */
+  .contact-copy {
+    max-width: 100%;
+    font-size: 0.9rem;
+    word-wrap: break-word;
+  }
+
+  .orbital-comms-stage {
+    width: 100%;
+    height: 170px;
+  }
+
+  .orbital-overlay-top,
+  .orbital-overlay-bottom {
+    left: 10px;
+    right: 10px;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+
+  .orbital-coord,
+  .sonar-state,
+  .orbital-freq {
+    font-size: 0.56rem !important;
+    max-width: 100%;
+  }
+
+  .tz-overlap-card {
+    width: 100%;
+    padding: 0.8rem 0.85rem;
+  }
+
+  .tz-head {
+    flex-wrap: wrap;
+    font-size: 0.6rem;
+  }
+
+  .tz-live-badge {
+    font-size: 0.58rem;
+  }
+
+  .tz-meta {
+    font-size: 0.64rem;
+  }
+
+  /* 2x2 Speed-Dial fits 375px iPhone with zero horizontal clip */
+  .mobile-speed-dial {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.5rem;
+  }
+
+  .msd-btn {
+    font-size: 0.7rem;
+    padding: 0.62rem 0.5rem;
+  }
+
+  .contact-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .contact-buttons .btn-hud {
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* Tab 1 (Home): Ensure hero & terminal fit 100% inside viewport */
+  .hero-title {
+    font-size: clamp(2.1rem, 9.5vw, 3.2rem);
+    word-break: break-word;
+  }
+
+  .dos-terminal {
+    width: 100%;
+  }
+
+  /* Tab 2 (Work): Ensure Java IDE & facecards fit cleanly */
+  .java-ide,
+  .java-editor-body {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .app-feature-card {
+    padding: 1rem;
+  }
+
+  /* Tab 3 (Skills): Ensure inspector header & gauge never crowd */
+  .inspector-top {
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .inspector-title {
+    font-size: 1.25rem;
+  }
+
+  .inspector-actions {
+    flex-direction: column;
+  }
+
+  .inspector-actions .btn-hud {
+    width: 100%;
+    justify-content: center;
+  }
+
+  /* Tab 4 (About): Ensure portrait, radar, Hosaku & Experience fit 100% */
+  .hosaku-dossier {
+    padding: 1rem;
+  }
+
+  .hosaku-top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.6rem;
+  }
+
+  .hosaku-top-left {
+    flex-wrap: wrap;
+  }
+
+  .biolab-stats-row {
+    gap: 0.35rem;
+  }
+
+  .biolab-stat strong {
+    font-size: 0.74rem;
+  }
+
+  .bio-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .bio-actions .btn-hud {
+    width: 100%;
+    justify-content: center;
+    padding: 0.6rem 0.55rem;
+    font-size: 0.74rem;
+  }
 }
 
 /* Promote 3D splash & keycaps to GPU layer on iOS WebKit */
