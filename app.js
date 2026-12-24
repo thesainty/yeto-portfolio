@@ -356,20 +356,18 @@ document.addEventListener("DOMContentLoaded", () => {
   initJavaShowcaseAnimation();
   initHosakuMicrobeAnimation();
   initThemeSwitcher();
-  initHudMinimap();
   initCardTiltAndMagnetics();
   initCommandPalette();
   initMissionPresets();
   initLogoKeycapAnimation();
   initAboutLoadoutFeatures();
-  initMobileDockSync();
+  initGameOsRouter();
   initCrtPreloader();
   initHudCursor();
-  initBeforeAfterSlider();
-  initEndorsementsCarousel();
   initOverdriveEasterEgg();
-  initScrollVelocityAndParallax();
   initPowerFeatures11To20();
+  initFiveExtraFeatures();
+  initSevenFinalFeatures();
   initGsapAnimations();
 });
 
@@ -385,25 +383,261 @@ function showHudToast(message) {
   }, 2400);
 }
 
-function initMobileDockSync() {
-  const dockItems = document.querySelectorAll("#mobile-dock .dock-item");
-  if (!dockItems.length) return;
-  const targets = ["work", "services", "about", "contact"]
-    .map((id) => document.getElementById(id))
-    .filter(Boolean);
+function initGameOsRouter() {
+  const views = Array.from(document.querySelectorAll(".os-view"));
+  const navLinks = Array.from(document.querySelectorAll("[data-nav]"));
+  const dockItems = Array.from(document.querySelectorAll("#mobile-dock .dock-item"));
+  const aboutTabs = Array.from(document.querySelectorAll(".about-subtab"));
+  const aboutPanes = Array.from(document.querySelectorAll(".about-pane"));
+  const wipeEl = document.getElementById("cyber-wipe");
+  const swipeGlow = document.getElementById("swipe-edge-glow");
+  const viewOrder = ["home", "work", "services", "about", "contact"];
+  const validViews = new Set(views.map((v) => v.dataset.view));
+  let currentView = "home";
 
-  const sync = () => {
-    let active = "work";
-    for (const sec of targets) {
-      if (sec.getBoundingClientRect().top <= window.innerHeight * 0.45) {
-        active = sec.id;
-      }
-    }
-    dockItems.forEach((item) => item.classList.toggle("is-active", item.dataset.dock === active));
+  const switchAboutTab = (tabId = "profile") => {
+    const normalized = tabId === "journey" ? "experience" : tabId;
+    const target = ["profile", "experience", "hosaku"].includes(normalized) ? normalized : "profile";
+    document.documentElement.setAttribute("data-about-tab", target);
+    aboutTabs.forEach((btn) => {
+      const active = btn.dataset.aboutTab === target;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-selected", String(active));
+    });
+    aboutPanes.forEach((pane) => {
+      pane.classList.toggle("is-active", pane.dataset.aboutPane === target);
+    });
+    requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
   };
 
-  window.addEventListener("scroll", sync, { passive: true });
-  sync();
+  aboutTabs.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      playHudBlip(740, 0.045);
+      switchAboutTab(btn.dataset.aboutTab);
+    });
+  });
+
+  const fireCyberWipe = (dir) => {
+    if (!wipeEl || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    wipeEl.classList.remove("sweep-right", "sweep-left");
+    void wipeEl.offsetWidth;
+    wipeEl.classList.add(dir >= 0 ? "sweep-right" : "sweep-left");
+  };
+
+  const navigate = (rawView, subTab = null, updateHash = true) => {
+    const aliasMap = {
+      top: "home",
+      home: "home",
+      work: "work",
+      "facecard-grid": "work",
+      services: "services",
+      about: "about",
+      hosaku: "about",
+      "experience-list": "about",
+      contact: "contact",
+    };
+
+    let target = aliasMap[rawView] || (validViews.has(rawView) ? rawView : "home");
+    let resolvedSub = subTab;
+    if (rawView === "hosaku" && !resolvedSub) resolvedSub = "hosaku";
+    if (rawView === "experience-list" && !resolvedSub) resolvedSub = "journey";
+
+    const prevIdx = viewOrder.indexOf(currentView);
+    const nextIdx = viewOrder.indexOf(target);
+    const dir = nextIdx >= prevIdx ? 1 : -1;
+    const changed = target !== currentView;
+    currentView = target;
+
+    // #4 Dynamic Ambient Aura per Screen
+    document.documentElement.setAttribute("data-active-view", target);
+
+    if (changed) fireCyberWipe(dir);
+
+    views.forEach((sec) => {
+      const isActive = sec.dataset.view === target;
+      sec.classList.remove("enter-from-right", "enter-from-left");
+      sec.classList.toggle("is-active", isActive);
+      if (isActive && changed) {
+        sec.classList.add(dir >= 0 ? "enter-from-right" : "enter-from-left");
+      }
+    });
+
+    navLinks.forEach((link) => {
+      link.classList.toggle("is-active", link.dataset.nav === target);
+    });
+
+    dockItems.forEach((item) => {
+      item.classList.toggle("is-active", item.dataset.dock === target);
+    });
+
+    if (target === "about") {
+      switchAboutTab(resolvedSub || "profile");
+    }
+
+    // Close mobile menu if open
+    const mobileMenu = document.getElementById("mobile-menu");
+    const menuToggle = document.getElementById("menu-toggle");
+    if (mobileMenu && !mobileMenu.hidden) {
+      mobileMenu.hidden = true;
+      menuToggle?.setAttribute("aria-expanded", "false");
+    }
+
+    if (updateHash && window.location.hash !== `#${target}`) {
+      try {
+        window.history.pushState(null, "", `#${target}`);
+      } catch {
+        window.location.hash = `#${target}`;
+      }
+    }
+
+    window.scrollTo({ top: 0, behavior: "instant" });
+
+    // Re-measure canvases & trigger decode reveal inside the newly visible screen
+    requestAnimationFrame(() => {
+      window.dispatchEvent(new Event("resize"));
+      const activeTitle = document.querySelector(`.os-view[data-view="${target}"] .section-title`);
+      if (activeTitle && typeof window.decodeYetoTitle === "function") {
+        window.decodeYetoTitle(activeTitle);
+      }
+    });
+  };
+
+  window.navigateYetoView = (view, subTab) => navigate(view, subTab, true);
+
+  // Intercept internal hash links cleanly for instant Game-OS switching
+  document.addEventListener("click", (e) => {
+    const link = e.target.closest('a[href^="#"]');
+    if (!link) return;
+    const hash = (link.getAttribute("href") || "").replace(/^#/, "").trim();
+    if (!hash) return;
+    if (
+      validViews.has(hash) ||
+      hash === "top" ||
+      hash === "hosaku" ||
+      hash === "experience-list" ||
+      hash === "facecard-grid"
+    ) {
+      e.preventDefault();
+      playHudBlip(760, 0.045);
+      navigate(hash, null, true);
+    }
+  });
+
+  // #2 Keyboard Arrow & Number Navigation (1-5 and Left/Right Arrows)
+  document.addEventListener("keydown", (e) => {
+    const tag = (e.target.tagName || "").toLowerCase();
+    if (tag === "input" || tag === "textarea" || tag === "select") return;
+    if (document.querySelector("dialog[open]") || !document.getElementById("brand-drawer")?.hidden) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+    if (e.key >= "1" && e.key <= "5") {
+      const idx = Number(e.key) - 1;
+      if (viewOrder[idx]) {
+        e.preventDefault();
+        playHudBlip(760 + idx * 35, 0.045);
+        navigate(viewOrder[idx], null, true);
+      }
+    } else if (e.key === "ArrowRight") {
+      const idx = (viewOrder.indexOf(currentView) + 1) % viewOrder.length;
+      playHudBlip(800, 0.045);
+      navigate(viewOrder[idx], null, true);
+    } else if (e.key === "ArrowLeft") {
+      const idx = (viewOrder.indexOf(currentView) - 1 + viewOrder.length) % viewOrder.length;
+      playHudBlip(680, 0.045);
+      navigate(viewOrder[idx], null, true);
+    }
+  });
+
+  // #10 Mobile Swipe-to-Switch Screens
+  let touchStartX = 0;
+  let touchStartY = 0;
+  let touchIgnored = false;
+  document.addEventListener(
+    "touchstart",
+    (e) => {
+      if (e.touches.length !== 1) return;
+      touchIgnored = Boolean(e.target.closest(".quest-rail, input, textarea, select, canvas, .brand-drawer"));
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+    },
+    { passive: true }
+  );
+
+  document.addEventListener(
+    "touchend",
+    (e) => {
+      if (touchIgnored || !e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 68 && Math.abs(dx) > Math.abs(dy) * 1.55) {
+        const cur = viewOrder.indexOf(currentView);
+        const next = dx < 0 ? (cur + 1) % viewOrder.length : (cur - 1 + viewOrder.length) % viewOrder.length;
+        if (swipeGlow) {
+          swipeGlow.classList.remove("glow-left", "glow-right");
+          swipeGlow.classList.add(dx < 0 ? "glow-right" : "glow-left");
+          setTimeout(() => swipeGlow.classList.remove("glow-left", "glow-right"), 300);
+        }
+        playHudBlip(dx < 0 ? 800 : 660, 0.045);
+        navigate(viewOrder[next], null, true);
+      }
+    },
+    { passive: true }
+  );
+
+  // #9 Cebu Radar Ping Live Status Popover
+  const radarBtn = document.getElementById("cebu-radar-btn");
+  const radarPop = document.getElementById("cebu-radar-popover");
+  const radarClock = document.getElementById("radar-pop-clock");
+  const radarBookBtn = document.getElementById("radar-book-btn");
+  if (radarBtn && radarPop) {
+    const syncRadarClock = () => {
+      if (!radarClock) return;
+      try {
+        const str = new Intl.DateTimeFormat("en-US", {
+          timeZone: "Asia/Manila",
+          hour: "numeric",
+          minute: "2-digit",
+          hour12: true,
+        }).format(new Date());
+        radarClock.textContent = `${str} PHT`;
+      } catch {
+        radarClock.textContent = "UTC+8 PHT";
+      }
+    };
+    syncRadarClock();
+    setInterval(syncRadarClock, 15000);
+
+    radarBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const willOpen = radarPop.hidden;
+      radarPop.hidden = !willOpen;
+      radarBtn.setAttribute("aria-expanded", String(willOpen));
+      playHudBlip(willOpen ? 820 : 580, 0.045);
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!radarPop.hidden && !radarPop.contains(e.target) && !radarBtn.contains(e.target)) {
+        radarPop.hidden = true;
+        radarBtn.setAttribute("aria-expanded", "false");
+      }
+    });
+
+    radarBookBtn?.addEventListener("click", () => {
+      radarPop.hidden = true;
+      radarBtn.setAttribute("aria-expanded", "false");
+      playHudBlip(880, 0.055);
+      navigate("contact", null, true);
+    });
+  }
+
+  window.addEventListener("hashchange", () => {
+    const hash = (window.location.hash || "#home").replace(/^#/, "");
+    navigate(hash, null, false);
+  });
+
+  // Boot into URL hash (or default Home screen)
+  const initialHash = (window.location.hash || "#home").replace(/^#/, "");
+  navigate(initialHash, null, false);
 }
 
 function renderFacecards(filter) {
@@ -465,72 +699,205 @@ function renderFacecards(filter) {
 }
 
 function renderServices() {
-  const nodesWrap = document.getElementById("constellation-nodes");
-  const svg = document.getElementById("constellation-svg");
+  const deckWrap = document.getElementById("constellation-nodes");
+  const dotsWrap = document.getElementById("revolver-dots");
+  const reactorCanvas = document.getElementById("skill-reactor-canvas");
+  const prevBtn = document.getElementById("revolver-prev-btn");
+  const nextBtn = document.getElementById("revolver-next-btn");
+  const scanBtn = document.getElementById("reactor-scan-btn");
   const inspector = document.getElementById("skill-inspector");
   const countEl = document.getElementById("loadout-count");
   const chipsEl = document.getElementById("loadout-chips");
   const deployBtn = document.getElementById("deploy-loadout-btn");
-  if (!nodesWrap || !svg || !inspector) return;
+  if (!deckWrap || !inspector) return;
 
   let selectedIdx = 0;
+  let plasmaSurge = 0;
+  let autoScan = false;
+  let scanTimer = null;
   const equipped = new Set(["app-dev"]);
 
-  const renderSvg = () => {
-    const cx = 300;
-    const cy = 210;
-    svg.innerHTML = SERVICES.map((s, idx) => {
-      const tx = (s.pos.x / 100) * 600;
-      const ty = (s.pos.y / 100) * 420;
+  // Build 6 sculpted 3D Revolver Cards once (no DOM thrash on spin!)
+  deckWrap.innerHTML = SERVICES.map((s, idx) => `
+    <article class="revolver-card" data-skill-idx="${idx}" tabindex="0" role="button" aria-label="Select ${s.title}">
+      <span class="revolver-card-sheen" aria-hidden="true"></span>
+      <span class="revolver-card-watermark" aria-hidden="true">0${idx + 1}</span>
+      <div>
+        <div class="revolver-card-top">
+          <span class="revolver-num">MODULE 0${idx + 1}</span>
+          <span class="revolver-eq-badge" data-eq-badge="${s.id}" hidden>✓ EQUIPPED</span>
+        </div>
+        <div class="revolver-icon-box" aria-hidden="true">${s.icon}</div>
+        <span class="revolver-tier">${s.tier}</span>
+        <h4 class="revolver-title">${s.shortName}</h4>
+      </div>
+      <div class="revolver-mastery-row">
+        <div class="revolver-bar"><i style="width:${s.mastery}%"></i></div>
+        <span class="revolver-pct">${s.mastery}%</span>
+      </div>
+    </article>
+  `).join("");
+
+  if (dotsWrap) {
+    dotsWrap.innerHTML = SERVICES.map(
+      (s, idx) =>
+        `<button type="button" class="revolver-dot" data-dot-idx="${idx}" aria-label="${s.shortName}"></button>`
+    ).join("");
+  }
+
+  const cards = Array.from(deckWrap.querySelectorAll(".revolver-card"));
+  const dots = dotsWrap ? Array.from(dotsWrap.querySelectorAll(".revolver-dot")) : [];
+
+  // 60fps Ambient Plasma Wave & Orbital Rings behind 3D Revolver (pauses when off-screen!)
+  if (reactorCanvas && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const rctx = reactorCanvas.getContext("2d");
+    let t = 0;
+
+    const drawPlasma = () => {
+      const activeView = document.documentElement.getAttribute("data-active-view");
+      if (activeView === "services") {
+        const rect = reactorCanvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const W = Math.max(300, rect.width || 600);
+        const H = Math.max(300, rect.height || 468);
+        if (reactorCanvas.width !== Math.floor(W * dpr) || reactorCanvas.height !== Math.floor(H * dpr)) {
+          reactorCanvas.width = Math.floor(W * dpr);
+          reactorCanvas.height = Math.floor(H * dpr);
+        }
+        rctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        rctx.clearRect(0, 0, W, H);
+
+        t += 0.022;
+        plasmaSurge *= 0.91;
+
+        const cx = W * 0.5;
+        const cy = H * 0.52;
+
+        // Perspective floor grid waves
+        for (let wave = 0; wave < 3; wave++) {
+          rctx.beginPath();
+          for (let x = 0; x <= W; x += 12) {
+            const y =
+              cy +
+              48 +
+              wave * 24 +
+              Math.sin(x * 0.015 + t * (1.2 + wave * 0.4) + selectedIdx) * (14 + plasmaSurge * 18);
+            if (x === 0) rctx.moveTo(x, y);
+            else rctx.lineTo(x, y);
+          }
+          rctx.strokeStyle =
+            wave === 0
+              ? `rgba(92, 141, 255, ${0.32 + plasmaSurge * 0.3})`
+              : wave === 1
+                ? `rgba(74, 222, 128, ${0.24 + plasmaSurge * 0.25})`
+                : `rgba(255, 42, 59, ${0.22 + plasmaSurge * 0.25})`;
+          rctx.lineWidth = wave === 0 ? 2 : 1.3;
+          rctx.stroke();
+        }
+
+        // Halo pulse behind center card
+        const r = 115 + Math.sin(t * 2) * 8 + plasmaSurge * 28;
+        const grad = rctx.createRadialGradient(cx, cy - 10, 10, cx, cy - 10, r);
+        grad.addColorStop(0, `rgba(37, 99, 255, ${0.28 + plasmaSurge * 0.25})`);
+        grad.addColorStop(0.6, `rgba(255, 42, 59, ${0.09 + plasmaSurge * 0.1})`);
+        grad.addColorStop(1, "transparent");
+        rctx.fillStyle = grad;
+        rctx.beginPath();
+        rctx.arc(cx, cy - 10, r, 0, Math.PI * 2);
+        rctx.fill();
+      }
+      requestAnimationFrame(drawPlasma);
+    };
+
+    requestAnimationFrame(drawPlasma);
+  }
+
+  // GPU-only GSAP 3D Fan / CoverFlow Revolver positioning
+  const layoutRevolver = () => {
+    const n = SERVICES.length;
+    const spread = window.innerWidth < 640 ? 115 : 168;
+
+    cards.forEach((card, idx) => {
+      let diff = idx - selectedIdx;
+      if (diff > n / 2) diff -= n;
+      if (diff < -n / 2) diff += n;
+
+      const abs = Math.abs(diff);
+      const isFront = diff === 0;
+      const s = SERVICES[idx];
       const isEq = equipped.has(s.id);
-      const isSel = idx === selectedIdx;
-      return `
-        <line x1="${cx}" y1="${cy}" x2="${tx}" y2="${ty}" class="conduit-base" />
-        <line x1="${cx}" y1="${cy}" x2="${tx}" y2="${ty}" class="conduit-energy${isSel ? " is-active" : ""}${isEq ? " is-equipped" : ""}" />
-      `;
-    }).join("");
+
+      card.classList.toggle("is-front", isFront);
+      card.classList.toggle("is-equipped", isEq);
+      const badge = card.querySelector(`[data-eq-badge="${s.id}"]`);
+      if (badge) badge.hidden = !isEq;
+
+      const x = diff * spread;
+      const z = -abs * 135;
+      const rotY = Math.max(-46, Math.min(46, diff * -26));
+      const scale = isFront ? 1.04 : Math.max(0.7, 1 - abs * 0.14);
+      const opacity = abs > 2 ? 0 : isFront ? 1 : Math.max(0.32, 0.82 - abs * 0.24);
+
+      card.style.zIndex = String(20 - abs);
+      card.style.pointerEvents = abs > 2 ? "none" : "auto";
+
+      if (window.gsap) {
+        window.gsap.to(card, {
+          x,
+          z,
+          rotationY: rotY,
+          scale,
+          opacity,
+          duration: 0.58,
+          ease: "power3.out",
+          overwrite: "auto",
+        });
+      } else {
+        card.style.transform = `translate3d(${x}px, 0, ${z}px) rotateY(${rotY}deg) scale(${scale})`;
+        card.style.opacity = String(opacity);
+      }
+    });
+
+    dots.forEach((d, idx) => d.classList.toggle("is-active", idx === selectedIdx));
   };
 
-  const renderNodes = () => {
-    nodesWrap.innerHTML = SERVICES.map((s, idx) => {
-      const isEq = equipped.has(s.id);
-      const isSel = idx === selectedIdx;
-      return `
-        <button
-          type="button"
-          class="skill-node${isSel ? " is-selected" : ""}${isEq ? " is-equipped" : ""}"
-          style="--nx: ${s.pos.x}%; --ny: ${s.pos.y}%;"
-          data-skill-idx="${idx}"
-          aria-pressed="${isSel}"
-        >
-          <span class="node-check" aria-hidden="true">✓</span>
-          <span class="node-icon-ring" aria-hidden="true">${s.icon}</span>
-          <span class="node-name">${s.shortName}</span>
-        </button>
-      `;
-    }).join("");
+  const spawnXpPopup = (btnEl, text) => {
+    if (!btnEl) return;
+    const rect = btnEl.getBoundingClientRect();
+    const pop = document.createElement("span");
+    pop.className = "xp-float-pop";
+    pop.textContent = text;
+    pop.style.left = `${rect.left + rect.width / 2}px`;
+    pop.style.top = `${rect.top}px`;
+    document.body.appendChild(pop);
+    setTimeout(() => pop.remove(), 980);
   };
 
   const renderInspector = () => {
     const s = SERVICES[selectedIdx];
     const isEq = equipped.has(s.id);
+    const circ = 163.36;
+    const offset = circ * (1 - s.mastery / 100);
+
     inspector.innerHTML = `
       <div>
         <div class="inspector-top">
-          <div class="inspector-icon" aria-hidden="true">${s.icon}</div>
-          <span class="inspector-tier">${s.tier}</span>
-        </div>
-        <h3 class="inspector-title">${s.title}</h3>
-        <p class="inspector-desc">${s.desc}</p>
-        <div class="inspector-mastery">
-          <div class="mastery-top">
-            <span>SKILL MASTERY</span>
-            <span>${s.mastery}%</span>
+          <div style="display:flex;align-items:center;gap:0.75rem;">
+            <div class="inspector-icon" aria-hidden="true">${s.icon}</div>
+            <div>
+              <span class="inspector-tier">${s.tier}</span>
+              <h3 class="inspector-title" style="margin:0.15rem 0 0;">${s.title}</h3>
+            </div>
           </div>
-          <div class="mastery-track">
-            <div class="mastery-fill" style="width: ${s.mastery}%"></div>
+          <div class="inspector-gauge-wrap" aria-label="Skill Mastery ${s.mastery}%">
+            <svg class="inspector-gauge-svg" width="64" height="64" viewBox="0 0 64 64">
+              <circle cx="32" cy="32" r="26" class="gauge-track"></circle>
+              <circle cx="32" cy="32" r="26" class="gauge-fill" style="stroke-dashoffset: ${circ}"></circle>
+            </svg>
+            <span class="gauge-val">${s.mastery}%</span>
           </div>
         </div>
+        <p class="inspector-desc" style="margin-top:0.85rem;">${s.desc}</p>
         <ul class="inspector-list">
           ${s.items.map((item) => `<li>${item}</li>`).join("")}
         </ul>
@@ -540,20 +907,29 @@ function renderServices() {
           ${isEq ? "✓ Equipped in Loadout" : "+ Equip Skill"}
         </button>
         <button type="button" class="btn-hud btn-ghost" id="next-skill-btn">
-          Next Node →
+          Next Card →
         </button>
       </div>
     `;
 
-    document.getElementById("toggle-equip-btn")?.addEventListener("click", () => {
-      if (equipped.has(s.id)) equipped.delete(s.id);
-      else equipped.add(s.id);
-      playHudBlip(equipped.has(s.id) ? 880 : 520, 0.06);
+    requestAnimationFrame(() => {
+      const fill = inspector.querySelector(".gauge-fill");
+      if (fill) fill.style.strokeDashoffset = String(offset);
+    });
+
+    document.getElementById("toggle-equip-btn")?.addEventListener("click", (ev) => {
+      const added = !equipped.has(s.id);
+      if (added) equipped.add(s.id);
+      else equipped.delete(s.id);
+      plasmaSurge = 1.0;
+      playHudBlip(added ? 880 : 520, 0.06);
+      spawnXpPopup(ev.currentTarget, added ? "+1 SKILL EQUIPPED" : "−1 REMOVED");
       updateAll();
     });
 
     document.getElementById("next-skill-btn")?.addEventListener("click", () => {
       selectedIdx = (selectedIdx + 1) % SERVICES.length;
+      plasmaSurge = 0.75;
       playHudBlip(680, 0.045);
       updateAll();
     });
@@ -578,7 +954,7 @@ function renderServices() {
     const list = SERVICES.filter((s) => equipped.has(s.id));
     if (!list.length) {
       chipsEl.innerHTML =
-        '<span class="loadout-empty">Click any skill node and hit “+ Equip Skill” to build your custom project brief.</span>';
+        '<span class="loadout-empty">Spin the 3D Revolver and hit “+ Equip Skill” to build your custom project brief.</span>';
       return;
     }
 
@@ -588,19 +964,59 @@ function renderServices() {
   };
 
   const updateAll = () => {
-    renderSvg();
-    renderNodes();
+    layoutRevolver();
     renderInspector();
     renderLoadoutDock();
   };
 
-  nodesWrap.addEventListener("click", (e) => {
-    const node = e.target.closest(".skill-node");
-    if (!node) return;
-    selectedIdx = Number(node.dataset.skillIdx || 0);
+  deckWrap.addEventListener("click", (e) => {
+    const card = e.target.closest(".revolver-card");
+    if (!card) return;
+    selectedIdx = Number(card.dataset.skillIdx || 0);
+    plasmaSurge = 0.9;
+    playHudBlip(760, 0.045);
+    updateAll();
+  });
+
+  dotsWrap?.addEventListener("click", (e) => {
+    const dot = e.target.closest(".revolver-dot");
+    if (!dot) return;
+    selectedIdx = Number(dot.dataset.dotIdx || 0);
+    plasmaSurge = 0.8;
     playHudBlip(740, 0.045);
     updateAll();
   });
+
+  prevBtn?.addEventListener("click", () => {
+    selectedIdx = (selectedIdx - 1 + SERVICES.length) % SERVICES.length;
+    plasmaSurge = 0.75;
+    playHudBlip(640, 0.045);
+    updateAll();
+  });
+
+  nextBtn?.addEventListener("click", () => {
+    selectedIdx = (selectedIdx + 1) % SERVICES.length;
+    plasmaSurge = 0.75;
+    playHudBlip(800, 0.045);
+    updateAll();
+  });
+
+  scanBtn?.addEventListener("click", () => {
+    autoScan = !autoScan;
+    scanBtn.classList.toggle("is-on", autoScan);
+    scanBtn.textContent = autoScan ? "⏸ SPINNING..." : "▶ AUTO-SPIN";
+    playHudBlip(autoScan ? 860 : 540, 0.05);
+    if (scanTimer) clearInterval(scanTimer);
+    if (autoScan) {
+      scanTimer = setInterval(() => {
+        selectedIdx = (selectedIdx + 1) % SERVICES.length;
+        plasmaSurge = 0.7;
+        updateAll();
+      }, 2800);
+    }
+  });
+
+  window.addEventListener("resize", layoutRevolver);
 
   if (deployBtn) {
     deployBtn.addEventListener("click", () => {
@@ -614,8 +1030,8 @@ function renderServices() {
       }
       playHudBlip(920, 0.08, "sine");
       showHudToast("✓ MISSION LOADOUT LOADED INTO CONTACT");
-      document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
-      setTimeout(() => msgEl?.focus(), 600);
+      window.navigateYetoView?.("contact");
+      setTimeout(() => msgEl?.focus(), 250);
     });
   }
 
@@ -673,7 +1089,10 @@ function renderExperience() {
             role="tab"
             aria-selected="${isAct}"
           >
-            <span class="quest-dot">${String(item.lvl).padStart(2, "0")}</span>
+            <span class="quest-cart-top">
+              <span class="quest-dot">LVL ${String(item.lvl).padStart(2, "0")}</span>
+              <span class="quest-led" aria-hidden="true"></span>
+            </span>
             <span class="quest-year">${item.year}</span>
             <span class="quest-short">${item.short}</span>
           </button>
@@ -682,27 +1101,63 @@ function renderExperience() {
       .join("");
 
     const cur = chrono[activeIdx];
+    const backTags = {
+      "ROUTE SALES": ["Territory Merchandising", "Retail Account Growth", "Stock Auditing"],
+      "PAYROLL & FIELD": ["Construction Timekeeping", "DTR Computation", "Statutory Compliance"],
+      "UTILITY ADMIN": ["Customer Account Ops", "Corporate Correspondence", "Records Management"],
+      "HR & ADMIN": ["Recruitment Screening", "Onboarding & 201 Files", "Shift Tracking"],
+      "CORPORATE SALES": ["Consultative Sales", "Group Benefits", "Executive Pitches"],
+      "CO-FOUNDER": ["Agri-Biotech Strategy", "Farmer Education", "Nationwide Dealers"],
+      "SAP MIGRATION": ["S4/HANA Data Validation", "Legacy Record Audit", "Workflow Cutover"],
+      "ACTIVE MAIN QUEST": ["5-Brand Creative Desk", "CapCut & AI Visuals", "Meta Business Suite"],
+    }[cur.era] || ["Operations", "Leadership", "Execution"];
+
     stageEl.innerHTML = `
-      <div>
-        <div class="quest-stage-top">
-          <span class="quest-lvl-pill">LVL 0${cur.lvl} / 0${chrono.length}</span>
-          <span class="quest-era-tag">${cur.era}</span>
+      <div class="quest-flip-scene" title="Click to flip badge">
+        <div class="quest-flip-card" id="quest-flip-card">
+          <div class="quest-flip-face quest-flip-front">
+            <div>
+              <div class="quest-stage-top">
+                <span class="quest-lvl-pill">LVL 0${cur.lvl} / 0${chrono.length}</span>
+                <span class="quest-era-tag">${cur.era}</span>
+                <button type="button" class="quest-flip-btn" id="quest-flip-btn">↻ FLIP BADGE</button>
+              </div>
+              <h4 class="quest-stage-role">${cur.role}</h4>
+              <p class="quest-stage-org">${cur.org}</p>
+              <p class="quest-stage-summary">${cur.summary}</p>
+            </div>
+            <div class="quest-xp-box">
+              <div class="quest-xp-head">
+                <span>CAREER XP</span>
+                <span>${cur.xp === 100 ? "MAX LVL" : cur.xp + "%"}</span>
+              </div>
+              <div class="quest-xp-track">
+                <div class="quest-xp-fill" style="width: ${cur.xp}%"></div>
+              </div>
+              <span class="quest-xp-period">${cur.period}</span>
+            </div>
+          </div>
+          <div class="quest-flip-face quest-flip-back">
+            <div class="quest-stage-top">
+              <span class="quest-lvl-pill">BADGE DETAILS · ${cur.year}</span>
+              <button type="button" class="quest-flip-btn">↻ BACK TO FRONT</button>
+            </div>
+            <h4 class="quest-stage-role">${cur.org}</h4>
+            <div class="quest-back-tags">${backTags.map((t) => `<span>▸ ${t}</span>`).join("")}</div>
+            <span class="quest-xp-period">ERA: ${cur.era} · ${cur.period}</span>
+          </div>
         </div>
-        <h4 class="quest-stage-role">${cur.role}</h4>
-        <p class="quest-stage-org">${cur.org}</p>
-        <p class="quest-stage-summary">${cur.summary}</p>
-      </div>
-      <div class="quest-xp-box">
-        <div class="quest-xp-head">
-          <span>CAREER XP</span>
-          <span>${cur.xp === 100 ? "MAX LVL" : cur.xp + "%"}</span>
-        </div>
-        <div class="quest-xp-track">
-          <div class="quest-xp-fill" style="width: ${cur.xp}%"></div>
-        </div>
-        <span class="quest-xp-period">${cur.period}</span>
       </div>
     `;
+
+    const flipCard = document.getElementById("quest-flip-card");
+    flipCard?.addEventListener("click", () => {
+      autoTour = false;
+      syncTourBtn();
+      flipCard.classList.toggle("is-flipped");
+      playHudBlip(820, 0.05);
+    });
+
     // Retrigger subtle swap animation
     stageEl.style.animation = "none";
     void stageEl.offsetWidth;
@@ -901,35 +1356,67 @@ function initEarlierRolesToggle() {
 }
 
 function initDialog() {
-  const dialog = document.getElementById("project-dialog");
-  const closeBtn = document.getElementById("dialog-close");
-  if (!dialog || !closeBtn) return;
+  const drawer = document.getElementById("brand-drawer");
+  const backdrop = document.getElementById("brand-drawer-backdrop");
+  const closeBtn = document.getElementById("drawer-close");
+  if (!drawer || !backdrop || !closeBtn) return;
 
   let lastTrigger = null;
+
+  const closeDrawer = () => {
+    drawer.hidden = true;
+    backdrop.hidden = true;
+    drawer.setAttribute("aria-hidden", "true");
+    if (lastTrigger && typeof lastTrigger.focus === "function") lastTrigger.focus();
+  };
 
   const openProject = (id, trigger) => {
     const project = FEATURED_APPS[id] || BRAND_FACECARDS.find((b) => b.id === id);
     if (!project) return;
     lastTrigger = trigger;
-    playHudBlip(720, 0.06);
+    playHudBlip(760, 0.06);
 
-    document.getElementById("dialog-category").textContent = `${project.categoryLabel} · ${project.year}`;
-    document.getElementById("dialog-title").textContent = project.title;
-    document.getElementById("dialog-role").textContent = project.role;
-    document.getElementById("dialog-summary").textContent = project.summary;
-    document.getElementById("dialog-deliverables").innerHTML = project.deliverables
+    const accent = project.accent || "#5C8DFF";
+    const accentBar = document.getElementById("drawer-accent-bar");
+    if (accentBar) accentBar.style.background = accent;
+
+    document.getElementById("drawer-category").textContent = `${project.categoryLabel} · ${project.year}`;
+    document.getElementById("drawer-title").textContent = project.title;
+    document.getElementById("drawer-role").textContent = project.role;
+    document.getElementById("drawer-summary").textContent = project.summary;
+    document.getElementById("drawer-deliverables").innerHTML = project.deliverables
       .map((d) => `<li>${d}</li>`)
       .join("");
 
-    const logoTipEl = document.getElementById("dialog-logo-tip");
+    // Click-to-copy brand palette swatches
+    const swatchesEl = document.getElementById("drawer-swatches");
+    if (swatchesEl) {
+      const palette = [accent, "#0B1020", "#F8FAFC"];
+      swatchesEl.innerHTML = palette
+        .map(
+          (hex) =>
+            `<button type="button" class="drawer-swatch" data-copy-hex="${hex}"><i style="background:${hex}"></i><span>${hex}</span></button>`
+        )
+        .join("");
+      swatchesEl.querySelectorAll(".drawer-swatch").forEach((sw) => {
+        sw.addEventListener("click", async () => {
+          const hex = sw.dataset.copyHex || "";
+          try { await navigator.clipboard.writeText(hex); } catch { /* ignore */ }
+          playHudBlip(880, 0.045);
+          showHudToast(`✓ COPIED BRAND HEX: ${hex}`);
+        });
+      });
+    }
+
+    const logoTipEl = document.getElementById("drawer-logo-tip");
     if (project.logoSlotHint) {
       logoTipEl.hidden = false;
-      logoTipEl.textContent = `LOGO SLOT: Save your logo at "${project.logoSlotHint}" and set logoImage in app.js to display it on this facecard.`;
+      logoTipEl.textContent = `LOGO SLOT: Drop your logo at "${project.logoSlotHint}" and set logoImage in app.js.`;
     } else {
       logoTipEl.hidden = true;
     }
 
-    const actionsEl = document.getElementById("dialog-actions");
+    const actionsEl = document.getElementById("drawer-actions");
     actionsEl.innerHTML = "";
 
     if (project.liveUrl) {
@@ -942,14 +1429,24 @@ function initDialog() {
       actionsEl.appendChild(liveLink);
     }
 
-    const inquireLink = document.createElement("a");
-    inquireLink.className = "btn-hud btn-red";
-    inquireLink.href = "#contact";
-    inquireLink.textContent = "Discuss a Similar Project →";
-    inquireLink.addEventListener("click", () => dialog.close());
-    actionsEl.appendChild(inquireLink);
+    const inquireBtn = document.createElement("button");
+    inquireBtn.type = "button";
+    inquireBtn.className = "btn-hud btn-red";
+    inquireBtn.textContent = "Request Similar Campaign →";
+    inquireBtn.addEventListener("click", () => {
+      closeDrawer();
+      const msgEl = document.getElementById("sender-message");
+      if (msgEl) {
+        msgEl.value = `Hi Yeto! I saw your work on ${project.title} (${project.categoryLabel}) and would love to discuss a similar project:`;
+      }
+      window.navigateYetoView?.("contact");
+      setTimeout(() => msgEl?.focus(), 250);
+    });
+    actionsEl.appendChild(inquireBtn);
 
-    dialog.showModal();
+    backdrop.hidden = false;
+    drawer.hidden = false;
+    drawer.setAttribute("aria-hidden", "false");
   };
 
   document.addEventListener("click", (event) => {
@@ -958,6 +1455,10 @@ function initDialog() {
   });
 
   document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !drawer.hidden) {
+      closeDrawer();
+      return;
+    }
     if (event.key === "Enter" || event.key === " ") {
       const trigger = event.target.closest(".facecard[data-project-id]");
       if (trigger) {
@@ -967,13 +1468,8 @@ function initDialog() {
     }
   });
 
-  closeBtn.addEventListener("click", () => dialog.close());
-  dialog.addEventListener("click", (event) => {
-    if (event.target === dialog) dialog.close();
-  });
-  dialog.addEventListener("close", () => {
-    if (lastTrigger && typeof lastTrigger.focus === "function") lastTrigger.focus();
-  });
+  closeBtn.addEventListener("click", closeDrawer);
+  backdrop.addEventListener("click", closeDrawer);
 }
 
 /* ==========================================================================
@@ -1037,56 +1533,10 @@ function initGsapAnimations() {
     });
   }
 
-  // Scroll-triggered reveals
-  if (window.ScrollTrigger) {
-    gsap.utils.toArray(".gsap-reveal").forEach((el) => {
-      gsap.from(el, {
-        y: 28,
-        opacity: 0,
-        duration: 0.65,
-        ease: "power3.out",
-        clearProps: "transform",
-        scrollTrigger: {
-          trigger: el,
-          start: "top 88%",
-          once: true,
-        },
-      });
-    });
-
-    gsap.from(".gsap-service", {
-      y: 24,
-      opacity: 0,
-      duration: 0.55,
-      stagger: 0.07,
-      ease: "power3.out",
-      clearProps: "transform",
-      scrollTrigger: {
-        trigger: "#services-grid",
-        start: "top 86%",
-        once: true,
-      },
-    });
-
-    // Animated stat bars
-    bars.forEach((bar) => {
-      const target = bar.dataset.level || 90;
-      gsap.to(bar, {
-        width: `${target}%`,
-        duration: 1.0,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: "#skill-bars",
-          start: "top 88%",
-          once: true,
-        },
-      });
-    });
-  } else {
-    bars.forEach((bar) => {
-      bar.style.width = `${bar.dataset.level || 90}%`;
-    });
-  }
+  // Keep all stat bars filled immediately for instant Game-OS screen switches
+  bars.forEach((bar) => {
+    bar.style.width = `${bar.dataset.level || 90}%`;
+  });
 }
 
 /* ==========================================================================
@@ -1421,12 +1871,12 @@ function initDosTerminal() {
 
     if (commands[cmd]) {
       commands[cmd].forEach((l) => appendLine(l.text, l.cls));
-      if (cmd === "hesreal") document.getElementById("facecard-grid")?.scrollIntoView({ behavior: "smooth" });
-      if (cmd === "hosaku") document.getElementById("hosaku")?.scrollIntoView({ behavior: "smooth" });
+      if (cmd === "hesreal") window.navigateYetoView?.("work");
+      if (cmd === "hosaku") window.navigateYetoView?.("about", "hosaku");
       if (cmd === "sap" || cmd === "philam" || cmd === "earlier") {
-        document.getElementById("experience-list")?.scrollIntoView({ behavior: "smooth" });
+        window.navigateYetoView?.("about", "journey");
       }
-      if (cmd === "contact") document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
+      if (cmd === "contact") window.navigateYetoView?.("contact");
     } else {
       appendLine(`Unknown command "${raw}". Try 'help' or click a chip below.`, "warn");
     }
@@ -1839,7 +2289,7 @@ function initJavaShowcaseAnimation() {
 }
 
 /* ==========================================================================
-   Hosaku Agri-Biotech: Live Soil Microbiology & Sprout Bio-Scope Canvas
+   Hosaku Agri-Biotech: Interactive Bio-Lab Microscope & Living Soil Simulator
    ========================================================================== */
 
 function initHosakuMicrobeAnimation() {
@@ -1848,16 +2298,27 @@ function initHosakuMicrobeAnimation() {
   const ctx = canvas.getContext("2d");
   const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  let W = 300;
-  let H = 168;
+  const inocBtn = document.getElementById("hosaku-inoculate-btn");
+  const resetBtn = document.getElementById("hosaku-reset-btn");
+  const countEl = document.getElementById("hosaku-microbe-count");
+  const symEl = document.getElementById("hosaku-symbiosis-pct");
+  const vitEl = document.getElementById("hosaku-vitality-label");
+  const stageEl = document.getElementById("hosaku-stage-pill");
+
+  let W = 360;
+  let H = 245;
   let t = 0;
+  let growth = 0.28; // 0.28 (Seedling) -> 1.0 (Golden Harvest Bloom)
+  let targetGrowth = 0.28;
   let pointer = { x: -100, y: -100, active: false };
+  let ripples = [];
+  let airSparks = [];
 
   const resize = () => {
     const rect = canvas.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    W = Math.max(240, rect.width || 300);
-    H = Math.max(150, rect.height || 168);
+    W = Math.max(260, rect.width || 360);
+    H = Math.max(210, rect.height || 245);
     canvas.width = Math.floor(W * dpr);
     canvas.height = Math.floor(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1865,26 +2326,101 @@ function initHosakuMicrobeAnimation() {
   resize();
   window.addEventListener("resize", resize);
 
-  // Beneficial microbes (bacilli rods + nitrogen-fixing cocci)
-  const microbes = Array.from({ length: 22 }, (_, i) => ({
-    x: Math.random() * W,
-    y: H * 0.44 + Math.random() * (H * 0.52),
-    vx: (Math.random() - 0.5) * 0.55,
-    vy: (Math.random() - 0.5) * 0.35,
+  const makeMicrobe = (i, spawnX = null, spawnY = null) => ({
+    x: spawnX !== null ? spawnX : Math.random() * W,
+    y: spawnY !== null ? spawnY : H * 0.48 + Math.random() * (H * 0.48),
+    vx: (Math.random() - 0.5) * 0.75,
+    vy: (Math.random() - 0.5) * 0.55,
     angle: Math.random() * Math.PI * 2,
-    spin: (Math.random() - 0.5) * 0.025,
+    spin: (Math.random() - 0.5) * 0.03,
     rod: i % 2 === 0,
     size: 4 + Math.random() * 4.5,
     phase: Math.random() * Math.PI * 2,
-  }));
+  });
+
+  let microbes = Array.from({ length: 20 }, (_, i) => makeMicrobe(i));
 
   // Rising bio-nutrient sparks absorbed by roots
-  const nutrients = Array.from({ length: 14 }, () => ({
-    x: W * 0.25 + Math.random() * (W * 0.5),
+  const nutrients = Array.from({ length: 18 }, () => ({
+    x: W * 0.2 + Math.random() * (W * 0.6),
     y: H * 0.55 + Math.random() * (H * 0.45),
-    speed: 0.35 + Math.random() * 0.5,
-    r: 1.4 + Math.random() * 1.4,
+    speed: 0.4 + Math.random() * 0.55,
+    r: 1.4 + Math.random() * 1.6,
   }));
+
+  const syncTelemetry = () => {
+    const sym = Math.min(99, Math.round(28 + targetGrowth * 71));
+    if (countEl) countEl.textContent = String(microbes.length);
+    if (symEl) symEl.textContent = `${sym}%`;
+    let stage = "STAGE 1 · SEEDLING";
+    let vit = "GROWING";
+    if (targetGrowth >= 0.92) {
+      stage = "STAGE 4 · HARVEST BLOOM ✦";
+      vit = "PEAK YIELD";
+    } else if (targetGrowth >= 0.68) {
+      stage = "STAGE 3 · THRIVING CANOPY";
+      vit = "OPTIMAL";
+    } else if (targetGrowth >= 0.46) {
+      stage = "STAGE 2 · STRONG ROOTS";
+      vit = "ACTIVE";
+    }
+    if (stageEl) stageEl.textContent = stage;
+    if (vitEl) vitEl.textContent = vit;
+  };
+  syncTelemetry();
+
+  const inoculateAt = (x, y) => {
+    const soilY = H * 0.46;
+    const clampedY = Math.max(soilY + 12, Math.min(H - 12, y));
+    ripples.push({ x, y: clampedY, r: 4, alpha: 0.95 });
+
+    // Spawn 7 new beneficial microbes up to a crisp cap of 62
+    for (let i = 0; i < 7; i++) {
+      if (microbes.length < 62) {
+        microbes.push(
+          makeMicrobe(
+            microbes.length + i,
+            x + (Math.random() - 0.5) * 26,
+            clampedY + (Math.random() - 0.5) * 18
+          )
+        );
+      }
+    }
+
+    // Release floating chlorophyll / oxygen sparkles above the sprout
+    for (let k = 0; k < 6; k++) {
+      airSparks.push({
+        x: W * 0.5 + (Math.random() - 0.5) * 56,
+        y: soilY - 18 - Math.random() * 44,
+        vy: -0.5 - Math.random() * 0.6,
+        alpha: 0.95,
+        r: 1.5 + Math.random() * 1.8,
+      });
+    }
+
+    targetGrowth = Math.min(1.0, targetGrowth + 0.18);
+    playHudBlip(760 + Math.round(targetGrowth * 240), 0.06, "sine");
+    syncTelemetry();
+  };
+
+  canvas.addEventListener("click", (e) => {
+    const rect = canvas.getBoundingClientRect();
+    inoculateAt(e.clientX - rect.left, e.clientY - rect.top);
+  });
+
+  inocBtn?.addEventListener("click", () => {
+    inoculateAt(W * (0.28 + Math.random() * 0.44), H * (0.62 + Math.random() * 0.25));
+    showHudToast("✦ HOSAKU MICROBES INOCULATED!");
+  });
+
+  resetBtn?.addEventListener("click", () => {
+    microbes = Array.from({ length: 20 }, (_, i) => makeMicrobe(i));
+    targetGrowth = 0.28;
+    ripples = [];
+    airSparks = [];
+    playHudBlip(540, 0.05);
+    syncTelemetry();
+  });
 
   canvas.addEventListener("mousemove", (e) => {
     const rect = canvas.getBoundingClientRect();
@@ -1899,15 +2435,23 @@ function initHosakuMicrobeAnimation() {
 
   const drawFrame = () => {
     t += 0.028;
-    const soilY = H * 0.45;
+    growth += (targetGrowth - growth) * 0.055;
+    const soilY = H * 0.48;
     const cx = W * 0.5;
 
     ctx.clearRect(0, 0, W, H);
 
-    // Subtle soil horizon gradient
+    // Subtle atmospheric bioluminescent sky glow above soil
+    const skyGrad = ctx.createRadialGradient(cx, soilY - 30, 8, cx, soilY - 25, W * 0.52);
+    skyGrad.addColorStop(0, `rgba(74, 222, 128, ${0.12 + growth * 0.16})`);
+    skyGrad.addColorStop(1, "transparent");
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, W, soilY);
+
+    // Rich subterranean soil cross-section gradient
     const soilGrad = ctx.createLinearGradient(0, soilY, 0, H);
-    soilGrad.addColorStop(0, "rgba(16, 60, 38, 0.55)");
-    soilGrad.addColorStop(1, "rgba(5, 18, 12, 0.92)");
+    soilGrad.addColorStop(0, "rgba(14, 54, 34, 0.68)");
+    soilGrad.addColorStop(1, "rgba(4, 15, 10, 0.96)");
     ctx.fillStyle = soilGrad;
     ctx.fillRect(0, soilY, W, H - soilY);
 
@@ -1915,64 +2459,131 @@ function initHosakuMicrobeAnimation() {
     ctx.beginPath();
     ctx.moveTo(0, soilY);
     ctx.lineTo(W, soilY);
-    ctx.strokeStyle = "rgba(74, 222, 128, 0.35)";
-    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = `rgba(74, 222, 128, ${0.35 + growth * 0.35})`;
+    ctx.lineWidth = 1.4;
     ctx.stroke();
 
-    // Living root network below soil
+    // Expanding living root system (scales with growth!)
+    const rScale = 0.55 + growth * 0.65;
     const roots = [
-      [cx, soilY, cx - 22, soilY + 26, cx - 44, soilY + 54],
-      [cx, soilY, cx - 8, soilY + 34, cx - 18, soilY + 68],
-      [cx, soilY, cx + 10, soilY + 32, cx + 22, soilY + 66],
-      [cx, soilY, cx + 26, soilY + 24, cx + 48, soilY + 52],
+      [cx, soilY, cx - 26 * rScale, soilY + 28 * rScale, cx - 58 * rScale, soilY + 62 * rScale],
+      [cx, soilY, cx - 10 * rScale, soilY + 38 * rScale, cx - 22 * rScale, soilY + 78 * rScale],
+      [cx, soilY, cx + 12 * rScale, soilY + 36 * rScale, cx + 26 * rScale, soilY + 76 * rScale],
+      [cx, soilY, cx + 28 * rScale, soilY + 26 * rScale, cx + 60 * rScale, soilY + 60 * rScale],
     ];
     roots.forEach(([x0, y0, x1, y1, x2, y2], idx) => {
-      const sway = Math.sin(t * 0.9 + idx) * 2;
+      const sway = Math.sin(t * 0.9 + idx) * 2.2;
       ctx.beginPath();
       ctx.moveTo(x0, y0);
       ctx.quadraticCurveTo(x1 + sway, y1, x2 + sway * 1.4, y2);
-      ctx.strokeStyle = "rgba(134, 239, 172, 0.36)";
-      ctx.lineWidth = 1.6;
+      ctx.strokeStyle = `rgba(134, 239, 172, ${0.28 + growth * 0.36})`;
+      ctx.lineWidth = 1.5 + growth * 0.8;
       ctx.stroke();
     });
 
-    // Animated swaying crop sprout above soil
-    const tipSway = Math.sin(t * 1.2) * 5;
+    // Dynamic Living Crop Stem & Leaves (grows from Seedling -> Golden Harvest Bloom!)
+    const stemH = 32 + growth * 62;
+    const tipSway = Math.sin(t * 1.25) * (4 + growth * 3);
+    const tipX = cx + tipSway;
+    const tipY = soilY - stemH;
+
     ctx.beginPath();
     ctx.moveTo(cx, soilY + 2);
-    ctx.quadraticCurveTo(cx + tipSway * 0.4, soilY - 26, cx + tipSway, soilY - 48);
+    ctx.quadraticCurveTo(cx + tipSway * 0.4, soilY - stemH * 0.52, tipX, tipY);
     ctx.strokeStyle = "#4ade80";
-    ctx.lineWidth = 2.6;
+    ctx.lineWidth = 2.4 + growth * 1.4;
     ctx.lineCap = "round";
     ctx.stroke();
 
-    // Left leaf
-    ctx.beginPath();
-    ctx.moveTo(cx + tipSway * 0.45, soilY - 22);
-    ctx.quadraticCurveTo(cx - 22 + tipSway * 0.5, soilY - 36, cx - 26 + tipSway * 0.6, soilY - 18);
-    ctx.quadraticCurveTo(cx - 12 + tipSway * 0.4, soilY - 14, cx + tipSway * 0.45, soilY - 22);
-    ctx.fillStyle = "rgba(74, 222, 128, 0.85)";
-    ctx.fill();
+    const drawLeaf = (attachRatio, dir, sizeMult) => {
+      const lx = cx + tipSway * attachRatio;
+      const ly = soilY - stemH * attachRatio;
+      const lw = (20 + growth * 22) * sizeMult;
+      const lh = (12 + growth * 14) * sizeMult;
+      ctx.beginPath();
+      ctx.moveTo(lx, ly);
+      ctx.quadraticCurveTo(lx + dir * lw * 0.85, ly - lh * 1.15, lx + dir * lw, ly + lh * 0.15);
+      ctx.quadraticCurveTo(lx + dir * lw * 0.45, ly + lh * 0.45, lx, ly);
+      ctx.fillStyle = dir < 0 ? "rgba(74, 222, 128, 0.88)" : "rgba(134, 239, 172, 0.92)";
+      ctx.fill();
+    };
 
-    // Right leaf
-    ctx.beginPath();
-    ctx.moveTo(cx + tipSway * 0.65, soilY - 30);
-    ctx.quadraticCurveTo(cx + 22 + tipSway * 0.7, soilY - 45, cx + 28 + tipSway * 0.8, soilY - 26);
-    ctx.quadraticCurveTo(cx + 12 + tipSway * 0.6, soilY - 22, cx + tipSway * 0.65, soilY - 30);
-    ctx.fillStyle = "rgba(134, 239, 172, 0.92)";
-    ctx.fill();
+    drawLeaf(0.46, -1, 0.85);
+    drawLeaf(0.62, 1, 0.95);
+    if (growth > 0.52) {
+      drawLeaf(0.8, -1, 0.78);
+      drawLeaf(0.88, 1, 0.72);
+    }
 
-    // Nutrient sparks rising toward roots
+    // Stage 4 Golden Harvest Bloom crown at peak vitality!
+    if (growth > 0.86) {
+      const glowR = 8 + Math.sin(t * 3) * 2.5;
+      const bloom = ctx.createRadialGradient(tipX, tipY - 4, 1, tipX, tipY - 4, glowR * 2.2);
+      bloom.addColorStop(0, "rgba(250, 204, 21, 0.95)");
+      bloom.addColorStop(0.5, "rgba(74, 222, 128, 0.45)");
+      bloom.addColorStop(1, "transparent");
+      ctx.fillStyle = bloom;
+      ctx.beginPath();
+      ctx.arc(tipX, tipY - 4, glowR * 2.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(tipX, tipY - 4, 4.2, 0, Math.PI * 2);
+      ctx.fillStyle = "#facc15";
+      ctx.fill();
+    }
+
+    // Symbiotic mycorrhizal network lines between nearby microbes
+    for (let i = 0; i < microbes.length; i++) {
+      for (let j = i + 1; j < microbes.length; j++) {
+        const dx = microbes[i].x - microbes[j].x;
+        const dy = microbes[i].y - microbes[j].y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < 2400) {
+          ctx.beginPath();
+          ctx.moveTo(microbes[i].x, microbes[i].y);
+          ctx.lineTo(microbes[j].x, microbes[j].y);
+          ctx.strokeStyle = `rgba(74, 222, 128, ${(1 - d2 / 2400) * 0.24})`;
+          ctx.lineWidth = 0.8;
+          ctx.stroke();
+        }
+      }
+    }
+
+    // Expanding bioluminescent inoculation ripples
+    ripples = ripples.filter((rp) => rp.alpha > 0.03);
+    ripples.forEach((rp) => {
+      rp.r += 2.2;
+      rp.alpha *= 0.93;
+      ctx.beginPath();
+      ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(74, 222, 128, ${rp.alpha})`;
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+    });
+
+    // Floating chlorophyll / oxygen sparkles above soil
+    airSparks = airSparks.filter((sp) => sp.alpha > 0.03);
+    airSparks.forEach((sp) => {
+      sp.y += sp.vy;
+      sp.alpha *= 0.96;
+      ctx.beginPath();
+      ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(134, 239, 172, ${sp.alpha})`;
+      ctx.fill();
+    });
+
+    // Golden nutrient sparks rising toward roots
     nutrients.forEach((p) => {
-      p.y -= p.speed;
-      p.x += (cx - p.x) * 0.008;
+      p.y -= p.speed * (0.8 + growth * 0.7);
+      p.x += (cx - p.x) * 0.01;
       if (p.y < soilY + 2) {
         p.y = H - 6;
-        p.x = W * 0.18 + Math.random() * (W * 0.64);
+        p.x = W * 0.16 + Math.random() * (W * 0.68);
       }
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(250, 204, 21, 0.8)";
+      ctx.fillStyle = "rgba(250, 204, 21, 0.85)";
       ctx.fill();
     });
 
@@ -1982,16 +2593,16 @@ function initHosakuMicrobeAnimation() {
         const dx = pointer.x - m.x;
         const dy = Math.max(soilY + 8, pointer.y) - m.y;
         const dist = Math.hypot(dx, dy);
-        if (dist > 8 && dist < 110) {
-          m.vx += (dx / dist) * 0.03;
-          m.vy += (dy / dist) * 0.03;
+        if (dist > 8 && dist < 120) {
+          m.vx += (dx / dist) * 0.035;
+          m.vy += (dy / dist) * 0.035;
         }
       }
 
-      m.vx *= 0.99;
-      m.vy *= 0.99;
-      m.x += m.vx + Math.sin(t + m.phase) * 0.14;
-      m.y += m.vy + Math.cos(t * 0.8 + m.phase) * 0.1;
+      m.vx *= 0.985;
+      m.vy *= 0.985;
+      m.x += m.vx + Math.sin(t + m.phase) * 0.16;
+      m.y += m.vy + Math.cos(t * 0.8 + m.phase) * 0.12;
       m.angle += m.spin;
 
       if (m.x < 10) { m.x = 10; m.vx *= -1; }
@@ -2000,35 +2611,31 @@ function initHosakuMicrobeAnimation() {
       if (m.y > H - 10) { m.y = H - 10; m.vy *= -1; }
 
       const pulse = 0.72 + Math.sin(t * 2 + m.phase) * 0.25;
-
       ctx.save();
       ctx.translate(m.x, m.y);
       ctx.rotate(m.angle);
 
       if (m.rod) {
-        // Capsule-shaped beneficial bacillus microbe
         const rw = m.size * 2.1;
         const rh = m.size * 0.85;
         ctx.beginPath();
         ctx.roundRect(-rw / 2, -rh / 2, rw, rh, rh / 2);
-        ctx.fillStyle = `rgba(74, 222, 128, ${0.28 * pulse})`;
+        ctx.fillStyle = `rgba(74, 222, 128, ${0.3 * pulse})`;
         ctx.fill();
-        ctx.strokeStyle = `rgba(134, 239, 172, ${0.85 * pulse})`;
+        ctx.strokeStyle = `rgba(134, 239, 172, ${0.88 * pulse})`;
         ctx.lineWidth = 1.2;
         ctx.stroke();
 
-        // Inner nucleus dot
         ctx.beginPath();
         ctx.arc(rw * 0.16, 0, rh * 0.22, 0, Math.PI * 2);
         ctx.fillStyle = "#4ade80";
         ctx.fill();
       } else {
-        // Spherical nitrogen-fixing microbe
         ctx.beginPath();
         ctx.arc(0, 0, m.size * 0.65, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(52, 211, 153, ${0.26 * pulse})`;
+        ctx.fillStyle = `rgba(52, 211, 153, ${0.28 * pulse})`;
         ctx.fill();
-        ctx.strokeStyle = `rgba(92, 240, 180, ${0.82 * pulse})`;
+        ctx.strokeStyle = `rgba(92, 240, 180, ${0.85 * pulse})`;
         ctx.lineWidth = 1.1;
         ctx.stroke();
 
@@ -2208,13 +2815,20 @@ function initCommandPalette() {
   if (!dialog || !searchEl || !listEl) return;
 
   const actions = [
-    { label: "Jump to HandyPlay Therapy App", tag: "APP", run: () => document.getElementById("work")?.scrollIntoView({ behavior: "smooth" }) },
+    { label: "Jump to Home / Command Deck", tag: "HOME", run: () => window.navigateYetoView?.("home") },
+    { label: "Jump to HandyPlay Therapy App", tag: "APP", run: () => window.navigateYetoView?.("work") },
     { label: "Launch handyplaytherapy.com", tag: "LIVE", run: () => window.open("https://handyplaytherapy.com", "_blank", "noopener") },
-    { label: "Jump to Hosaku Agri-Biotech Venture", tag: "VENTURE", run: () => document.getElementById("hosaku")?.scrollIntoView({ behavior: "smooth" }) },
-    { label: "Jump to 5-Brand Logo Facecards", tag: "BRANDS", run: () => document.getElementById("facecard-grid")?.scrollIntoView({ behavior: "smooth" }) },
-    { label: "Jump to Services & Skill Tree", tag: "SKILLS", run: () => document.getElementById("services")?.scrollIntoView({ behavior: "smooth" }) },
-    { label: "Jump to About Yeto & Loadout", tag: "ABOUT", run: () => document.getElementById("about")?.scrollIntoView({ behavior: "smooth" }) },
-    { label: "Jump to Contact Transmission Console", tag: "CONTACT", run: () => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" }) },
+    { label: "Jump to Hosaku Agri-Biotech Venture", tag: "VENTURE", run: () => window.navigateYetoView?.("about", "hosaku") },
+    { label: "Jump to Experience Journey (1999–Now)", tag: "CAREER", run: () => window.navigateYetoView?.("about", "journey") },
+    { label: "Jump to 5-Brand Logo Facecards", tag: "BRANDS", run: () => window.navigateYetoView?.("work") },
+    { label: "Jump to Services & Skill Tree", tag: "SKILLS", run: () => window.navigateYetoView?.("services") },
+    { label: "Jump to About Yeto & Loadout", tag: "ABOUT", run: () => window.navigateYetoView?.("about", "profile") },
+    { label: "Jump to Contact Transmission Console", tag: "CONTACT", run: () => window.navigateYetoView?.("contact") },
+    { label: "Replay 15-Second Opening Animation", tag: "INTRO", run: () => window.replayYetoIntro?.() },
+    { label: "Share Portfolio / Show QR Code", tag: "QR", run: () => document.getElementById("open-qr-btn")?.click() },
+    { label: "Toggle Zen Presentation Mode (Shift+Z)", tag: "ZEN", run: () => window.toggleYetoZen?.() },
+    { label: "Toggle Live FPS Telemetry (Shift+F)", tag: "FPS", run: () => window.toggleYetoFps?.() },
+    { label: "Open 1-Page Executive Resume (PDF)", tag: "RESUME", run: () => document.getElementById("open-resume-btn")?.click() },
     { label: "Copy Email (yeto.aberasturi@gmail.com)", tag: "COPY", run: () => document.getElementById("copy-email-btn")?.click() },
     { label: "Switch HUD Theme: Cyber Blue", tag: "THEME", run: () => document.querySelector('.theme-dot[data-theme="blue"]')?.click() },
     { label: "Switch HUD Theme: Matrix Emerald", tag: "THEME", run: () => document.querySelector('.theme-dot[data-theme="emerald"]')?.click() },
@@ -2827,32 +3441,702 @@ function initAboutLoadoutFeatures() {
    Next-Level Visual, Animation & Motion Suite (#1 – #8)
    ========================================================================== */
 
-// #1 Cinematic 1.1s CRT Boot Preloader (First Visit Only)
+// Save a clean template of the 15-second splash so it can be replayed anytime
+let savedSplashHtml = "";
+
+// #1 Cinematic 15-Second YETO ABERASTURI Opening Screen (GSAP Timeline 4-Act Choreography)
 function initCrtPreloader() {
-  const el = document.getElementById("crt-preloader");
-  if (!el) return;
+  const splash = document.getElementById("opening-splash");
+  if (!splash) return;
+  if (!savedSplashHtml) savedSplashHtml = splash.outerHTML;
+
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    el.remove();
-    return;
-  }
-  try {
-    if (sessionStorage.getItem("yeto-boot-seen")) {
-      el.remove();
-      return;
-    }
-    sessionStorage.setItem("yeto-boot-seen", "1");
-  } catch {
-    el.remove();
+    splash.remove();
     return;
   }
 
-  el.hidden = false;
-  const dismiss = () => {
-    el.classList.add("is-done");
-    setTimeout(() => el.remove(), 420);
+  const canvas = document.getElementById("splash-canvas");
+  const caps = Array.from(splash.querySelectorAll(".s-cap"));
+  const corners = Array.from(splash.querySelectorAll(".splash-hud-corner"));
+  const actBadge = document.getElementById("splash-act-badge");
+  const yetoEl = document.getElementById("splash-yeto");
+  const surnameEl = document.getElementById("splash-surname");
+  const reelWrap = document.getElementById("splash-reel-wrap");
+  const reelText = document.getElementById("splash-reel-text");
+  const mottoEl = document.getElementById("splash-motto");
+  const laserEl = document.getElementById("splash-laser");
+  const laserVEl = document.getElementById("splash-laser-v");
+  const shockEl = document.getElementById("splash-shockwave");
+  const shock2El = document.getElementById("splash-shockwave-2");
+  const glintEl = document.getElementById("splash-glint");
+  const fillEl = document.getElementById("splash-progress-fill");
+  const pctEl = document.getElementById("splash-pct");
+  const timecodeEl = document.getElementById("splash-timecode");
+  const statusEl = document.getElementById("splash-status");
+  const pauseBtn = document.getElementById("splash-pause-btn");
+  const skipBtn = document.getElementById("splash-skip-btn");
+
+  let dismissed = false;
+  let paused = false;
+  let rafId = null;
+  let tl = null;
+  let burstEnergy = 0;
+
+  // 60fps Orbital Radar & Energy Spark Canvas Backdrop
+  if (canvas) {
+    const ctx = canvas.getContext("2d");
+    let W = window.innerWidth;
+    let H = window.innerHeight;
+    let t = 0;
+
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width = Math.floor(W * dpr);
+      canvas.height = Math.floor(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+    window.addEventListener("resize", resize);
+
+    const sparks = Array.from({ length: 48 }, (_, i) => ({
+      angle: Math.random() * Math.PI * 2,
+      radius: 90 + Math.random() * Math.min(W, H) * 0.45,
+      speed: (0.002 + Math.random() * 0.005) * (i % 2 === 0 ? 1 : -1),
+      r: 1.1 + Math.random() * 2.1,
+      color: i % 5 === 0 ? "#e8534a" : i % 3 === 0 ? "#5cb883" : "#5c8dff",
+    }));
+
+    const drawBackdrop = () => {
+      if (dismissed) return;
+      if (!paused) {
+        t += 0.016;
+        burstEnergy *= 0.93;
+      }
+
+      ctx.clearRect(0, 0, W, H);
+      const cx = W / 2;
+      const cy = H / 2;
+      const baseR = Math.min(W, H) * 0.28;
+
+      // Concentric rotating HUD radar rings
+      [0.72, 1.0, 1.32].forEach((mult, idx) => {
+        const r = baseR * mult + burstEnergy * 18;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(92, 141, 255, ${0.09 - idx * 0.02 + burstEnergy * 0.14})`;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        // Rotating arc sweep
+        const start = t * (idx % 2 === 0 ? 0.55 : -0.4) + idx * 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, start, start + Math.PI * 0.42);
+        ctx.strokeStyle = idx === 1 ? "rgba(92, 184, 131, 0.42)" : idx === 2 ? "rgba(232, 83, 74, 0.35)" : "rgba(92, 141, 255, 0.45)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      });
+
+      // Orbiting energy sparks
+      sparks.forEach((s) => {
+        if (!paused) s.angle += s.speed * (1 + burstEnergy * 3.5);
+        const rad = s.radius + Math.sin(t * 2 + s.angle) * 10 + burstEnergy * 36;
+        const x = cx + Math.cos(s.angle) * rad;
+        const y = cy + Math.sin(s.angle) * rad;
+        ctx.beginPath();
+        ctx.arc(x, y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = s.color;
+        ctx.globalAlpha = 0.65;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      });
+
+      rafId = requestAnimationFrame(drawBackdrop);
+    };
+    rafId = requestAnimationFrame(drawBackdrop);
+  }
+
+  const dismiss = (skipped = false) => {
+    if (dismissed) return;
+    dismissed = true;
+    if (rafId) cancelAnimationFrame(rafId);
+    if (tl) tl.kill();
+
+    if (window.gsap) {
+      const splashLogo = document.getElementById("splash-logo");
+      const navLogo = document.querySelector(".brand-mark");
+      const exitTl = window.gsap.timeline({
+        onComplete: () => {
+          splash.remove();
+          window.dispatchEvent(new Event("resize"));
+        },
+      });
+
+      // #5 Hero Logo Morph-to-Navbar Ending (when not skipped on desktop)
+      if (!skipped && splashLogo && navLogo && window.innerWidth >= 720) {
+        const sRect = splashLogo.getBoundingClientRect();
+        const nRect = navLogo.getBoundingClientRect();
+        const dx = (nRect.left + nRect.width * 0.42) - (sRect.left + sRect.width / 2);
+        const dy = (nRect.top + nRect.height / 2) - (sRect.top + sRect.height / 2);
+        const scale = Math.max(0.24, Math.min(0.45, nRect.height / Math.max(1, sRect.height)));
+
+        exitTl
+          .to([actBadge, reelWrap, mottoEl, ".splash-progress-wrap", ".splash-controls", ...corners], {
+            opacity: 0,
+            y: 12,
+            duration: 0.28,
+            ease: "power2.in",
+          }, 0)
+          .to(splashLogo, {
+            x: dx,
+            y: dy,
+            scale,
+            duration: 0.72,
+            ease: "power3.inOut",
+          }, 0.08)
+          .to(splash, {
+            opacity: 0,
+            duration: 0.38,
+            ease: "power2.out",
+          }, 0.48);
+      } else {
+        exitTl.to(splash, {
+          opacity: 0,
+          scale: 1.04,
+          duration: 0.45,
+          ease: "power3.inOut",
+        });
+      }
+    } else {
+      splash.remove();
+      window.dispatchEvent(new Event("resize"));
+    }
   };
-  el.addEventListener("click", dismiss, { once: true });
-  setTimeout(dismiss, 1050);
+
+  skipBtn?.addEventListener("click", () => dismiss(true));
+  pauseBtn?.addEventListener("click", () => {
+    if (!tl || dismissed) return;
+    paused = !paused;
+    if (paused) tl.pause();
+    else tl.play();
+    pauseBtn.textContent = paused ? "▶ RESUME" : "⏸ PAUSE";
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !dismissed) dismiss(true);
+  });
+
+  if (typeof window.gsap === "undefined") {
+    setTimeout(() => dismiss(false), 15000);
+    return;
+  }
+
+  const gsap = window.gsap;
+
+  // Compute 2 distinct in-formation derangement swaps for the 6 keycaps
+  const rects = caps.map((c) => c.getBoundingClientRect());
+  const perm1 = [2, 0, 5, 1, 3, 4];
+  const perm2 = [4, 5, 1, 2, 0, 3];
+  const delta = (i, to) => ({
+    dx: rects[to] && rects[i] ? rects[to].left - rects[i].left : 0,
+    dy: rects[to] && rects[i] ? rects[to].top - rects[i].top : 0,
+  });
+
+  const decodeSurname = () => {
+    if (!surnameEl) return;
+    const target = "ABERASTURI";
+    const glyphs = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+    let iter = 0;
+    const id = setInterval(() => {
+      if (dismissed) { clearInterval(id); return; }
+      if (paused) return;
+      surnameEl.textContent = target
+        .split("")
+        .map((ch, idx) => (idx < iter ? ch : glyphs[Math.floor(Math.random() * glyphs.length)]))
+        .join("");
+      iter += 0.45;
+      if (iter >= target.length) {
+        surnameEl.textContent = target;
+        clearInterval(id);
+      }
+    }, 36);
+  };
+
+  const setAct = (label, status) => {
+    if (actBadge) actBadge.textContent = label;
+    if (statusEl) statusEl.textContent = status;
+  };
+
+  const roles = [
+    "CREATIVE DIRECTOR",
+    "GRAPHIC DESIGNER & EDITOR",
+    "WEB & APP DEVELOPER",
+    "CO-FOUNDER · HOSAKU AGRI-BIOTECH",
+    "25+ YEARS OF CRAFT · CEBU PH",
+  ];
+
+  // Master 15.0-Second GSAP Timeline (structured with addLabel & defaults)
+  tl = gsap.timeline({
+    defaults: { ease: "power3.out" },
+    onUpdate: () => {
+      const p = tl.progress();
+      const sec = (p * 15).toFixed(1).padStart(4, "0");
+      const pct = Math.round(p * 100);
+      if (fillEl) fillEl.style.width = `${pct}%`;
+      if (pctEl) pctEl.textContent = `${String(pct).padStart(2, "0")}%`;
+      if (timecodeEl) timecodeEl.textContent = `${sec}s / 15.0s`;
+    },
+    onComplete: () => dismiss(false),
+  });
+
+  // =========================================================================
+  // ACT 1 (0.0s – 2.6s): System Ignition, Corner Reticles & Dual Crosshair Laser
+  // =========================================================================
+  tl.addLabel("act1", 0)
+    .to(corners, { opacity: 1, duration: 0.65, stagger: 0.1 }, "act1")
+    .to(actBadge, { opacity: 1, duration: 0.5 }, "act1+=0.2")
+    .fromTo(laserEl, { scaleX: 0, opacity: 0.95 }, { scaleX: 1, opacity: 0.5, duration: 0.85 }, "act1+=0.3")
+    .fromTo(laserVEl, { scaleY: 0, opacity: 0.85 }, { scaleY: 1, opacity: 0.4, duration: 0.85 }, "act1+=0.55")
+    .to([laserEl, laserVEl], { opacity: 0, duration: 0.6, ease: "power2.out" }, "act1+=1.65");
+
+  // =========================================================================
+  // ACT 2 (2.4s – 7.0s): 3D Keycap Drop + Double Kinetic Scramble + Shockwaves
+  // =========================================================================
+  tl.addLabel("act2", 2.4)
+    .call(() => setAct("ACT 02 // KEYCAP MATRIX", "ASSEMBLING 3×2 KEYCAP LOCKUP..."), null, "act2")
+    .from(
+      caps,
+      {
+        y: -78,
+        rotationX: -78,
+        scale: 0.65,
+        opacity: 0,
+        duration: 0.78,
+        stagger: 0.11,
+        ease: "back.out(1.8)",
+      },
+      "act2+=0.1"
+    )
+    // Shuffle 1
+    .to(
+      caps,
+      {
+        x: (i) => delta(i, perm1[i]).dx,
+        y: (i) => delta(i, perm1[i]).dy,
+        rotationZ: (i) => (i % 2 === 0 ? -6 : 6),
+        scale: 0.92,
+        duration: 0.58,
+        stagger: 0.035,
+        ease: "power2.inOut",
+      },
+      "act2+=1.55"
+    )
+    // Shuffle 2
+    .to(
+      caps,
+      {
+        x: (i) => delta(i, perm2[i]).dx,
+        y: (i) => delta(i, perm2[i]).dy,
+        rotationZ: (i) => (i % 2 === 0 ? 5 : -5),
+        scale: 0.96,
+        duration: 0.6,
+        stagger: 0.035,
+        ease: "power2.inOut",
+      },
+      "act2+=2.35"
+    )
+    // Snap Home + Double Shockwave + Canvas Burst
+    .to(
+      caps,
+      {
+        x: 0,
+        y: 0,
+        rotationZ: 0,
+        scale: 1,
+        duration: 0.68,
+        stagger: 0.04,
+        ease: "back.out(1.75)",
+        onStart: () => { burstEnergy = 1.0; },
+      },
+      "act2+=3.2"
+    )
+    .fromTo(shockEl, { scale: 0.3, opacity: 0.85 }, { scale: 3.1, opacity: 0, duration: 1.05, ease: "power2.out" }, "act2+=3.35")
+    .fromTo(shock2El, { scale: 0.3, opacity: 0.75 }, { scale: 2.5, opacity: 0, duration: 0.95, ease: "power2.out" }, "act2+=3.55");
+
+  // =========================================================================
+  // ACT 3 (6.8s – 12.2s): Brand Lockup Reveal + 5-Beat Kinetic Discipline Reel
+  // =========================================================================
+  tl.addLabel("act3", 6.8)
+    .call(() => setAct("ACT 03 // IDENTITY & CRAFT", "CALIBRATING BRAND SIGNATURE..."), null, "act3")
+    .from(yetoEl, { yPercent: 115, opacity: 0, duration: 0.85, ease: "power4.out" }, "act3+=0.05")
+    .to(surnameEl, { opacity: 1, duration: 0.4, onStart: decodeSurname }, "act3+=0.42")
+    .fromTo(glintEl, { xPercent: -120 }, { xPercent: 140, duration: 0.95, ease: "power2.inOut" }, "act3+=1.05")
+    .fromTo(mottoEl, { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.65 }, "act3+=1.2")
+    .to(reelWrap, { opacity: 1, duration: 0.4 }, "act3+=1.45");
+
+  // Cycle through Yeto's 5 real disciplines cleanly inside Act 3
+  roles.forEach((role, idx) => {
+    const pos = `act3+=${(1.5 + idx * 0.78).toFixed(2)}`;
+    tl.to(
+      reelText,
+      {
+        y: -14,
+        opacity: 0,
+        duration: 0.18,
+        ease: "power2.in",
+        onComplete: () => {
+          if (reelText) reelText.textContent = role;
+        },
+      },
+      pos
+    ).fromTo(
+      reelText,
+      { y: 14, opacity: 0 },
+      { y: 0, opacity: 1, duration: 0.28, ease: "power3.out" },
+      `${pos}+=0.19`
+    );
+  });
+
+  // =========================================================================
+  // ACT 4 (12.2s – 15.0s): Power-Up Keycap Wave + Final Glint + Morph Launch
+  // =========================================================================
+  tl.addLabel("act4", 12.2)
+    .call(() => {
+      setAct("ACT 04 // SYSTEM READY", "LAUNCHING 5-SCREEN GAME-OS...");
+      burstEnergy = 0.85;
+    }, null, "act4")
+    // Tactile wave press across all 6 keycaps
+    .to(
+      caps,
+      {
+        y: -10,
+        scale: 1.09,
+        duration: 0.26,
+        stagger: 0.08,
+        yoyo: true,
+        repeat: 1,
+        ease: "power2.inOut",
+      },
+      "act4+=0.15"
+    )
+    .fromTo(glintEl, { xPercent: -120 }, { xPercent: 140, duration: 0.9, ease: "power2.inOut" }, "act4+=0.95")
+    // Hold cleanly to reach full 15.0s before Morph-to-Navbar exit triggers
+    .to({}, { duration: 1.05 }, "act4+=1.75");
+}
+
+/* ==========================================================================
+   Additional 5 Out-of-the-Box Features
+   1. Replay 15s Intro | 2. Drag & Drop Brand Logo Live Previewer
+   3. Project Scope & Timeline Estimator | 4. Cebu Timezone Overlap Bar
+   5. Printable 1-Page Executive Resume Modal
+   ========================================================================== */
+
+function initFiveExtraFeatures() {
+  // #1 Replay 15s Intro anytime
+  window.replayYetoIntro = () => {
+    if (!savedSplashHtml) return;
+    document.getElementById("opening-splash")?.remove();
+    document.body.insertAdjacentHTML("afterbegin", savedSplashHtml);
+    playHudBlip(880, 0.06, "sine");
+    initCrtPreloader();
+  };
+
+  document.getElementById("replay-intro-btn")?.addEventListener("click", () => {
+    window.replayYetoIntro?.();
+  });
+
+  // #2 Drag & Drop Brand Logo Live Previewer on Work Facecards
+  const facecardGrid = document.getElementById("facecard-grid");
+  if (facecardGrid) {
+    facecardGrid.addEventListener("dragover", (e) => {
+      const card = e.target.closest(".facecard");
+      if (!card) return;
+      e.preventDefault();
+      card.classList.add("is-drag-over");
+    });
+
+    facecardGrid.addEventListener("dragleave", (e) => {
+      const card = e.target.closest(".facecard");
+      if (card) card.classList.remove("is-drag-over");
+    });
+
+    facecardGrid.addEventListener("drop", (e) => {
+      const card = e.target.closest(".facecard");
+      if (!card) return;
+      e.preventDefault();
+      card.classList.remove("is-drag-over");
+      const file = e.dataTransfer?.files?.[0];
+      if (!file || !file.type.startsWith("image/")) {
+        showHudToast("DROP A PNG, SVG, OR JPG LOGO IMAGE");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const box = card.querySelector(".facecard-logo-box");
+        if (box) {
+          box.innerHTML = `<img src="${reader.result}" alt="Preview logo" class="facecard-logo-img" />`;
+          playHudBlip(920, 0.07, "sine");
+          showHudToast(`✓ LIVE LOGO PREVIEW: ${file.name}`);
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // #3 Project Scope & Timeline Estimator
+  const scopeChips = document.querySelectorAll("#scope-chip-grid .scope-chip");
+  const daysEl = document.getElementById("scope-est-days");
+  const summaryEl = document.getElementById("scope-est-summary");
+  const attachBtn = document.getElementById("scope-attach-btn");
+
+  if (scopeChips.length) {
+    const updateScope = () => {
+      let totalDays = 0;
+      let rush = false;
+      const deliverables = [];
+
+      scopeChips.forEach((chip) => {
+        if (!chip.classList.contains("is-selected")) return;
+        if (chip.dataset.scope === "rush") {
+          rush = true;
+        } else {
+          totalDays += Number(chip.dataset.days || 0);
+        }
+        if (chip.dataset.deliverable) deliverables.push(chip.dataset.deliverable);
+      });
+
+      if (totalDays === 0) {
+        if (daysEl) daysEl.textContent = "Select a Scope";
+        if (summaryEl) summaryEl.textContent = "Click any deliverable chip above to estimate your turnaround.";
+        return;
+      }
+
+      const adj = rush ? Math.max(2, Math.round(totalDays * 0.75)) : totalDays;
+      const maxDays = adj + Math.max(2, Math.round(adj * 0.35));
+      if (daysEl) daysEl.textContent = `${adj} – ${maxDays} Business Days${rush ? " (RUSH)" : ""}`;
+      if (summaryEl) summaryEl.textContent = `Included: ${deliverables.join(" · ")}`;
+    };
+
+    scopeChips.forEach((chip) => {
+      chip.addEventListener("click", () => {
+        chip.classList.toggle("is-selected");
+        playHudBlip(chip.classList.contains("is-selected") ? 820 : 560, 0.045);
+        updateScope();
+      });
+    });
+
+    attachBtn?.addEventListener("click", () => {
+      const msgEl = document.getElementById("sender-message");
+      if (msgEl) {
+        msgEl.value = `Hi Yeto! I used your Scope Estimator:\n• Timeline Target: ${daysEl?.textContent || "Flexible"}\n• ${summaryEl?.textContent || ""}\n\nHere are my project details:`;
+      }
+      playHudBlip(900, 0.07, "sine");
+      showHudToast("✓ PROJECT SCOPE ATTACHED TO CONTACT");
+      window.navigateYetoView?.("contact");
+      setTimeout(() => msgEl?.focus(), 250);
+    });
+
+    updateScope();
+  }
+
+  // #4 Live Cebu Timezone Overlap Bar on Contact
+  const tzBadge = document.getElementById("tz-live-badge");
+  const tzPin = document.getElementById("tz-now-pin");
+  const tzCebu = document.getElementById("tz-cebu-now");
+  const tzLocal = document.getElementById("tz-local-now");
+  const tzOffset = document.getElementById("tz-offset-note");
+
+  if (tzBadge && tzPin) {
+    const syncTimezone = () => {
+      const now = new Date();
+      try {
+        const cebuParts = new Intl.DateTimeFormat("en-US", {
+          timeZone: "Asia/Manila",
+          hour: "numeric",
+          minute: "2-digit",
+          hour12: false,
+        }).formatToParts(now);
+        const h = Number(cebuParts.find((p) => p.type === "hour")?.value || 12) % 24;
+        const m = Number(cebuParts.find((p) => p.type === "minute")?.value || 0);
+        const pct = ((h + m / 60) / 24) * 100;
+        tzPin.style.left = `${pct}%`;
+
+        const isWorking = h >= 9 && h < 18;
+        tzBadge.textContent = isWorking ? "● ONLINE · WORKING HOURS" : "◐ AFTER HOURS · REPLIES 9 AM PHT";
+        tzBadge.classList.toggle("is-after", !isWorking);
+
+        if (tzCebu) {
+          const cebuStr = new Intl.DateTimeFormat("en-US", {
+            timeZone: "Asia/Manila",
+            hour: "numeric",
+            minute: "2-digit",
+            hour12: true,
+          }).format(now);
+          tzCebu.textContent = `Cebu: ${cebuStr} PHT`;
+        }
+
+        if (tzLocal) {
+          const localStr = new Intl.DateTimeFormat("en-US", {
+            hour: "numeric",
+            minute: "2-digit",
+            hour12: true,
+          }).format(now);
+          tzLocal.textContent = `Your Time: ${localStr}`;
+        }
+
+        if (tzOffset) {
+          const diffHrs = Math.round((-now.getTimezoneOffset() - 480) / 60);
+          tzOffset.textContent =
+            diffHrs === 0
+              ? "Same Timezone (UTC+8)"
+              : diffHrs > 0
+                ? `You are +${diffHrs}h ahead`
+                : `You are ${diffHrs}h behind Cebu`;
+        }
+      } catch {
+        tzBadge.textContent = "UTC+8 · CEBU CITY";
+      }
+    };
+    syncTimezone();
+    setInterval(syncTimezone, 30000);
+  }
+
+  // #5 Printable 1-Page Executive Resume Card Modal
+  const resumeDialog = document.getElementById("resume-dialog");
+  document.getElementById("open-resume-btn")?.addEventListener("click", () => {
+    playHudBlip(800, 0.05);
+    resumeDialog?.showModal();
+  });
+  document.getElementById("resume-close")?.addEventListener("click", () => resumeDialog?.close());
+  resumeDialog?.addEventListener("click", (e) => {
+    if (e.target === resumeDialog) resumeDialog.close();
+  });
+  document.getElementById("print-resume-btn")?.addEventListener("click", () => {
+    playHudBlip(880, 0.06);
+    window.print();
+  });
+}
+
+/* ==========================================================================
+   7 Final Pre-Deploy Game-OS Features
+   1. Cursor Spark Trail | 2. Zen Presentation Mode (Shift+Z)
+   3. Share & QR Code Modal | 4. Live FPS Telemetry Pill (Shift+F)
+   5. RPG XP Popups (in Revolver) | 6. Deep-Link Uplink Toast
+   7. Instant Theme Cycle Shortcut (T key)
+   ========================================================================== */
+
+function initSevenFinalFeatures() {
+  // #2 Zen Presentation Mode (Shift+Z)
+  const zenExit = document.getElementById("zen-exit-pill");
+  window.toggleYetoZen = (forceOff = false) => {
+    const active = forceOff ? false : !document.body.classList.contains("zen-mode");
+    document.body.classList.toggle("zen-mode", active);
+    if (zenExit) zenExit.hidden = !active;
+    playHudBlip(active ? 900 : 560, 0.055);
+    showHudToast(active ? "✦ ZEN PRESENTATION MODE ACTIVE" : "GAME-OS HUD RESTORED");
+  };
+  zenExit?.addEventListener("click", () => window.toggleYetoZen(true));
+
+  // #3 Share & QR Code Business Card Modal
+  const qrDialog = document.getElementById("qr-dialog");
+  document.getElementById("open-qr-btn")?.addEventListener("click", () => {
+    playHudBlip(800, 0.05);
+    qrDialog?.showModal();
+  });
+  document.getElementById("qr-close")?.addEventListener("click", () => qrDialog?.close());
+  qrDialog?.addEventListener("click", (e) => { if (e.target === qrDialog) qrDialog.close(); });
+  document.getElementById("qr-copy-url-btn")?.addEventListener("click", async () => {
+    const url = "https://yeto-portfolio.netlify.app";
+    try { await navigator.clipboard.writeText(url); } catch { /* ignore */ }
+    playHudBlip(880, 0.05);
+    showHudToast("✓ PORTFOLIO URL COPIED");
+  });
+
+  // #4 Live FPS Engine Telemetry Pill (Shift+F)
+  const fpsPill = document.getElementById("fps-pill");
+  const fpsReadout = document.getElementById("fps-readout");
+  let fpsActive = false;
+  let frames = 0;
+  let lastFpsTs = performance.now();
+
+  const tickFps = (now) => {
+    if (!fpsActive) return;
+    frames++;
+    if (now - lastFpsTs >= 500) {
+      const fps = Math.min(120, Math.round((frames * 1000) / (now - lastFpsTs)));
+      if (fpsReadout) fpsReadout.textContent = `${fps} FPS`;
+      frames = 0;
+      lastFpsTs = now;
+    }
+    requestAnimationFrame(tickFps);
+  };
+
+  window.toggleYetoFps = () => {
+    fpsActive = !fpsActive;
+    if (fpsPill) fpsPill.hidden = !fpsActive;
+    playHudBlip(fpsActive ? 860 : 540, 0.05);
+    if (fpsActive) {
+      frames = 0;
+      lastFpsTs = performance.now();
+      requestAnimationFrame(tickFps);
+      showHudToast("▸ LIVE FPS TELEMETRY ENABLED");
+    }
+  };
+
+  // #6 Smart Deep-Link Welcome Toast (if visitor arrived directly at #work/#services/#about/#contact)
+  const initialHash = (window.location.hash || "").replace(/^#/, "");
+  if (["work", "services", "about", "contact"].includes(initialHash)) {
+    setTimeout(() => {
+      showHudToast(`▸ DIRECT UPLINK: ${initialHash.toUpperCase()} SCREEN`);
+    }, 900);
+  }
+
+  // #7 Global Shortcuts: Shift+Z (Zen), Shift+F (FPS), T (Theme Cycle), Esc (Exit Zen)
+  const themeOrder = ["blue", "emerald", "crimson"];
+  document.addEventListener("keydown", (e) => {
+    const tag = (e.target.tagName || "").toLowerCase();
+    if (tag === "input" || tag === "textarea" || tag === "select") return;
+    if (e.key === "Escape" && document.body.classList.contains("zen-mode")) {
+      window.toggleYetoZen(true);
+      return;
+    }
+    if (e.shiftKey && e.key.toLowerCase() === "z") {
+      e.preventDefault();
+      window.toggleYetoZen();
+    } else if (e.shiftKey && e.key.toLowerCase() === "f") {
+      e.preventDefault();
+      window.toggleYetoFps();
+    } else if (!e.shiftKey && !e.ctrlKey && !e.metaKey && e.key.toLowerCase() === "t") {
+      const cur = document.documentElement.getAttribute("data-hud-theme") || "blue";
+      const next = themeOrder[(themeOrder.indexOf(cur) + 1) % themeOrder.length];
+      document.querySelector(`.theme-dot[data-theme="${next}"]`)?.click();
+    }
+  });
+
+  // #1 Lightweight Neon Cursor Spark Trail (Desktop only, respects reduced motion)
+  if (window.innerWidth >= 900 && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    let lastSpark = 0;
+    document.addEventListener("mousemove", (e) => {
+      const now = performance.now();
+      if (now - lastSpark < 55) return;
+      lastSpark = now;
+      const dot = document.createElement("span");
+      dot.style.cssText = `
+        position:fixed;left:${e.clientX}px;top:${e.clientY}px;width:5px;height:5px;
+        border-radius:50%;pointer-events:none;z-index:930;
+        background:${Math.random() > 0.35 ? "#5C8DFF" : "#FF2A3B"};
+        box-shadow:0 0 8px currentColor;transform:translate(-50%,-50%);
+        transition:transform 0.45s ease-out,opacity 0.45s ease-out;
+      `;
+      document.body.appendChild(dot);
+      requestAnimationFrame(() => {
+        dot.style.transform = `translate(${(Math.random() - 0.5) * 18}px, ${(Math.random() - 0.5) * 18}px) scale(0.1)`;
+        dot.style.opacity = "0";
+      });
+      setTimeout(() => dot.remove(), 460);
+    });
+  }
 }
 
 // #2 Custom Contextual Morphing HUD Cursor (Desktop Pointer-Fine)
@@ -3195,14 +4479,16 @@ function initPowerFeatures11To20() {
     }
   });
 
-  // #18 Scroll-Triggered Section Title Cyber-Decode Reveal
-  if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  // #18 View-Switch Section Title Cyber-Decode Reveal
+  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     const glyphs = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/#";
-    const decodeOnce = (el) => {
+    window.decodeYetoTitle = (el) => {
+      if (!el) return;
       const target = el.dataset.origTitle || el.textContent;
       el.dataset.origTitle = target;
+      if (el._decodeTimer) clearInterval(el._decodeTimer);
       let iter = 0;
-      const timer = setInterval(() => {
+      el._decodeTimer = setInterval(() => {
         el.textContent = target
           .split("")
           .map((ch, idx) => {
@@ -3211,26 +4497,14 @@ function initPowerFeatures11To20() {
             return glyphs[Math.floor(Math.random() * glyphs.length)];
           })
           .join("");
-        iter += 1.6;
+        iter += 1.8;
         if (iter >= target.length) {
           el.textContent = target;
-          clearInterval(timer);
+          clearInterval(el._decodeTimer);
+          el._decodeTimer = null;
         }
-      }, 22);
+      }, 20);
     };
-
-    const obs = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            decodeOnce(entry.target);
-            obs.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.45 }
-    );
-    document.querySelectorAll(".section-title").forEach((t) => obs.observe(t));
   }
 }
 
