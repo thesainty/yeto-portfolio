@@ -15,6 +15,7 @@
   />
   <meta property="og:image" content="assets/hero-portrait-dark.jpg" />
   <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="assets/yeto-aberasturi-logo.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -33,17 +34,25 @@
   <!-- Tactical HUD Header -->
   <header class="site-header" id="top">
     <div class="container header-inner">
-      <a class="brand-mark" href="#top" aria-label="YETO Home">
-        <svg class="brand-logo" width="32" height="26" viewBox="0 0 38 30" fill="none" aria-hidden="true">
-          <path
-            d="M4 5L14.5 16.5V26M24.5 5L14.5 16.5M24.5 5L34 15.5"
-            stroke="#FF2A3B"
-            stroke-width="5.2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          />
+      <a class="brand-mark" href="#top" aria-label="YETO ABERASTURI Home">
+        <svg class="brand-ligature" width="46" height="38" viewBox="0 0 74 64" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="navYaBlue" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#5C8DFF"/>
+              <stop offset="100%" stop-color="#2563FF"/>
+            </linearGradient>
+          </defs>
+          <path d="M4 10H16L25 28L34 10H46L30 39V54H20V39L4 10Z" fill="#F8FAFC"/>
+          <path d="M38 10H49L66 54H55L51 43H37L41 34H47.5L43.5 22.5L34 43H30L38 10Z" fill="url(#navYaBlue)"/>
+          <path class="logo-slash" d="M33 36L54 31L52 38.5L31 43.5L33 36Z" fill="#FF2A3B"/>
         </svg>
-        <span class="brand-word">YETO<sup>®</sup></span>
+        <span class="brand-type-lockup">
+          <span class="brand-word">YETO<sup>®</sup></span>
+          <span class="brand-surname">
+            <span class="surname-bar" aria-hidden="true"></span>
+            <span>ABERASTURI</span>
+          </span>
+        </span>
         <span class="hud-online-pill" aria-hidden="true">
           <span class="led-dot"></span>ONLINE
         </span>
@@ -552,8 +561,8 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <div class="footer-brand-wrap">
-        <span class="footer-brand">YETO<sup>®</sup></span>
-        <span class="footer-copy">© <span id="year"></span> Jacinto "Yeto" Aberasturi Jr. · Cebu City, PH</span>
+        <span class="footer-brand">YETO <span class="footer-surname">ABERASTURI</span><sup>®</sup></span>
+        <span class="footer-copy">© <span id="year"></span> Cebu City, PH</span>
       </div>
       <div class="footer-links">
         <a href="#work">Work</a>
