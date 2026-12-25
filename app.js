@@ -376,6 +376,9 @@ document.addEventListener("DOMContentLoaded", () => {
   safeInit(initPowerFeatures11To20);
   safeInit(initFiveExtraFeatures);
   safeInit(initSevenFinalFeatures);
+  safeInit(initSevenAddOns);
+  safeInit(initBibleVerseRibbon);
+  safeInit(initTenFinalPolish);
   safeInit(initGsapAnimations);
 });
 
@@ -473,7 +476,14 @@ function initGameOsRouter() {
     if (msbIndex) msbIndex.textContent = `0${Math.max(1, nextIdx + 1)} / 05`;
     if (msbName) msbName.textContent = screenNames[target] || target.toUpperCase();
 
-    if (changed) fireCyberWipe(dir);
+    if (changed) {
+      fireCyberWipe(dir);
+      const dock = document.getElementById("mobile-dock");
+      if (dock) {
+        dock.classList.add("is-pulsing");
+        setTimeout(() => dock.classList.remove("is-pulsing"), 380);
+      }
+    }
 
     views.forEach((sec) => {
       const isActive = sec.dataset.view === target;
@@ -513,6 +523,17 @@ function initGameOsRouter() {
     }
 
     window.scrollTo(0, 0);
+
+    // #6 Track Explored Screens (5/5 Trophy Celebration)
+    if (!window._yetoExplored) window._yetoExplored = new Set();
+    window._yetoExplored.add(target);
+    const expEl = document.getElementById("footer-explored-pill");
+    if (expEl) expEl.textContent = `EXPLORED: ${window._yetoExplored.size}/5`;
+    if (window._yetoExplored.size === 5 && !window._yetoFullDeckWon) {
+      window._yetoFullDeckWon = true;
+      window.unlockYetoTrophy?.("FULL DECK EXPLORER");
+      window.triggerYetoOverdrive?.();
+    }
 
     // Re-measure canvases & trigger decode reveal inside the newly visible screen
     requestAnimationFrame(() => {
@@ -1629,8 +1650,29 @@ function initDosTerminal() {
   const timerEl = document.getElementById("dos-timer");
   const modeEl = document.getElementById("dos-mode");
   const vizCanvas = document.getElementById("dos-viz-canvas");
+  const vizModeEl = document.getElementById("dos-viz-mode");
   const vizMetricEl = document.getElementById("dos-viz-metric");
+  const sweepEl = document.getElementById("dos-crt-sweep");
+  const segBtns = Array.from(document.querySelectorAll("#dos-scrubber .dos-seg"));
   if (!outputEl || !screenEl) return;
+
+  const fireCrtGlitch = () => {
+    if (sweepEl) {
+      sweepEl.classList.remove("is-sweeping");
+      void sweepEl.offsetWidth;
+      sweepEl.classList.add("is-sweeping");
+    }
+    screenEl.classList.remove("is-glitch");
+    void screenEl.offsetWidth;
+    screenEl.classList.add("is-glitch");
+  };
+
+  const syncScrubber = (idx) => {
+    segBtns.forEach((btn, i) => {
+      btn.classList.toggle("is-active", i === idx);
+      btn.classList.toggle("is-done", i < idx);
+    });
+  };
 
   // Live pulse energy shared with the coding motion-graphics canvas
   let vizImpulse = 0.45;
@@ -1650,79 +1692,86 @@ function initDosTerminal() {
   const ACTS = [
     {
       label: "ACT 1/6 · HESREAL (2025–NOW)",
+      vizMode: "ERA 01 // 5-BRAND SIGNAL SYNC",
+      vizMetric: "HESREAL 5-BRAND DESK · 2025–NOW",
       clearBefore: true,
       lines: [
-        { text: "YETO-DOS v2.6 // CAREER EXPERIENCE LOG (1999 – PRESENT)", cls: "sys", type: false, pause: 600 },
-        { text: "C:\\YETO\\CAREER> load_role --active hesreal-group", cls: "cmd", type: true, speed: 40, pause: 500 },
-        { text: "[ACTIVE] Creative Communications Staff · HESREAL Group", cls: "ok", type: false, pause: 500 },
-        { text: "PERIOD :: Sep 2025 – Present | Cebu City, Philippines", cls: "dim", type: false, pause: 450 },
-        { text: "  ▸ Directing 5 Brands: HESREAL · A-Plus · Rockmaster", cls: "sys", type: false, pause: 480 },
-        { text: "    Pump n' Go Fuel Supply · SpaceDepot.ph Real Estate", cls: "sys", type: false, pause: 480 },
-        { text: "  ▸ Stack: Canva Pro · CapCut · AI Visuals · Meta Suite", cls: "dim", type: false, pause: 520 },
-        { text: "[STATUS] 5/5 Corporate Brand Desks Synced & Publishing", cls: "ok", type: false, pause: 2100 },
+        { text: "YETO-DOS v2.6 // CAREER EXPERIENCE LOG (1999 – PRESENT)", cls: "sys", type: false, pause: 450 },
+        { text: "C:\\YETO\\CAREER> load_role --active hesreal-group", cls: "cmd", type: true, speed: 34, pause: 350 },
+        { progress: "Syncing 5 Corporate Brand Desks", cls: "ok", duration: 900 },
+        { text: "[ACTIVE] Creative Communications Staff · HESREAL Group", cls: "ok", type: false, pause: 350 },
+        { text: "  ▸ HESREAL · A-Plus · Rockmaster · Pump n' Go · SpaceDepot", cls: "sys", type: false, pause: 420 },
+        { text: "  ▸ Stack: Canva Pro · CapCut · AI Visuals · Meta Suite", cls: "dim", type: false, pause: 420 },
+        { card: { badge: "✓ VERIFIED · 2025–PRESENT", detail: "5 ACTIVE BRANDS · CEBU PH", accent: "#5C8DFF" }, pause: 2000 },
       ],
     },
     {
       label: "ACT 2/6 · CEBU AIRPORT SAP",
+      vizMode: "ERA 02 // ENTERPRISE DATA MATRIX",
+      vizMetric: "CEBU AIRPORT SAP · 2024",
       clearBefore: true,
       lines: [
-        { text: "C:\\YETO\\CAREER> exec sap_migration.bat --cebu-airport", cls: "cmd", type: true, speed: 40, pause: 520 },
-        { text: "[PROJECT] S4/HANA SAP Migration Project (May – Aug 2024)", cls: "ok", type: false, pause: 500 },
-        { text: "ORG     :: Aboitiz GMR MEGAWIDE Cebu Airport Corp.", cls: "sys", type: false, pause: 500 },
-        { text: "  ▸ Enterprise data validation & legacy record auditing", cls: "dim", type: false, pause: 520 },
-        { text: "  ▸ Cross-department workflow coordination for SAP cutover", cls: "dim", type: false, pause: 520 },
-        { text: "Validating enterprise dataset integrity...", cls: "dim", type: false, pause: 550 },
-        { text: "[████████████████████] 100% — SAP Transition Verified", cls: "ok", type: false, pause: 2100 },
+        { text: "C:\\YETO\\CAREER> exec sap_migration.bat --cebu-airport", cls: "cmd", type: true, speed: 34, pause: 350 },
+        { progress: "Auditing S4/HANA Legacy Datasets", cls: "sys", duration: 950 },
+        { text: "[PROJECT] S4/HANA SAP Migration Project (May – Aug 2024)", cls: "ok", type: false, pause: 380 },
+        { text: "ORG     :: Aboitiz GMR MEGAWIDE Cebu Airport Corp.", cls: "sys", type: false, pause: 380 },
+        { text: "  ▸ Data validation, legacy auditing & cutover workflow", cls: "dim", type: false, pause: 420 },
+        { card: { badge: "✓ CUTOVER VERIFIED · 2024", detail: "MCIA ENTERPRISE SAP S4/HANA", accent: "#22D3EE" }, pause: 2000 },
       ],
     },
     {
       label: "ACT 3/6 · HOSAKU VENTURE",
+      vizMode: "ERA 03 // BIO-SOIL PULSE WAVE",
+      vizMetric: "HOSAKU VENTURE · 2015–2023",
       clearBefore: true,
       lines: [
-        { text: "C:\\YETO\\CAREER> run venture_log.exe --hosaku", cls: "cmd", type: true, speed: 40, pause: 520 },
-        { text: "[VENTURE] Co-Founder / Sales & Marketing Head (2015–2023)", cls: "ok", type: false, pause: 520 },
-        { text: "ORG     :: Applied Bio-Solutions Philippines Inc. (Hosaku)", cls: "sys", type: false, pause: 500 },
-        { text: "PRODUCT :: Hosaku Microbial Inoculant (Agri-Biotech)", cls: "dim", type: false, pause: 500 },
-        { text: "  ▸ Nationwide dealer & agricultural co-op partnerships", cls: "dim", type: false, pause: 500 },
-        { text: "  ▸ Field soil-test trials & sustainable farming education", cls: "dim", type: false, pause: 520 },
-        { text: "[TROPHY UNLOCKED] ACHIEVEMENT: CO-FOUNDER", cls: "warn", type: false, pause: 2100 },
+        { text: "C:\\YETO\\CAREER> run venture_log.exe --hosaku", cls: "cmd", type: true, speed: 34, pause: 350 },
+        { progress: "Deploying Microbial Agri-Tech Network", cls: "ok", duration: 900 },
+        { text: "[VENTURE] Co-Founder / Sales & Marketing Head (2015–2023)", cls: "ok", type: false, pause: 380 },
+        { text: "ORG     :: Applied Bio-Solutions Philippines Inc. (Hosaku)", cls: "sys", type: false, pause: 380 },
+        { text: "  ▸ Nationwide dealer partnerships & farmer soil-test trials", cls: "dim", type: false, pause: 420 },
+        { card: { badge: "🏆 ACHIEVEMENT: CO-FOUNDER", detail: "8 YRS · AGRI-BIOTECH VENTURE", accent: "#4ADE80" }, pause: 2000 },
       ],
     },
     {
       label: "ACT 4/6 · PHILAM LIFE (AIA)",
+      vizMode: "ERA 04 // EXECUTIVE GROWTH CURVE",
+      vizMetric: "PHILAM LIFE AIA · 2011–2014",
       clearBefore: true,
       lines: [
-        { text: "C:\\YETO\\CAREER> query corporate_sales.db --philam-aia", cls: "cmd", type: true, speed: 40, pause: 520 },
-        { text: "[ROLE] Business Development Manager (Sep 2011 – May 2014)", cls: "ok", type: false, pause: 520 },
-        { text: "ORG  :: PHILAM Life (AIA Group)", cls: "sys", type: false, pause: 500 },
-        { text: "  ▸ Corporate consultative sales & executive presentations", cls: "dim", type: false, pause: 520 },
-        { text: "  ▸ Group benefits structuring & policy client retention", cls: "dim", type: false, pause: 520 },
-        { text: "[OK] Enterprise Sales & Relationship Module Loaded", cls: "ok", type: false, pause: 2100 },
+        { text: "C:\\YETO\\CAREER> query corporate_sales.db --philam-aia", cls: "cmd", type: true, speed: 34, pause: 350 },
+        { progress: "Compiling Corporate Consultative Portfolio", cls: "warn", duration: 850 },
+        { text: "[ROLE] Business Development Manager (Sep 2011 – May 2014)", cls: "ok", type: false, pause: 380 },
+        { text: "ORG  :: PHILAM Life (AIA Group)", cls: "sys", type: false, pause: 380 },
+        { text: "  ▸ Executive presentations, group benefits & retention", cls: "dim", type: false, pause: 420 },
+        { card: { badge: "✓ ENTERPRISE SALES · 2011–2014", detail: "AIA CORPORATE CONSULTATIVE", accent: "#FF2A3B" }, pause: 2000 },
       ],
     },
     {
       label: "ACT 5/6 · 1999–2008 HISTORY",
+      vizMode: "ERA 05 // RETRO PHOSPHOR SCOPE",
+      vizMetric: "CAREER ROOTS · 1999–2008",
       clearBefore: true,
       lines: [
-        { text: "C:\\YETO\\CAREER> dir /history 1999..2008", cls: "cmd", type: true, speed: 40, pause: 520 },
-        { text: "[2007–2008] Admin / HR Officer · Global Connect eSolutions", cls: "sys", type: false, pause: 520 },
-        { text: "            Recruitment, onboarding, 201 files & attendance", cls: "dim", type: false, pause: 450 },
-        { text: "[2003–2006] Admin Staff · Visayan Electric Company (VECO)", cls: "sys", type: false, pause: 520 },
-        { text: "            Customer account records & corporate ops", cls: "dim", type: false, pause: 450 },
-        { text: "[2001–2002] Personnel / Payroll · Arn Builders Contractor", cls: "sys", type: false, pause: 520 },
-        { text: "[1999–2001] Junior Sales · Coca-Cola Products Distributor", cls: "ok", type: false, pause: 2100 },
+        { text: "C:\\YETO\\CAREER> dir /history 1999..2008", cls: "cmd", type: true, speed: 34, pause: 350 },
+        { text: "[2007–2008] Admin / HR Officer · Global Connect eSolutions", cls: "sys", type: false, pause: 380 },
+        { text: "[2003–2006] Admin Staff · Visayan Electric Company (VECO)", cls: "sys", type: false, pause: 380 },
+        { text: "[2001–2002] Personnel / Payroll · Arn Builders Contractor", cls: "sys", type: false, pause: 380 },
+        { text: "[1999–2001] Junior Sales · Coca-Cola Products Distributor", cls: "ok", type: false, pause: 420 },
+        { card: { badge: "✓ 10-YEAR FOUNDATION", detail: "HR · UTILITY · PAYROLL · FMCG", accent: "#4ADE80" }, pause: 2000 },
       ],
     },
     {
       label: "ACT 6/6 · EDUCATION & LOOP",
+      vizMode: "ERA 06 // HARMONIC BRAINWAVE",
+      vizMetric: "USC PSYCHOLOGY · 25+ YRS",
       clearBefore: true,
       lines: [
-        { text: "C:\\YETO\\CAREER> compile --degree psychology --yrs 25+", cls: "cmd", type: true, speed: 40, pause: 520 },
-        { text: "DEGREE :: BS in Psychology — University of San Carlos", cls: "ok", type: false, pause: 500 },
-        { text: "YEARS  :: 1994 – 1999 | Behavioral & Conversion Insight", cls: "dim", type: false, pause: 500 },
-        { text: "PROFILE:: Creative Production + Sales + HR + Venture Ops", cls: "sys", type: false, pause: 520 },
-        { text: "INBOX  :: yeto.aberasturi@gmail.com | 0926-22-33333", cls: "ok", type: false, pause: 520 },
-        { text: "Career log complete. Looping back to ACT 1...", cls: "warn", type: false, pause: 2300 },
+        { text: "C:\\YETO\\CAREER> compile --degree psychology --yrs 25+", cls: "cmd", type: true, speed: 34, pause: 350 },
+        { progress: "Synthesizing Psychology × Design × Code", cls: "sys", duration: 900 },
+        { text: "DEGREE :: BS in Psychology — University of San Carlos", cls: "ok", type: false, pause: 380 },
+        { text: "INBOX  :: yeto.aberasturi@gmail.com | 0926-22-33333", cls: "ok", type: false, pause: 420 },
+        { card: { badge: "✦ 25+ YEARS · LVL 99 READY", detail: "LOOPING BACK TO ACT 01...", accent: "#FACC15" }, pause: 2200 },
       ],
     },
   ];
@@ -1777,48 +1826,65 @@ function initDosTerminal() {
     return div;
   };
 
-  const runLoop = async () => {
+  const runLoop = async (startAct = 0) => {
     const token = ++runToken;
-    elapsedSec = 0;
+    elapsedSec = startAct * 20;
     paused = false;
     updateHudStatus();
     startClock();
 
-    if (prefersReduced) {
-      outputEl.innerHTML = "";
-      ACTS[0].lines.forEach((step) => appendLine(step.text, step.cls));
-      return;
-    }
+    const spinners = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧"];
+    let firstPass = true;
 
     while (token === runToken) {
-      for (let actIdx = 0; actIdx < ACTS.length; actIdx++) {
+      for (let actIdx = firstPass ? startAct : 0; actIdx < ACTS.length; actIdx++) {
+        firstPass = false;
         const act = ACTS[actIdx];
         activeActIndex = actIdx;
         if (token !== runToken) return;
         await waitWhilePaused(token);
         if (token !== runToken) return;
 
+        syncScrubber(actIdx);
+        fireCrtGlitch();
         if (actEl) actEl.textContent = act.label;
-        if (vizMetricEl) {
-          const labels = [
-            "HESREAL 5-BRAND DESK · 2025–NOW",
-            "CEBU AIRPORT SAP · 2024",
-            "HOSAKU VENTURE · 2015–2023",
-            "PHILAM LIFE AIA · 2011–2014",
-            "CAREER ROOTS · 1999–2008",
-            "USC PSYCHOLOGY · 25+ YRS",
-          ];
-          vizMetricEl.textContent = labels[actIdx] || "CAREER LOG · 60 FPS";
-        }
+        if (vizModeEl) vizModeEl.textContent = act.vizMode || "ERA SIGNAL";
+        if (vizMetricEl) vizMetricEl.textContent = act.vizMetric || "CAREER LOG · 60 FPS";
         if (act.clearBefore) outputEl.innerHTML = "";
-        triggerVizPulse(1.2);
+        triggerVizPulse(1.35);
 
         for (const step of act.lines) {
           if (token !== runToken) return;
           await waitWhilePaused(token);
           if (token !== runToken) return;
 
-          if (step.type) {
+          if (step.progress) {
+            // #2 Live-Filling ASCII Progress Bar + Spinning CLI Loader
+            const line = appendLine("", step.cls || "ok");
+            const steps = 16;
+            const interval = Math.max(38, Math.round((step.duration || 850) / steps));
+            for (let k = 1; k <= steps; k++) {
+              if (token !== runToken) return;
+              await waitWhilePaused(token);
+              if (token !== runToken) return;
+              const pct = Math.round((k / steps) * 100);
+              const bar = "█".repeat(k) + "░".repeat(steps - k);
+              const spin = k === steps ? "✓" : spinners[k % spinners.length];
+              line.textContent = `${spin} ${step.progress} [${bar}] ${pct}%`;
+              screenEl.scrollTop = screenEl.scrollHeight;
+              triggerVizPulse(0.95);
+              await sleep(interval, token);
+            }
+          } else if (step.card) {
+            // #4 Inline Glowing Verified Era Status Card
+            const card = document.createElement("div");
+            card.className = "dos-era-card";
+            card.style.setProperty("--era-accent", step.card.accent || "#4ADE80");
+            card.innerHTML = `<span class="dos-era-badge">${step.card.badge}</span><span class="dos-era-detail">${step.card.detail}</span>`;
+            outputEl.appendChild(card);
+            screenEl.scrollTop = screenEl.scrollHeight;
+            triggerVizPulse(1.4);
+          } else if (step.type) {
             const line = appendLine("", step.cls);
             for (let i = 0; i < step.text.length; i++) {
               if (token !== runToken) return;
@@ -1842,7 +1908,16 @@ function initDosTerminal() {
     }
   };
 
-  runLoop();
+  runLoop(0);
+
+  // #5 Clickable 6-Segment Scrubber Jump
+  segBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const idx = Number(btn.dataset.actIdx || 0);
+      playHudBlip(780 + idx * 35, 0.05);
+      runLoop(idx);
+    });
+  });
 
   if (toggleBtn) {
     toggleBtn.addEventListener("click", () => {
@@ -1981,164 +2056,427 @@ function initDosTerminal() {
     });
   });
 
-  // Real-time 60fps Coding Telemetry Visualizer (Waveform + Module Bars + Orbital Radar)
-  if (vizCanvas && !prefersReduced) {
+  // Combined 6-Engine Realistic Era Visualizer + Magnetic Morphing Physics Particles
+  if (vizCanvas) {
     const vctx = vizCanvas.getContext("2d");
-    const wavePoints = new Array(52).fill(0.3);
-    const bars = new Array(10).fill(0.25);
-    let angle = 0;
-    let frame = 0;
+    let t = 0;
+    let pointer = { x: -999, y: -999, active: false };
 
     const resizeViz = () => {
       const rect = vizCanvas.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      vizCanvas.width = Math.max(280, Math.floor(rect.width * dpr));
-      vizCanvas.height = Math.max(84, Math.floor(rect.height * dpr));
+      vizCanvas.width = Math.max(280, Math.floor((rect.width || 500) * dpr));
+      vizCanvas.height = Math.max(92, Math.floor((rect.height || 126) * dpr));
       vctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     resizeViz();
     window.addEventListener("resize", resizeViz);
 
+    vizCanvas.addEventListener("mousemove", (e) => {
+      const r = vizCanvas.getBoundingClientRect();
+      pointer.x = e.clientX - r.left;
+      pointer.y = e.clientY - r.top;
+      pointer.active = true;
+    });
+    vizCanvas.addEventListener("mouseleave", () => {
+      pointer.active = false;
+    });
+
+    // 72 Magnetic Physics Particles that morph cleanly into each Act's formation
+    const particles = Array.from({ length: 72 }, (_, i) => ({
+      x: Math.random() * 500,
+      y: Math.random() * 126,
+      vx: 0,
+      vy: 0,
+      seed: i,
+      r: 1.1 + (i % 3) * 0.55,
+    }));
+
+    // Pre-built neural synapse nodes for Act 6
+    const neurons = Array.from({ length: 20 }, (_, i) => ({
+      nx: 0.08 + ((i * 0.19) % 0.84),
+      ny: 0.18 + (((i * 37) % 68) / 100),
+      phase: i * 0.7,
+    }));
+
+    // Radar blips for Act 2 (Cebu Airport SAP)
+    const radarBlips = Array.from({ length: 12 }, (_, i) => ({
+      angle: (i * Math.PI * 2) / 12 + (i % 3) * 0.25,
+      dist: 0.28 + ((i * 23) % 62) / 100,
+      glow: 0,
+    }));
+
+    const brandLabels = ["HESREAL", "A-PLUS", "ROCKMASTER", "PUMP N' GO", "SPACEDEPOT"];
+
+    const getMorphTarget = (actIdx, i, W, H, time) => {
+      const cx = W * 0.5;
+      const cy = H * 0.5;
+      const ratio = i / particles.length;
+
+      if (actIdx === 0) {
+        // Act 1: 5-Brand Orbital Ring
+        const a = ratio * Math.PI * 2 + time * 0.4;
+        const rx = W * 0.36;
+        const ry = H * 0.34;
+        return { x: cx + Math.cos(a) * rx, y: cy + Math.sin(a) * ry };
+      }
+      if (actIdx === 1) {
+        // Act 2: Concentric Airport Radar Rings
+        const ring = (i % 3 + 1) / 3;
+        const a = ratio * Math.PI * 6 + time * 0.25;
+        const r = Math.min(W * 0.38, H * 0.42) * ring;
+        return { x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r };
+      }
+      if (actIdx === 2) {
+        // Act 3: 3D Rotating DNA Double-Helix
+        const strand = i % 2 === 0 ? 1 : -1;
+        const x = W * 0.08 + ratio * W * 0.84;
+        const y = cy + Math.sin(ratio * 10 - time * 2.2) * (H * 0.32) * strand;
+        return { x, y };
+      }
+      if (actIdx === 3) {
+        // Act 4: Rising Executive Trajectory Curve
+        const x = W * 0.06 + ratio * W * 0.88;
+        const y = H * 0.82 - Math.pow(ratio, 1.35) * (H * 0.62) + Math.sin(ratio * 9 + time * 2) * 5;
+        return { x, y };
+      }
+      if (actIdx === 4) {
+        // Act 5: Lissajous Harmonic Oscilloscope Curve
+        const a = ratio * Math.PI * 2 + time * 0.6;
+        return {
+          x: cx + Math.sin(a * 3 + time * 0.5) * (W * 0.38),
+          y: cy + Math.sin(a * 2) * (H * 0.36),
+        };
+      }
+      // Act 6: Dual Harmonic Brainwave Sphere
+      const a = ratio * Math.PI * 2 - time * 0.35;
+      const r = Math.min(W, H) * 0.36 + Math.sin(a * 4 + time * 2) * 8;
+      return { x: cx + Math.cos(a) * r * 1.6, y: cy + Math.sin(a) * r * 0.85 };
+    };
+
     const drawViz = () => {
       const W = vizCanvas.clientWidth || 500;
-      const H = vizCanvas.clientHeight || 92;
-      frame++;
+      const H = vizCanvas.clientHeight || 126;
+      const cx = W * 0.5;
+      const cy = H * 0.5;
 
-      // Smoothly decay impulse
-      vizImpulse = Math.max(paused ? 0.12 : 0.25, vizImpulse * 0.94);
-
-      if (frame % 2 === 0) {
-        wavePoints.shift();
-        const noise =
-          0.22 +
-          Math.sin(frame * 0.14 + activeActIndex) * 0.12 +
-          Math.random() * 0.28 * vizImpulse;
-        wavePoints.push(Math.min(0.95, Math.max(0.08, noise)));
-      }
-
-      for (let i = 0; i < bars.length; i++) {
-        const target =
-          0.18 +
-          Math.abs(Math.sin(frame * 0.08 + i * 0.7 + activeActIndex)) *
-          0.55 *
-          Math.min(1.2, vizImpulse + 0.25);
-        bars[i] += (target - bars[i]) * 0.18;
-      }
-
-      angle += paused ? 0.008 : 0.032;
+      if (!paused) t += 0.024;
+      vizImpulse = Math.max(paused ? 0.1 : 0.22, vizImpulse * 0.93);
 
       vctx.clearRect(0, 0, W, H);
 
-      // Subtle telemetry grid
-      vctx.strokeStyle = "rgba(59, 130, 246, 0.1)";
+      // Subtle precision graticule grid
+      vctx.strokeStyle = "rgba(92, 141, 255, 0.07)";
       vctx.lineWidth = 1;
-      for (let x = 24; x < W; x += 28) {
+      for (let x = 30; x < W; x += 36) {
         vctx.beginPath();
         vctx.moveTo(x, 0);
         vctx.lineTo(x, H);
         vctx.stroke();
       }
-      for (let y = 22; y < H; y += 22) {
+      for (let y = 26; y < H; y += 26) {
         vctx.beginPath();
         vctx.moveTo(0, y);
         vctx.lineTo(W, y);
         vctx.stroke();
       }
 
-      // 1. Left Zone: Scrolling Compiler Waveform Area Chart
-      const waveW = W * 0.52;
-      const stepX = waveW / (wavePoints.length - 1);
+      const era = activeActIndex % 6;
+      let pColor = "#5C8DFF";
 
-      const grad = vctx.createLinearGradient(0, 8, 0, H);
-      grad.addColorStop(0, "rgba(37, 99, 255, 0.42)");
-      grad.addColorStop(1, "rgba(37, 99, 255, 0.02)");
+      // =====================================================================
+      // 6 DEDICATED REALISTIC ERA VISUAL ENGINES
+      // =====================================================================
+      if (era === 0) {
+        // ERA 1: HESREAL 5-Brand 3D Orbital Network
+        pColor = "#5C8DFF";
+        const rx = W * 0.36;
+        const ry = H * 0.31;
 
-      vctx.beginPath();
-      vctx.moveTo(0, H);
-      wavePoints.forEach((v, idx) => {
-        const x = idx * stepX;
-        const y = H - 8 - v * (H - 20);
-        vctx.lineTo(x, y);
+        vctx.beginPath();
+        vctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+        vctx.strokeStyle = "rgba(92, 141, 255, 0.25)";
+        vctx.lineWidth = 1.2;
+        vctx.stroke();
+
+        // Central Core Pulse
+        const coreR = 11 + Math.sin(t * 3) * 2 + vizImpulse * 4;
+        const cg = vctx.createRadialGradient(cx, cy, 2, cx, cy, coreR * 2.4);
+        cg.addColorStop(0, "rgba(92, 141, 255, 0.95)");
+        cg.addColorStop(0.5, "rgba(255, 42, 59, 0.3)");
+        cg.addColorStop(1, "transparent");
+        vctx.fillStyle = cg;
+        vctx.beginPath();
+        vctx.arc(cx, cy, coreR * 2.4, 0, Math.PI * 2);
+        vctx.fill();
+
+        for (let b = 0; b < 5; b++) {
+          const a = (b * Math.PI * 2) / 5 + t * 0.45;
+          const bx = cx + Math.cos(a) * rx;
+          const by = cy + Math.sin(a) * ry;
+          const depth = 0.65 + (Math.sin(a) + 1) * 0.22;
+
+          // Curved beam from core to brand node
+          vctx.beginPath();
+          vctx.moveTo(cx, cy);
+          vctx.quadraticCurveTo((cx + bx) / 2, (cy + by) / 2 - 14, bx, by);
+          vctx.strokeStyle = b % 2 === 0 ? "rgba(92, 141, 255, 0.42)" : "rgba(255, 42, 59, 0.42)";
+          vctx.lineWidth = 1.2 * depth;
+          vctx.stroke();
+
+          // Traveling sync packet
+          const prog = (t * 0.8 + b * 0.2) % 1;
+          const px = cx + (bx - cx) * prog;
+          const py = cy + (by - cy) * prog;
+          vctx.beginPath();
+          vctx.arc(px, py, 2.2, 0, Math.PI * 2);
+          vctx.fillStyle = "#4ADE80";
+          vctx.fill();
+
+          // Brand Node & micro label
+          vctx.beginPath();
+          vctx.arc(bx, by, 4.2 * depth, 0, Math.PI * 2);
+          vctx.fillStyle = b % 2 === 0 ? "#5C8DFF" : "#FF2A3B";
+          vctx.fill();
+
+          vctx.fillStyle = `rgba(241, 245, 249, ${0.45 + depth * 0.5})`;
+          vctx.font = "700 8px 'JetBrains Mono', monospace";
+          vctx.textAlign = "center";
+          vctx.fillText(brandLabels[b], bx, by - 8);
+        }
+      } else if (era === 1) {
+        // ERA 2: Cebu Airport SAP — Realistic Air-Traffic & Data Radar Sweep
+        pColor = "#22D3EE";
+        const R = Math.min(W * 0.22, H * 0.44);
+        const rcx = W * 0.28;
+
+        // Concentric range rings + crosshairs
+        [0.35, 0.68, 1].forEach((s) => {
+          vctx.beginPath();
+          vctx.arc(rcx, cy, R * s, 0, Math.PI * 2);
+          vctx.strokeStyle = "rgba(34, 211, 238, 0.24)";
+          vctx.lineWidth = 1;
+          vctx.stroke();
+        });
+        vctx.beginPath();
+        vctx.moveTo(rcx - R, cy); vctx.lineTo(rcx + R, cy);
+        vctx.moveTo(rcx, cy - R); vctx.lineTo(rcx, cy + R);
+        vctx.strokeStyle = "rgba(34, 211, 238, 0.14)";
+        vctx.stroke();
+
+        // Rotating phosphor sweep cone
+        const sweepA = (t * 1.9) % (Math.PI * 2);
+        for (let slice = 0; slice < 14; slice++) {
+          const a0 = sweepA - slice * 0.055;
+          const a1 = a0 - 0.06;
+          vctx.beginPath();
+          vctx.moveTo(rcx, cy);
+          vctx.arc(rcx, cy, R, a1, a0);
+          vctx.closePath();
+          vctx.fillStyle = `rgba(34, 211, 238, ${(1 - slice / 14) * 0.26})`;
+          vctx.fill();
+        }
+
+        // Bright leading sweep line
+        vctx.beginPath();
+        vctx.moveTo(rcx, cy);
+        vctx.lineTo(rcx + Math.cos(sweepA) * R, cy + Math.sin(sweepA) * R);
+        vctx.strokeStyle = "#67E8F9";
+        vctx.lineWidth = 1.8;
+        vctx.stroke();
+
+        // Target blips lighting up when sweep passes
+        radarBlips.forEach((b) => {
+          const diff = Math.abs(((sweepA - b.angle + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
+          if (diff < 0.16) b.glow = 1;
+          b.glow *= 0.96;
+          const bx = rcx + Math.cos(b.angle) * R * b.dist;
+          const by = cy + Math.sin(b.angle) * R * b.dist;
+          vctx.beginPath();
+          vctx.arc(bx, by, 2 + b.glow * 2.5, 0, Math.PI * 2);
+          vctx.fillStyle = `rgba(103, 232, 249, ${0.22 + b.glow * 0.78})`;
+          vctx.fill();
+        });
+
+        // Right-side SAP Live Record Stream Telemetry
+        const rx0 = W * 0.52;
+        vctx.fillStyle = "#67E8F9";
+        vctx.font = "700 9px 'JetBrains Mono', monospace";
+        vctx.textAlign = "left";
+        vctx.fillText("SAP S4/HANA CUTOVER STREAM", rx0, 26);
+        for (let row = 0; row < 4; row++) {
+          const prog = 0.55 + Math.abs(Math.sin(t * 1.4 + row * 1.1)) * 0.42;
+          const y = 42 + row * 19;
+          vctx.fillStyle = "rgba(34, 211, 238, 0.14)";
+          vctx.fillRect(rx0, y, W * 0.4, 7);
+          vctx.fillStyle = row === 3 ? "#4ADE80" : "#22D3EE";
+          vctx.fillRect(rx0, y, W * 0.4 * prog, 7);
+        }
+      } else if (era === 2) {
+        // ERA 3: Hosaku Agri-Biotech — 3D Rotating Bioluminescent DNA Helix
+        pColor = "#4ADE80";
+        const pairs = 22;
+        for (let k = 0; k < pairs; k++) {
+          const u = k / (pairs - 1);
+          const x = W * 0.07 + u * W * 0.86;
+          const phase = u * 9 - t * 2.2;
+          const y1 = cy + Math.sin(phase) * (H * 0.34);
+          const y2 = cy - Math.sin(phase) * (H * 0.34);
+          const z = Math.cos(phase);
+
+          // Connecting base-pair rung
+          vctx.beginPath();
+          vctx.moveTo(x, y1);
+          vctx.lineTo(x, y2);
+          vctx.strokeStyle = `rgba(74, 222, 128, ${0.18 + (z + 1) * 0.22})`;
+          vctx.lineWidth = 1.2;
+          vctx.stroke();
+
+          // Strand A & B nucleotide beads
+          vctx.beginPath();
+          vctx.arc(x, y1, 2.8 + (z + 1) * 1.1, 0, Math.PI * 2);
+          vctx.fillStyle = "#4ADE80";
+          vctx.fill();
+
+          vctx.beginPath();
+          vctx.arc(x, y2, 2.8 + (1 - z) * 1.1, 0, Math.PI * 2);
+          vctx.fillStyle = "#FACC15";
+          vctx.fill();
+        }
+      } else if (era === 3) {
+        // ERA 4: PHILAM Life AIA — Bloomberg-Style Executive Trajectory + Crosshair
+        pColor = "#FF2A3B";
+        const scanX = W * 0.1 + ((t * 55) % (W * 0.8));
+
+        const g = vctx.createLinearGradient(0, 12, 0, H);
+        g.addColorStop(0, "rgba(255, 42, 59, 0.34)");
+        g.addColorStop(1, "rgba(255, 42, 59, 0)");
+
+        vctx.beginPath();
+        vctx.moveTo(W * 0.05, H - 10);
+        for (let i = 0; i <= 40; i++) {
+          const u = i / 40;
+          const x = W * 0.05 + u * W * 0.9;
+          const y = H * 0.84 - Math.pow(u, 1.35) * (H * 0.64) + Math.sin(u * 10 + t * 2) * 4;
+          vctx.lineTo(x, y);
+        }
+        vctx.lineTo(W * 0.95, H - 10);
+        vctx.closePath();
+        vctx.fillStyle = g;
+        vctx.fill();
+
+        vctx.beginPath();
+        for (let i = 0; i <= 40; i++) {
+          const u = i / 40;
+          const x = W * 0.05 + u * W * 0.9;
+          const y = H * 0.84 - Math.pow(u, 1.35) * (H * 0.64) + Math.sin(u * 10 + t * 2) * 4;
+          if (i === 0) vctx.moveTo(x, y);
+          else vctx.lineTo(x, y);
+        }
+        vctx.strokeStyle = "#FF2A3B";
+        vctx.lineWidth = 2.4;
+        vctx.stroke();
+
+        // Moving laser crosshair scanner
+        const su = (scanX - W * 0.05) / (W * 0.9);
+        const sy = H * 0.84 - Math.pow(Math.max(0, su), 1.35) * (H * 0.64) + Math.sin(su * 10 + t * 2) * 4;
+        vctx.beginPath();
+        vctx.moveTo(scanX, 8);
+        vctx.lineTo(scanX, H - 8);
+        vctx.strokeStyle = "rgba(250, 204, 21, 0.45)";
+        vctx.setLineDash([3, 3]);
+        vctx.stroke();
+        vctx.setLineDash([]);
+
+        vctx.beginPath();
+        vctx.arc(scanX, sy, 4.5, 0, Math.PI * 2);
+        vctx.fillStyle = "#FACC15";
+        vctx.fill();
+      } else if (era === 4) {
+        // ERA 5: 1999–2008 Roots — Authentic Dual-Beam Phosphor Lissajous Oscilloscope
+        pColor = "#34D399";
+        vctx.beginPath();
+        for (let i = 0; i <= 140; i++) {
+          const a = (i / 140) * Math.PI * 2;
+          const x = cx + Math.sin(a * 3 + t * 1.1) * (W * 0.36);
+          const y = cy + Math.sin(a * 2 + t * 0.4) * (H * 0.36);
+          if (i === 0) vctx.moveTo(x, y);
+          else vctx.lineTo(x, y);
+        }
+        vctx.strokeStyle = "#34D399";
+        vctx.lineWidth = 2;
+        vctx.shadowColor = "#34D399";
+        vctx.shadowBlur = 10;
+        vctx.stroke();
+        vctx.shadowBlur = 0;
+      } else {
+        // ERA 6: USC Psychology — Live Firing 3D Neural Synapse Network
+        pColor = "#A78BFA";
+        for (let i = 0; i < neurons.length; i++) {
+          const a = neurons[i];
+          const ax = a.nx * W;
+          const ay = a.ny * H + Math.sin(t + a.phase) * 4;
+          for (let j = i + 1; j < neurons.length; j++) {
+            const b = neurons[j];
+            const bx = b.nx * W;
+            const by = b.ny * H + Math.sin(t + b.phase) * 4;
+            const d = Math.hypot(ax - bx, ay - by);
+            if (d < 120) {
+              vctx.beginPath();
+              vctx.moveTo(ax, ay);
+              vctx.lineTo(bx, by);
+              vctx.strokeStyle = `rgba(167, 139, 250, ${(1 - d / 120) * 0.36})`;
+              vctx.lineWidth = 1;
+              vctx.stroke();
+
+              // Action-potential spark firing across axon
+              if ((i + j) % 4 === 0) {
+                const p = (t * 0.85 + (i + j) * 0.13) % 1;
+                vctx.beginPath();
+                vctx.arc(ax + (bx - ax) * p, ay + (by - ay) * p, 2.2, 0, Math.PI * 2);
+                vctx.fillStyle = "#FACC15";
+                vctx.fill();
+              }
+            }
+          }
+          vctx.beginPath();
+          vctx.arc(ax, ay, 3, 0, Math.PI * 2);
+          vctx.fillStyle = "#C4B5FD";
+          vctx.fill();
+        }
+      }
+
+      // =====================================================================
+      // MAGNETIC MORPHING PHYSICS PARTICLES LAYER (Reacts to Era + Pointer!)
+      // =====================================================================
+      particles.forEach((p, idx) => {
+        const target = getMorphTarget(era, idx, W, H, t);
+        p.vx += (target.x - p.x) * 0.055;
+        p.vy += (target.y - p.y) * 0.055;
+
+        if (pointer.active) {
+          const dx = p.x - pointer.x;
+          const dy = p.y - pointer.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 1 && dist < 72) {
+            const force = (1 - dist / 72) * 3.4;
+            p.vx += (dx / dist) * force;
+            p.vy += (dy / dist) * force;
+          }
+        }
+
+        p.vx *= 0.82;
+        p.vy *= 0.82;
+        p.x += p.vx;
+        p.y += p.vy;
+
+        vctx.beginPath();
+        vctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        vctx.fillStyle = idx % 7 === 0 ? "#F8FAFC" : pColor;
+        vctx.globalAlpha = 0.72;
+        vctx.fill();
       });
-      vctx.lineTo(waveW, H);
-      vctx.closePath();
-      vctx.fillStyle = grad;
-      vctx.fill();
-
-      vctx.beginPath();
-      wavePoints.forEach((v, idx) => {
-        const x = idx * stepX;
-        const y = H - 8 - v * (H - 20);
-        if (idx === 0) vctx.moveTo(x, y);
-        else vctx.lineTo(x, y);
-      });
-      vctx.strokeStyle = vizImpulse > 0.95 ? "#FF2A3B" : "#5C8DFF";
-      vctx.lineWidth = 2;
-      vctx.stroke();
-
-      // Active cursor dot on waveform tip
-      const tipY = H - 8 - wavePoints[wavePoints.length - 1] * (H - 20);
-      vctx.beginPath();
-      vctx.arc(waveW, tipY, 3.2, 0, Math.PI * 2);
-      vctx.fillStyle = "#4ADE80";
-      vctx.fill();
-
-      // 2. Middle Zone: Animated Code-Module Bar Spectrum
-      const barStart = waveW + 14;
-      const barZoneW = W * 0.27;
-      const barGap = 4;
-      const barW = Math.max(4, (barZoneW - barGap * (bars.length - 1)) / bars.length);
-
-      bars.forEach((val, idx) => {
-        const bx = barStart + idx * (barW + barGap);
-        const bh = Math.max(6, val * (H - 22));
-        const by = H - 8 - bh;
-
-        vctx.fillStyle = idx % 4 === 0 ? "rgba(255, 42, 59, 0.85)" : "rgba(37, 99, 255, 0.82)";
-        vctx.fillRect(bx, by, barW, bh);
-
-        vctx.fillStyle = "#4ADE80";
-        vctx.fillRect(bx, by - 2.5, barW, 2);
-      });
-
-      // 3. Right Zone: Rotating Cyber Deployment Radar Ring
-      const cx = W - Math.max(38, W * 0.1);
-      const cy = H / 2;
-      const r = Math.min(28, H * 0.34);
-
-      vctx.beginPath();
-      vctx.arc(cx, cy, r, 0, Math.PI * 2);
-      vctx.strokeStyle = "rgba(92, 141, 255, 0.24)";
-      vctx.lineWidth = 2;
-      vctx.stroke();
-
-      vctx.beginPath();
-      vctx.arc(cx, cy, r, angle, angle + Math.PI * 1.15);
-      vctx.strokeStyle = "#5C8DFF";
-      vctx.lineWidth = 2.6;
-      vctx.stroke();
-
-      vctx.beginPath();
-      vctx.arc(cx, cy, r - 6, -angle * 1.4, -angle * 1.4 + Math.PI * 0.7);
-      vctx.strokeStyle = "#FF2A3B";
-      vctx.lineWidth = 2;
-      vctx.stroke();
-
-      // Orbiting packet dot
-      const ox = cx + Math.cos(angle * 1.8) * (r + 4);
-      const oy = cy + Math.sin(angle * 1.8) * (r + 4);
-      vctx.beginPath();
-      vctx.arc(ox, oy, 2.6, 0, Math.PI * 2);
-      vctx.fillStyle = "#4ADE80";
-      vctx.fill();
-
-      // Center % readout
-      const pct = Math.min(99, Math.round(74 + vizImpulse * 18));
-      vctx.fillStyle = "#F8FAFC";
-      vctx.font = "700 10px 'JetBrains Mono', monospace";
-      vctx.textAlign = "center";
-      vctx.textBaseline = "middle";
-      vctx.fillText(`${pct}%`, cx, cy);
+      vctx.globalAlpha = 1;
 
       requestAnimationFrame(drawViz);
     };
@@ -3533,8 +3871,6 @@ function initCrtPreloader() {
   const caps = Array.from(splash.querySelectorAll(".s-cap"));
   const yetoChars = Array.from(splash.querySelectorAll(".yeto-char"));
   const corners = Array.from(splash.querySelectorAll(".splash-hud-corner"));
-  const barTop = document.getElementById("splash-bar-top");
-  const barBottom = document.getElementById("splash-bar-bottom");
   const actBadge = document.getElementById("splash-act-badge");
   const surnameEl = document.getElementById("splash-surname");
   const reelWrap = document.getElementById("splash-reel-wrap");
@@ -3675,7 +4011,6 @@ function initCrtPreloader() {
         const scale = Math.max(0.24, Math.min(0.45, nRect.height / Math.max(1, sRect.height)));
 
         exitTl
-          .to([barTop, barBottom], { yPercent: (i) => (i === 0 ? -100 : 100), duration: 0.35, ease: "power3.in" }, 0)
           .to([actBadge, reelWrap, mottoEl, ".splash-progress-wrap", ".splash-controls", ...corners], {
             opacity: 0,
             y: 12,
@@ -3714,7 +4049,7 @@ function initCrtPreloader() {
     paused = !paused;
     if (paused) tl.pause();
     else tl.play();
-    pauseBtn.textContent = paused ? "▶ RESUME" : "⏸ PAUSE";
+    pauseBtn.textContent = paused ? "RESUME" : "PAUSE";
   });
 
   document.addEventListener("keydown", (e) => {
@@ -3795,12 +4130,10 @@ function initCrtPreloader() {
   });
 
   // =========================================================================
-  // ACT 1 (0.0s – 2.5s): Cinema Letterbox Open + Hyperspace Ignition + Crosshair
+  // ACT 1 (0.0s – 2.5s): True Fullscreen Hyperspace Ignition + Crosshair
   // =========================================================================
   tl.addLabel("act1", 0)
-    .fromTo(barTop, { yPercent: -100 }, { yPercent: 0, duration: 0.75, ease: "power3.out" }, "act1")
-    .fromTo(barBottom, { yPercent: 100 }, { yPercent: 0, duration: 0.75, ease: "power3.out" }, "act1")
-    .to(corners, { opacity: 1, duration: 0.65, stagger: 0.1 }, "act1+=0.2")
+    .to(corners, { opacity: 1, duration: 0.65, stagger: 0.1 }, "act1+=0.15")
     .to(actBadge, { opacity: 1, duration: 0.5 }, "act1+=0.25")
     .fromTo(laserEl, { scaleX: 0, opacity: 0.9 }, { scaleX: 1, opacity: 0.45, duration: 0.8 }, "act1+=0.35")
     .fromTo(laserVEl, { scaleY: 0, opacity: 0.8 }, { scaleY: 1, opacity: 0.35, duration: 0.8 }, "act1+=0.55")
@@ -4629,6 +4962,433 @@ function initScrollVelocityAndParallax() {
       scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: 1 },
     });
   }
+}
+
+function initSevenAddOns() {
+  // #1 Floating YETO-AI Creative Brief Assistant
+  const aiFab = document.getElementById("yeto-ai-fab");
+  const aiPanel = document.getElementById("yeto-ai-panel");
+  const aiClose = document.getElementById("yeto-ai-close");
+  const aiLog = document.getElementById("yeto-ai-log");
+  const aiPrompts = document.getElementById("yeto-ai-prompts");
+
+  const QA = {
+    services: {
+      q: "Services & Skills",
+      a: "Yeto covers Brand Identity, Graphic Design, Meta Campaigns, CapCut/AI Video, and Custom Web & App Development.",
+      go: { view: "services", label: "Open 3D Skill Revolver →" },
+    },
+    handyplay: {
+      q: "HandyPlay App",
+      a: "HandyPlay Therapy (handyplaytherapy.com) is Yeto's featured full-stack clinical scheduling & parent-portal web app.",
+      go: { view: "work", label: "View HandyPlay Showcase →" },
+    },
+    hosaku: {
+      q: "Hosaku Venture",
+      a: "Yeto co-founded Applied Bio-Solutions (Hosaku) from 2015–2023, bringing microbial soil inoculants to Filipino farmers nationwide.",
+      go: { view: "about", sub: "hosaku", label: "Launch Bio-Lab Simulator →" },
+    },
+    timeline: {
+      q: "Turnaround Time",
+      a: "Brand sprints take 3–5 days, landing pages ~1 week, and full custom web apps 2–4 weeks. Try the live Scope Estimator!",
+      go: { view: "services", label: "Open Scope Estimator →" },
+    },
+    hire: {
+      q: "How to Hire",
+      a: "Reach Yeto directly at yeto.aberasturi@gmail.com, 0926-22-33333, or transmit a project brief via the Contact screen.",
+      go: { view: "contact", label: "Go to Contact Console →" },
+    },
+  };
+
+  aiFab?.addEventListener("click", () => {
+    if (!aiPanel) return;
+    const open = aiPanel.hidden;
+    aiPanel.hidden = !open;
+    aiFab.setAttribute("aria-expanded", String(open));
+    playHudBlip(open ? 840 : 560, 0.045);
+  });
+
+  aiClose?.addEventListener("click", () => {
+    if (aiPanel) aiPanel.hidden = true;
+    aiFab?.setAttribute("aria-expanded", "false");
+  });
+
+  aiPrompts?.addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-q]");
+    if (!btn || !aiLog) return;
+    const item = QA[btn.dataset.q];
+    if (!item) return;
+    playHudBlip(780, 0.045);
+
+    const uDiv = document.createElement("div");
+    uDiv.className = "ai-msg is-user";
+    uDiv.textContent = item.q;
+    aiLog.appendChild(uDiv);
+
+    const bDiv = document.createElement("div");
+    bDiv.className = "ai-msg is-bot";
+    bDiv.innerHTML = `<div>${item.a}</div><button type="button" class="ai-jump-btn">${item.go.label}</button>`;
+    bDiv.querySelector(".ai-jump-btn")?.addEventListener("click", () => {
+      if (aiPanel) aiPanel.hidden = true;
+      window.navigateYetoView?.(item.go.view, item.go.sub || null);
+    });
+    aiLog.appendChild(bDiv);
+    aiLog.scrollTop = aiLog.scrollHeight;
+  });
+
+  // #2 Live Brand Identity Color Lab
+  const VIBES = {
+    industrial: {
+      tag: "DIRECTION 01 // INDUSTRIAL POWER",
+      word: "HEAVY PRECISION",
+      desc: "High-contrast steel obsidian, safety crimson, and condensed display type built for logistics & construction fleets.",
+      accent: "#FF2A3B",
+      bg: "#121626",
+      swatches: ["#0B0F1A", "#FF2A3B", "#F59E0B"],
+    },
+    biotech: {
+      tag: "DIRECTION 02 // CLEAN BIOTECH",
+      word: "LIVING ECOLOGY",
+      desc: "Organic emerald, deep forest slate, and crisp scientific geometry tailored for agri-tech and healthcare brands.",
+      accent: "#4ADE80",
+      bg: "#091A13",
+      swatches: ["#07140E", "#4ADE80", "#FACC15"],
+    },
+    tech: {
+      tag: "DIRECTION 03 // TECH STARTUP",
+      word: "KINETIC VELOCITY",
+      desc: "Electric cobalt, neon cyan accents, and sleek monospace telemetry crafted for modern SaaS and mobile apps.",
+      accent: "#5C8DFF",
+      bg: "#0C1530",
+      swatches: ["#080D1C", "#2563FF", "#22D3EE"],
+    },
+    luxury: {
+      tag: "DIRECTION 04 // LUXURY MINIMAL",
+      word: "QUIET AUTHORITY",
+      desc: "Warm ivory, matte obsidian, and restrained champagne gold with editorial spacing for premium hospitality & estates.",
+      accent: "#E2C08D",
+      bg: "#141210",
+      swatches: ["#0B0A09", "#E2C08D", "#F5F2EB"],
+    },
+  };
+
+  let activeVibe = "industrial";
+  const labCard = document.getElementById("lab-preview-card");
+  const labTag = document.getElementById("lab-preview-tag");
+  const labWord = document.getElementById("lab-preview-word");
+  const labDesc = document.getElementById("lab-preview-desc");
+  const labSwatches = document.getElementById("lab-swatches");
+  const labPresets = document.querySelectorAll("#brand-lab-presets .lab-preset");
+
+  const applyVibe = (key) => {
+    const v = VIBES[key] || VIBES.industrial;
+    activeVibe = key;
+    if (labCard) {
+      labCard.style.setProperty("--lab-accent", v.accent);
+      labCard.style.setProperty("--lab-bg", v.bg);
+    }
+    if (labTag) labTag.textContent = v.tag;
+    if (labWord) labWord.textContent = v.word;
+    if (labDesc) labDesc.textContent = v.desc;
+    if (labSwatches) {
+      labSwatches.innerHTML = v.swatches
+        .map((hex) => `<span><i style="background:${hex}"></i>${hex}</span>`)
+        .join("");
+    }
+    labPresets.forEach((b) => b.classList.toggle("is-active", b.dataset.vibe === key));
+  };
+
+  if (labCard) {
+    applyVibe("industrial");
+    labPresets.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        playHudBlip(760, 0.045);
+        applyVibe(btn.dataset.vibe || "industrial");
+      });
+    });
+
+    document.getElementById("lab-build-btn")?.addEventListener("click", () => {
+      const v = VIBES[activeVibe];
+      const msgEl = document.getElementById("sender-message");
+      if (msgEl && v) {
+        msgEl.value = `Hi Yeto! I loved the "${v.word}" (${v.tag}) brand direction from your Brand Color Lab. Let's build a brand identity with this vibe:`;
+      }
+      window.navigateYetoView?.("contact");
+      setTimeout(() => msgEl?.focus(), 250);
+    });
+  }
+
+  // #3 Design-to-Code Split Curtain on HandyPlay
+  const wcToggle = document.getElementById("toggle-wireframe-curtain");
+  const wcBox = document.getElementById("wireframe-curtain-box");
+  const wcRange = document.getElementById("wc-range");
+  const wcWire = document.getElementById("wc-wireframe");
+  const wcDiv = document.getElementById("wc-divider");
+
+  wcToggle?.addEventListener("click", () => {
+    if (!wcBox) return;
+    wcBox.hidden = !wcBox.hidden;
+    playHudBlip(wcBox.hidden ? 560 : 840, 0.05);
+  });
+
+  wcRange?.addEventListener("input", () => {
+    const v = Number(wcRange.value);
+    if (wcWire) wcWire.style.clipPath = `inset(0 ${100 - v}% 0 0)`;
+    if (wcDiv) wcDiv.style.left = `${v}%`;
+  });
+
+  // #4 Playable 6-Note Pentatonic Keycap Synthesizer
+  const synthNotes = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+  const playSynthTone = (freq) => {
+    try {
+      const ctx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      audioCtx = ctx;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      gain.gain.setValueAtTime(0.07, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.28);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.28);
+    } catch { /* ignore */ }
+  };
+
+  const navCaps = Array.from(document.querySelectorAll(".brand-mark .keycap"));
+  navCaps.forEach((cap, idx) => {
+    cap.addEventListener("mouseenter", () => {
+      if (!sfxEnabled) return;
+      playSynthTone(synthNotes[idx % synthNotes.length]);
+      cap.classList.add("is-synth-hit");
+      setTimeout(() => cap.classList.remove("is-synth-hit"), 240);
+    });
+  });
+
+  // #5 3D Holographic VIP Studio Pass Modal
+  const vipDialog = document.getElementById("vip-pass-dialog");
+  const vipCard = document.getElementById("vip-card");
+  document.getElementById("open-vip-btn")?.addEventListener("click", () => {
+    playHudBlip(880, 0.06, "sine");
+    vipDialog?.showModal();
+  });
+  document.getElementById("vip-close")?.addEventListener("click", () => vipDialog?.close());
+  vipDialog?.addEventListener("click", (e) => { if (e.target === vipDialog) vipDialog.close(); });
+
+  vipCard?.addEventListener("mousemove", (e) => {
+    const r = vipCard.getBoundingClientRect();
+    const px = ((e.clientX - r.left) / r.width) * 100;
+    const py = ((e.clientY - r.top) / r.height) * 100;
+    const rx = ((py / 100) - 0.5) * -14;
+    const ry = ((px / 100) - 0.5) * 14;
+    vipCard.style.setProperty("--vx", `${px}%`);
+    vipCard.style.setProperty("--vy", `${py}%`);
+    vipCard.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+  });
+  vipCard?.addEventListener("mouseleave", () => {
+    vipCard.style.transform = "";
+  });
+
+  // #7 1-Click Copy Team Pitch on Contact
+  document.getElementById("copy-team-pitch-btn")?.addEventListener("click", async () => {
+    const pitch = [
+      'Jacinto "Yeto" Aberasturi Jr. — Creative Director, Graphic Designer & App Developer (Cebu City, PH)',
+      "• Portfolio: https://yeto-portfolio.netlify.app",
+      "• Featured Live App: https://handyplaytherapy.com",
+      "• Direct: yeto.aberasturi@gmail.com | 0926-22-33333",
+    ].join("\n");
+    try { await navigator.clipboard.writeText(pitch); } catch { /* ignore */ }
+    playHudBlip(880, 0.06);
+    showHudToast("✓ TEAM PITCH SUMMARY COPIED");
+  });
+}
+
+/* ==========================================================================
+   Animated Random Bible Verse Header Ribbon (Changes every 5 seconds)
+   ========================================================================== */
+
+function initBibleVerseRibbon() {
+  const ribbon = document.getElementById("verse-ribbon");
+  const track = document.getElementById("verse-track");
+  const textEl = document.getElementById("verse-text");
+  const refEl = document.getElementById("verse-ref");
+  const timerFill = document.getElementById("verse-timer-fill");
+  const nextBtn = document.getElementById("verse-next-btn");
+  if (!ribbon || !track || !textEl || !refEl) return;
+
+  const VERSES = [
+    { text: "“I can do all things through Christ who strengthens me.”", ref: "PHILIPPIANS 4:13" },
+    { text: "“For I know the plans I have for you, plans to prosper you and give you hope and a future.”", ref: "JEREMIAH 29:11" },
+    { text: "“Trust in the Lord with all your heart and lean not on your own understanding.”", ref: "PROVERBS 3:5" },
+    { text: "“Whatever you do, work at it with all your heart, as working for the Lord.”", ref: "COLOSSIANS 3:23" },
+    { text: "“Be strong and courageous. Do not be afraid; for the Lord your God will be with you wherever you go.”", ref: "JOSHUA 1:9" },
+    { text: "“Those who hope in the Lord will renew their strength. They will soar on wings like eagles.”", ref: "ISAIAH 40:31" },
+    { text: "“Commit to the Lord whatever you do, and He will establish your plans.”", ref: "PROVERBS 16:3" },
+    { text: "“And we know that in all things God works for the good of those who love Him.”", ref: "ROMANS 8:28" },
+    { text: "“The Lord is my shepherd, I lack nothing.”", ref: "PSALM 23:1" },
+    { text: "“Let your light shine before others, that they may see your good deeds.”", ref: "MATTHEW 5:16" },
+    { text: "“Do everything in love.”", ref: "1 CORINTHIANS 16:14" },
+    { text: "“For God has not given us a spirit of fear, but of power, love, and a sound mind.”", ref: "2 TIMOTHY 1:7" },
+    { text: "“This is the day the Lord has made; let us rejoice and be glad in it.”", ref: "PSALM 118:24" },
+    { text: "“For we are God's handiwork, created in Christ Jesus to do good works.”", ref: "EPHESIANS 2:10" },
+    { text: "“May the God of hope fill you with all joy and peace as you trust in Him.”", ref: "ROMANS 15:13" },
+    { text: "“God is our refuge and strength, an ever-present help in trouble.”", ref: "PSALM 46:1" },
+    { text: "“Do not fear, for I am with you; I will strengthen you and help you.”", ref: "ISAIAH 41:10" },
+    { text: "“Delight yourself in the Lord, and He will give you the desires of your heart.”", ref: "PSALM 37:4" },
+  ];
+
+  let lastIdx = -1;
+  let paused = false;
+  let intervalId = null;
+
+  const showRandomVerse = () => {
+    let idx = Math.floor(Math.random() * VERSES.length);
+    if (idx === lastIdx) idx = (idx + 1) % VERSES.length;
+    lastIdx = idx;
+
+    const v = VERSES[idx];
+    textEl.textContent = v.text;
+    refEl.textContent = v.ref;
+
+    // Restart kinetic drift & 5s timer bar cleanly
+    track.style.animation = "none";
+    if (timerFill) timerFill.style.animation = "none";
+    void track.offsetWidth;
+    track.style.animation = "";
+    if (timerFill) timerFill.style.animation = "";
+  };
+
+  const resetTimer = () => {
+    if (intervalId) clearInterval(intervalId);
+    intervalId = setInterval(() => {
+      if (!paused) showRandomVerse();
+    }, 5000);
+  };
+
+  ribbon.addEventListener("mouseenter", () => {
+    paused = true;
+    ribbon.classList.add("is-paused");
+  });
+
+  ribbon.addEventListener("mouseleave", () => {
+    paused = false;
+    ribbon.classList.remove("is-paused");
+  });
+
+  ribbon.addEventListener("click", () => {
+    playHudBlip(820, 0.045);
+    showRandomVerse();
+    resetTimer();
+  });
+
+  nextBtn?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    playHudBlip(820, 0.045);
+    showRandomVerse();
+    resetTimer();
+  });
+
+  showRandomVerse();
+  resetTimer();
+}
+
+/* ==========================================================================
+   10 Final Pre-Deploy Visual & Animation Features
+   ========================================================================== */
+
+function initTenFinalPolish() {
+  // #1 Interactive Radial Glass Spotlight on HUD Panels (Desktop)
+  if (window.innerWidth >= 900) {
+    document.querySelectorAll(".hud-panel, .hosaku-dossier, .scope-estimator, .brand-lab-card").forEach((panel) => {
+      panel.addEventListener("mousemove", (e) => {
+        const r = panel.getBoundingClientRect();
+        panel.style.setProperty("--px", `${e.clientX - r.left}px`);
+        panel.style.setProperty("--py", `${e.clientY - r.top}px`);
+      });
+    });
+  }
+
+  // #3 Live Cebu City Sky Mood (Time-of-Day PHT Ambient Tag inside Radar Popover)
+  const radarPop = document.getElementById("cebu-radar-popover");
+  if (radarPop && !document.getElementById("radar-sky-mood")) {
+    const moodEl = document.createElement("span");
+    moodEl.id = "radar-sky-mood";
+    moodEl.className = "radar-sky-mood";
+    const meta = radarPop.querySelector(".radar-pop-meta");
+    if (meta) radarPop.insertBefore(moodEl, meta);
+
+    const updateMood = () => {
+      try {
+        const h = Number(
+          new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Manila", hour: "numeric", hour12: false }).format(new Date())
+        ) % 24;
+        if (h >= 5 && h < 11) moodEl.textContent = "☀ MORNING STUDIO · CEBU SKY";
+        else if (h >= 11 && h < 16) moodEl.textContent = "🌤 MIDDAY PEAK · CEBU SKY";
+        else if (h >= 16 && h < 19) moodEl.textContent = "🌅 GOLDEN HOUR · CEBU SKY";
+        else moodEl.textContent = "🌙 NIGHT OWL CODING · CEBU SKY";
+      } catch {
+        moodEl.textContent = "✦ CEBU STUDIO · UTC+8";
+      }
+    };
+    updateMood();
+    setInterval(updateMood, 60000);
+  }
+
+  // #4 Secret Signature Code ("YETO" typed anywhere outside inputs -> Overdrive + Trophy!)
+  let secretBuf = "";
+  document.addEventListener("keydown", (e) => {
+    const tag = (e.target.tagName || "").toLowerCase();
+    if (tag === "input" || tag === "textarea" || tag === "select") return;
+    if (e.key.length === 1) {
+      secretBuf = (secretBuf + e.key.toLowerCase()).slice(-4);
+      if (secretBuf === "yeto") {
+        secretBuf = "";
+        window.triggerYetoOverdrive?.();
+        window.unlockYetoTrophy?.("YETO SIGNATURE CODE");
+        showHudToast("✦ SECRET CODE UNLOCKED: YETO SIGNATURE MODE!");
+      }
+    }
+  });
+
+  // #5 Smooth Hero Stat Number Count-Up
+  document.querySelectorAll(".hud-stat-val").forEach((el) => {
+    const raw = (el.textContent || "").trim();
+    const match = raw.match(/^(.*?)(\d+)(.*)$/);
+    if (!match) return;
+    const [, prefix, numStr, suffix] = match;
+    const target = Number(numStr);
+    if (!target) return;
+    let frame = 0;
+    const total = 28;
+    const step = () => {
+      frame++;
+      const eased = 1 - Math.pow(1 - frame / total, 3);
+      el.textContent = `${prefix}${Math.round(target * eased)}${suffix}`;
+      if (frame < total) requestAnimationFrame(step);
+      else el.textContent = raw;
+    };
+    requestAnimationFrame(step);
+  });
+
+  // #7 Quick-Copy Ripple Feedback on Contact Telemetry Cards
+  document.querySelectorAll(".contact-telemetry .tel-box").forEach((box) => {
+    box.addEventListener("click", () => {
+      box.classList.add("is-copied");
+      setTimeout(() => box.classList.remove("is-copied"), 900);
+    });
+  });
+
+  // #9 Pentatonic Audio Pitch Scale when navigating Command Palette
+  const cmdSearch = document.getElementById("cmd-search");
+  const cmdScale = [523, 587, 659, 784, 880];
+  let cmdTick = 0;
+  cmdSearch?.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      cmdTick = (cmdTick + 1) % cmdScale.length;
+      playHudBlip(cmdScale[cmdTick], 0.035, "sine");
+    }
+  });
 }
 
 /* ==========================================================================

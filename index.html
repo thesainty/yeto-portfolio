@@ -27,7 +27,7 @@
     href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,700;0,900;1,800;1,900&family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css?v=20261225-6" />
+  <link rel="stylesheet" href="styles.css?v=20261225-9" />
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -35,12 +35,10 @@
   <!-- #11 Top Scroll-Progress Laser Bar -->
   <div class="top-laser-progress" id="top-laser-progress" aria-hidden="true"></div>
 
-  <!-- #1 Cinematic 15-Second YETO ABERASTURI Opening Splash Screen (Premium 4-Act GSAP Timeline) -->
+  <!-- #1 Cinematic 15-Second YETO ABERASTURI Opening Splash Screen (True Fullscreen) -->
   <div class="opening-splash" id="opening-splash" role="dialog" aria-label="Yeto Aberasturi 15-Second Intro">
     <canvas class="splash-canvas" id="splash-canvas" aria-hidden="true"></canvas>
     <div class="splash-grid" aria-hidden="true"></div>
-    <div class="splash-cinema-bar is-top" id="splash-bar-top" aria-hidden="true"></div>
-    <div class="splash-cinema-bar is-bottom" id="splash-bar-bottom" aria-hidden="true"></div>
     <div class="splash-glow splash-glow-blue" aria-hidden="true"></div>
     <div class="splash-glow splash-glow-red" aria-hidden="true"></div>
     <div class="splash-laser-line" id="splash-laser" aria-hidden="true"></div>
@@ -65,7 +63,7 @@
           <span class="s-cap">T</span>
           <span class="s-cap">O</span>
           <span class="s-cap is-green">A</span>
-          <span class="s-cap is-coral">↗</span>
+          <span class="s-cap is-coral"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="8 7 17 7 17 16"/></svg></span>
         </div>
         <div class="splash-wordmark">
           <div class="splash-yeto-mask" id="splash-yeto" aria-label="YETO">
@@ -97,8 +95,8 @@
       </div>
 
       <div class="splash-controls">
-        <button type="button" class="splash-skip-btn" id="splash-pause-btn">
-          ⏸ PAUSE
+          <button type="button" class="splash-skip-btn" id="splash-pause-btn">
+          PAUSE
         </button>
         <button type="button" class="splash-skip-btn is-primary" id="splash-skip-btn">
           SKIP INTRO →
@@ -127,23 +125,33 @@
   <!-- Tactical HUD Header -->
   <header class="site-header" id="top">
     <div class="container header-inner">
-      <a class="brand-mark" href="#top" aria-label="YETO ABERASTURI Home">
-        <span class="keycap-grid" aria-hidden="true">
-          <span class="keycap">Y</span>
-          <span class="keycap">E</span>
-          <span class="keycap">T</span>
-          <span class="keycap">O</span>
-          <span class="keycap is-blue">A</span>
-          <span class="keycap is-red">↗</span>
-        </span>
-        <span class="brand-type-lockup">
-          <span class="brand-word">YETO</span>
-          <span class="brand-surname">ABERASTURI</span>
-        </span>
-        <span class="hud-portfolio-pill">
-          <span class="led-dot" aria-hidden="true"></span>PORTFOLIO
-        </span>
-      </a>
+      <div class="header-left-group">
+        <a class="brand-mark" href="#top" aria-label="YETO ABERASTURI Home">
+          <span class="keycap-grid" aria-hidden="true">
+            <span class="keycap">Y</span>
+            <span class="keycap">E</span>
+            <span class="keycap">T</span>
+            <span class="keycap">O</span>
+            <span class="keycap is-blue">A</span>
+            <span class="keycap is-red"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="8 7 17 7 17 16"/></svg></span>
+          </span>
+          <span class="brand-type-lockup">
+            <span class="brand-word">YETO</span>
+            <span class="brand-surname">ABERASTURI</span>
+          </span>
+        </a>
+
+        <!-- Inline Animated 5-Second Random Bible Verse Pill -->
+        <div class="verse-ribbon is-inline" id="verse-ribbon" title="Click for a new verse · Hover to pause">
+          <span class="verse-star" aria-hidden="true">✦</span>
+          <div class="verse-viewport" aria-live="polite">
+            <div class="verse-track" id="verse-track">
+              <span class="verse-text" id="verse-text">“I can do all things through Christ who strengthens me.”</span>
+              <span class="verse-ref" id="verse-ref">PHIL 4:13</span>
+            </div>
+          </div>
+        </div>
+      </div>
 
       <nav class="site-nav" aria-label="Primary navigation">
         <ul class="nav-list">
@@ -348,6 +356,7 @@
 
             <div class="dos-screen" id="dos-screen">
               <div class="dos-scanlines" aria-hidden="true"></div>
+              <div class="dos-crt-sweep" id="dos-crt-sweep" aria-hidden="true"></div>
               <div class="dos-output" id="dos-output" aria-live="polite"></div>
 
               <form class="dos-input-row" id="dos-form" autocomplete="off">
@@ -364,13 +373,23 @@
               </form>
             </div>
 
-            <!-- Live Real-Time Coding Motion Graphics & Telemetry Visualizer -->
+            <!-- Live Era-Adaptive Career Telemetry Visualizer -->
             <div class="dos-viz-deck" aria-hidden="true">
               <div class="dos-viz-header">
-                <span>LIVE COMPILER WAVEFORM</span>
-                <span id="dos-viz-metric">BUILD PULSE · 60 FPS</span>
+                <span id="dos-viz-mode">ERA SIGNAL // 5-BRAND SYNC</span>
+                <span id="dos-viz-metric">HESREAL · 60 FPS</span>
               </div>
               <canvas id="dos-viz-canvas" class="dos-viz-canvas"></canvas>
+            </div>
+
+            <!-- #5 Clickable 6-Segment Live Act Scrubber Bar -->
+            <div class="dos-scrubber" id="dos-scrubber" role="tablist" aria-label="Jump to Career Terminal Act">
+              <button type="button" class="dos-seg is-active" data-act-idx="0" title="Act 1: HESREAL 5-Brand"><span>01</span></button>
+              <button type="button" class="dos-seg" data-act-idx="1" title="Act 2: Cebu Airport SAP"><span>02</span></button>
+              <button type="button" class="dos-seg" data-act-idx="2" title="Act 3: Hosaku Venture"><span>03</span></button>
+              <button type="button" class="dos-seg" data-act-idx="3" title="Act 4: PHILAM Life AIA"><span>04</span></button>
+              <button type="button" class="dos-seg" data-act-idx="4" title="Act 5: 1999–2008 Roots"><span>05</span></button>
+              <button type="button" class="dos-seg" data-act-idx="5" title="Act 6: USC Psychology"><span>06</span></button>
             </div>
 
             <div class="dos-quickbar" aria-label="Quick career terminal commands">
@@ -517,6 +536,33 @@
                 <button class="btn-hud btn-ghost" type="button" data-project-id="handyplay-app">
                   Inspect Specs
                 </button>
+                <button class="btn-hud btn-ghost" type="button" id="toggle-wireframe-curtain">
+                  ⬡ Design ↔ Code Curtain
+                </button>
+              </div>
+
+              <!-- #3 Interactive Design-to-Code Split Curtain (Compact Toggleable Bar) -->
+              <div class="wireframe-curtain-box" id="wireframe-curtain-box" hidden>
+                <div class="wc-stage" id="wc-stage">
+                  <div class="wc-layer wc-rendered">
+                    <span class="wc-badge is-live">FINAL UI · HANDYPLAY</span>
+                    <div class="wc-ui-mock">
+                      <strong>TherapyOS Dashboard</strong>
+                      <div class="wc-ui-bars"><span></span><span></span><span></span></div>
+                      <p>React 19 · TypeScript · Supabase · Live Clinical Portal</p>
+                    </div>
+                  </div>
+                  <div class="wc-layer wc-wireframe" id="wc-wireframe">
+                    <span class="wc-badge">BLUEPRINT WIREFRAME</span>
+                    <div class="wc-wire-mock">
+                      <div class="wc-w-box"></div>
+                      <div class="wc-w-grid"><i></i><i></i><i></i></div>
+                      <div class="wc-w-line"></div>
+                    </div>
+                  </div>
+                  <div class="wc-divider" id="wc-divider" style="left: 50%"><span>⇄</span></div>
+                  <input type="range" min="8" max="92" value="50" class="wc-range" id="wc-range" aria-label="Drag Design to Code Split Curtain" />
+                </div>
               </div>
             </div>
           </article>
@@ -542,6 +588,34 @@
 
           <div class="facecard-grid" id="facecard-grid">
             <!-- Compact logo facecards rendered from app.js -->
+          </div>
+        </div>
+
+        <!-- #2 Live Brand Identity Color Lab Playground -->
+        <div class="brand-lab-card" id="brand-lab">
+          <div class="brand-lab-head">
+            <div>
+              <span class="mono-blue">INTERACTIVE PLAYGROUND // BRAND COLOR LAB</span>
+              <h3 class="brand-lab-title">Test a Brand Direction Live</h3>
+            </div>
+            <div class="brand-lab-presets" id="brand-lab-presets">
+              <button type="button" class="lab-preset is-active" data-vibe="industrial">Bold Industrial</button>
+              <button type="button" class="lab-preset" data-vibe="biotech">Clean Biotech</button>
+              <button type="button" class="lab-preset" data-vibe="tech">Tech Startup</button>
+              <button type="button" class="lab-preset" data-vibe="luxury">Luxury Minimal</button>
+            </div>
+          </div>
+
+          <div class="brand-lab-stage" id="brand-lab-stage">
+            <div class="lab-preview-card" id="lab-preview-card">
+              <span class="lab-preview-tag" id="lab-preview-tag">DIRECTION 01 // INDUSTRIAL POWER</span>
+              <strong class="lab-preview-word" id="lab-preview-word">HEAVY PRECISION</strong>
+              <p class="lab-preview-desc" id="lab-preview-desc">High-contrast steel obsidian, safety crimson, and condensed display type built for logistics &amp; construction fleets.</p>
+              <div class="lab-swatches" id="lab-swatches"></div>
+            </div>
+            <button type="button" class="btn-hud btn-blue lab-cta-btn" id="lab-build-btn">
+              <span>Build This Vibe →</span>
+            </button>
           </div>
         </div>
       </div>
@@ -736,6 +810,9 @@
                 </a>
                 <button class="btn-hud btn-ghost" type="button" id="open-resume-btn">
                   <span>📄 1-Page Summary</span>
+                </button>
+                <button class="btn-hud btn-ghost" type="button" id="open-vip-btn">
+                  <span>✦ VIP Studio Pass</span>
                 </button>
                 <button class="btn-hud btn-ghost" type="button" id="download-vcard-btn">
                   <span>+ Save Contact (.vcf)</span>
@@ -1021,6 +1098,9 @@
             <button class="btn-hud btn-ghost btn-lg" type="button" id="copy-email-btn" data-email="yeto.aberasturi@gmail.com">
               Copy Email
             </button>
+            <button class="btn-hud btn-ghost btn-lg" type="button" id="copy-team-pitch-btn">
+              📋 Copy Team Pitch
+            </button>
           </div>
 
           <div class="contact-telemetry">
@@ -1177,6 +1257,7 @@
         <a href="#services" data-nav="services">Skills</a>
         <a href="#about" data-nav="about">About</a>
         <a href="#contact" data-nav="contact">Contact</a>
+        <span class="footer-explored-pill" id="footer-explored-pill">EXPLORED: 1/5</span>
         <button type="button" class="footer-btn-link" id="replay-intro-btn" title="Replay 15-Second Opening Animation">▶ Replay Intro</button>
         <button type="button" class="footer-btn-link" id="open-qr-btn" title="Share Portfolio & QR Code">Share / QR</button>
         <button type="button" class="footer-btn-link" id="open-brandkit-btn">Brand Kit</button>
@@ -1503,8 +1584,62 @@
   <!-- HUD Toast Notification Container -->
   <div class="hud-toast" id="hud-toast" role="status" aria-live="polite" hidden></div>
 
+  <!-- #5 3D Holographic VIP Studio Pass Modal -->
+  <dialog class="cmd-dialog" id="vip-pass-dialog" aria-label="YETO Studio VIP Holographic Pass">
+    <div class="cmd-shell">
+      <div class="cmd-input-wrap">
+        <span class="cmd-prefix">✦</span>
+        <strong class="modal-head-title">COLLECTIBLE STUDIO PASS #001 · MOVE POINTER TO SHINE</strong>
+        <button class="cmd-esc" type="button" id="vip-close">ESC</button>
+      </div>
+      <div class="vip-stage">
+        <div class="vip-card" id="vip-card">
+          <div class="vip-foil" aria-hidden="true"></div>
+          <div class="vip-top">
+            <span class="vip-serial">PASS // #001 · CEBU PH</span>
+            <span class="vip-chip">VERIFIED CREATOR</span>
+          </div>
+          <div class="vip-mid">
+            <img src="assets/yeto-profile.jpg" alt="Yeto Aberasturi" class="vip-avatar" />
+            <div>
+              <strong>JACINTO “YETO” ABERASTURI JR.</strong>
+              <span>Creative Director · Graphic Editor · Developer</span>
+            </div>
+          </div>
+          <div class="vip-foot">
+            <span>25+ YRS CRAFT · 5 BRANDS · HOSAKU CO-FOUNDER</span>
+            <strong>AKYAT ↗</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- #1 Floating YETO-AI Creative Brief Assistant -->
+  <button type="button" class="yeto-ai-fab" id="yeto-ai-fab" aria-expanded="false" aria-controls="yeto-ai-panel">
+    <span class="ai-fab-dot" aria-hidden="true"></span>
+    <span>✦ ASK YETO</span>
+  </button>
+
+  <aside class="yeto-ai-panel" id="yeto-ai-panel" aria-label="Yeto Interactive Brief Assistant" hidden>
+    <div class="ai-panel-head">
+      <strong>✦ YETO-OS BRIEF GUIDE</strong>
+      <button type="button" class="mtb-close" id="yeto-ai-close">✕</button>
+    </div>
+    <div class="ai-chat-log" id="yeto-ai-log">
+      <div class="ai-msg is-bot">Hi! Tap any topic below to explore Yeto's work, services, or timeline in 1 click.</div>
+    </div>
+    <div class="ai-quick-prompts" id="yeto-ai-prompts">
+      <button type="button" data-q="services">Services &amp; Skills</button>
+      <button type="button" data-q="handyplay">HandyPlay App</button>
+      <button type="button" data-q="hosaku">Hosaku Venture</button>
+      <button type="button" data-q="timeline">Turnaround Time</button>
+      <button type="button" data-q="hire">How to Hire</button>
+    </div>
+  </aside>
+
   <!-- Bundled Local GSAP 3 for instant zero-CDN iOS Safari animations -->
-  <script src="assets/gsap.min.js?v=20261225-6" defer></script>
-  <script src="app.js?v=20261225-6" defer></script>
+  <script src="assets/gsap.min.js?v=20261225-9" defer></script>
+  <script src="app.js?v=20261225-9" defer></script>
 </body>
 </html>
