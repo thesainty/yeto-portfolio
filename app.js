@@ -3750,7 +3750,7 @@ function initAboutLoadoutFeatures() {
         "TEL;TYPE=CELL:+639262233333",
         "EMAIL;TYPE=INTERNET:yeto.aberasturi@gmail.com",
         "ADR;TYPE=WORK:;;Cebu City;Cebu;;Philippines",
-        "URL:https://yeto-portfolio.netlify.app",
+        "URL:https://yetoaberasturi.com",
         "END:VCARD",
       ].join("\r\n");
 
@@ -4530,7 +4530,7 @@ function initSevenFinalFeatures() {
   document.getElementById("qr-close")?.addEventListener("click", () => qrDialog?.close());
   qrDialog?.addEventListener("click", (e) => { if (e.target === qrDialog) qrDialog.close(); });
   document.getElementById("qr-copy-url-btn")?.addEventListener("click", async () => {
-    const url = "https://yeto-portfolio.netlify.app";
+    const url = "https://yetoaberasturi.com";
     try { await navigator.clipboard.writeText(url); } catch { /* ignore */ }
     playHudBlip(880, 0.05);
     showHudToast("✓ PORTFOLIO URL COPIED");
@@ -4541,7 +4541,7 @@ function initSevenFinalFeatures() {
     const shareData = {
       title: "YETO ABERASTURI® — Creative Director & App Developer",
       text: "Check out Yeto Aberasturi's interactive Game-OS portfolio.",
-      url: "https://yeto-portfolio.netlify.app",
+      url: "https://yetoaberasturi.com",
     };
     if (navigator.share) {
       try {
@@ -5194,7 +5194,7 @@ function initSevenAddOns() {
   document.getElementById("copy-team-pitch-btn")?.addEventListener("click", async () => {
     const pitch = [
       'Jacinto "Yeto" Aberasturi Jr. — Creative Director, Graphic Designer & App Developer (Cebu City, PH)',
-      "• Portfolio: https://yeto-portfolio.netlify.app",
+      "• Portfolio: https://yetoaberasturi.com",
       "• Featured Live App: https://handyplaytherapy.com",
       "• Direct: yeto.aberasturi@gmail.com | 0926-22-33333",
     ].join("\n");
