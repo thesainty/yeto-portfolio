@@ -59,7 +59,7 @@
     href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,700;0,900;1,800;1,900&family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css?v=20261227-11" />
+  <link rel="stylesheet" href="styles.css?v=20261227-28" />
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -196,6 +196,13 @@
       </nav>
 
       <div class="header-actions">
+        <!-- Compact Inline Player Callsign + Live Unique-IP Counter Capsule -->
+        <div class="header-visitor-capsule" aria-label="Player Callsign and Unique Visitors">
+          <button type="button" class="hvc-player" id="footer-player-pill" title="Click to set or change your callsign">👤 GUEST</button>
+          <span class="hvc-sep" aria-hidden="true"></span>
+          <span class="hvc-count" id="footer-visitor-pill" title="Real unique-IP visitor counter">👁 —</span>
+        </div>
+
         <div class="theme-switcher" role="group" aria-label="Switch HUD accent theme">
           <button class="theme-dot is-active" type="button" data-theme="blue" title="Cyber Blue HUD" aria-label="Cyber Blue theme"></button>
           <button class="theme-dot" type="button" data-theme="emerald" title="Matrix Emerald HUD" aria-label="Matrix Emerald theme"></button>
@@ -296,6 +303,62 @@
 
       <div class="container hero-stage">
         <div class="hero-copy">
+          <!-- Interactive Visitor Command Hub (Time-of-Day Greeting, Role, Reactions, Vibe, XP, Match-Maker, VIP Pass, WPM) -->
+          <div class="hero-visitor-banner gsap-hero" id="hero-visitor-banner">
+            <div class="hvb-top-row">
+              <div class="hvb-id-group">
+                <span class="hvb-dot" aria-hidden="true"></span>
+                <span class="hvb-text" id="hero-visitor-text">GOOD DAY, <strong>GUEST</strong></span>
+                <span class="hvb-role-tag" id="hvb-role-tag" hidden>👋 EXPLORING</span>
+                <span class="hvb-delta-tag" id="hvb-delta-tag" title="Time difference between you and Yeto in Cebu">CEBU · LIVE</span>
+                <span class="hvb-wpm-tag" id="hvb-wpm-tag" hidden title="Your Terminal Typing Challenge best score">⚡ 0 WPM</span>
+              </div>
+              <div class="hvb-util-group">
+                <button type="button" class="hvb-egg-btn" id="hvb-egg-btn" title="100 Hidden Easter Eggs! Click for clues & tracker">🥚 <span id="hvb-egg-count">0/100</span> EGGS</button>
+                <button type="button" class="hvb-xp-btn" id="hvb-xp-btn" aria-expanded="false" title="View your Visitor Achievements & XP">🏆 <span id="hvb-xp-count">0/6</span> XP</button>
+                <button type="button" class="hvb-edit-btn" id="hero-edit-name-btn" title="Edit your callsign & role" aria-label="Edit your callsign and role">✎</button>
+              </div>
+            </div>
+
+            <div class="hvb-action-row">
+              <div class="hvb-reactions" role="group" aria-label="Send a live reaction">
+                <button type="button" class="hvb-react-btn" data-react="fire" title="Drop Fire">🔥<span>Fire</span></button>
+                <button type="button" class="hvb-react-btn" data-react="respect" title="Show Respect">👏<span>Respect</span></button>
+                <button type="button" class="hvb-react-btn" data-react="collab" title="Let's Collab">🤝<span>Collab</span></button>
+                <button type="button" class="hvb-react-btn" data-react="coffee" title="Cebu Coffee">☕<span>Coffee</span></button>
+              </div>
+
+              <div class="hvb-tools">
+                <button type="button" class="hvb-tool-btn is-accent" id="hvb-matchmaker-btn" title="3-click interactive mission blueprint">✦ Match-Maker</button>
+                <button type="button" class="hvb-tool-btn" id="hvb-pass-btn" title="View & download your custom VIP Pass PNG">◈ My Pass</button>
+                <div class="hvb-vibe-dots" role="group" aria-label="Pick your session vibe">
+                  <button type="button" class="vibe-dot is-blue" data-vibe="blue" title="Neon Cobalt" aria-label="Neon Cobalt theme"></button>
+                  <button type="button" class="vibe-dot is-emerald" data-vibe="emerald" title="Bio-Lab Emerald" aria-label="Bio-Lab Emerald theme"></button>
+                  <button type="button" class="vibe-dot is-crimson" data-vibe="crimson" title="Crimson Arcade" aria-label="Crimson Arcade theme"></button>
+                  <button type="button" class="vibe-dot is-gold" data-vibe="gold" title="Stealth Gold" aria-label="Stealth Gold theme"></button>
+                </div>
+              </div>
+            </div>
+
+            <div class="hvb-role-tip" id="hvb-role-tip" hidden></div>
+
+            <!-- Expandable Visitor XP Achievement Drawer -->
+            <div class="hvb-xp-drawer" id="hvb-xp-drawer" hidden>
+              <div class="hvb-xp-bar-wrap">
+                <span class="hvb-xp-rank" id="hvb-xp-rank">RANK: ROOKIE VISITOR</span>
+                <div class="hvb-xp-track"><div class="hvb-xp-fill" id="hvb-xp-fill" style="width: 0%"></div></div>
+              </div>
+              <div class="hvb-xp-grid" id="hvb-xp-grid">
+                <span class="xp-chip" data-xp="react">🔥 Dropped Reaction</span>
+                <span class="xp-chip" data-xp="work">🎨 Inspected Work</span>
+                <span class="xp-chip" data-xp="hosaku">🧪 Inoculated Soil</span>
+                <span class="xp-chip" data-xp="typing">🎮 Speed Typed</span>
+                <span class="xp-chip" data-xp="match">✦ Ran Match-Maker</span>
+                <span class="xp-chip" data-xp="guestbook">✍ Signed Wall</span>
+              </div>
+            </div>
+          </div>
+
           <div class="hero-kicker gsap-hero">
             <span class="mono-tag">PLAYER 01</span>
             <span class="kicker-sep">//</span>
@@ -361,77 +424,61 @@
               <span class="hud-stat-key">YRS EXPERIENCE</span>
             </div>
             <div class="hud-stat">
-              <span class="hud-stat-val">LVL 99</span>
+              <span class="hud-stat-val">LVL 77</span>
               <span class="hud-stat-key">META + CODE</span>
             </div>
           </div>
         </div>
 
         <div class="hero-visual gsap-hero-visual">
-          <div class="dos-terminal" id="dos-terminal" aria-label="Interactive 2-minute looping MS-DOS coding session">
+          <div class="dos-terminal is-win-cmd" id="dos-terminal" aria-label="Interactive Windows Command Prompt YETO-OS">
             <div class="dos-titlebar">
               <div class="dos-title-left">
-                <span class="dos-dot red" aria-hidden="true"></span>
-                <span class="dos-dot blue" aria-hidden="true"></span>
-                <span class="dos-dot green" aria-hidden="true"></span>
-                <span class="dos-title">C:\YETO\CAREER.EXE — LIVE 2M EXPERIENCE LOG</span>
+                <span class="cmd-win-icon" aria-hidden="true">C:\</span>
+                <span class="dos-title">Command Prompt — C:\YETO\CAREER.EXE</span>
               </div>
               <div class="dos-controls">
                 <button class="dos-ctrl-btn" id="dos-toggle" type="button" title="Pause or resume animation">
-                  ⏸ PAUSE
+                  ⏸
                 </button>
                 <button class="dos-ctrl-btn" id="dos-replay" type="button" title="Restart 2-minute loop">
-                  ↻ RESTART
+                  ↻
                 </button>
+                <span class="cmd-win-btns" aria-hidden="true">
+                  <span>&#x2014;</span>
+                  <span>&#x25A1;</span>
+                  <span class="is-close">&#x2715;</span>
+                </span>
               </div>
             </div>
 
             <div class="dos-screen" id="dos-screen">
-              <div class="dos-scanlines" aria-hidden="true"></div>
-              <div class="dos-crt-sweep" id="dos-crt-sweep" aria-hidden="true"></div>
+              <div class="cmd-win-banner" aria-hidden="true">YETO-OS [Version 10.0.77.2026]&#10;(c) Jacinto &ldquo;Yeto&rdquo; Aberasturi Jr. · AKYAT GROUP. All rights reserved.&#10;[EXPLORE GATE] 3 free commands — visit WORK, SKILLS, ABOUT &amp; CONTACT to unlock unlimited play!</div>
               <div class="dos-output" id="dos-output" aria-live="polite"></div>
 
               <form class="dos-input-row" id="dos-form" autocomplete="off">
-                <label class="dos-prompt-label" for="dos-input">C:\YETO&gt;</label>
+                <label class="dos-prompt-label" for="dos-input">C:\Users\Yeto&gt;</label>
                 <input
                   id="dos-input"
                   class="dos-input"
                   type="text"
                   spellcheck="false"
-                  placeholder="Type a command or tap a chip below..."
-                  aria-label="Interactive MS-DOS terminal command input"
+                  placeholder="Type a command (try 'cmds', 'battle', 'slots')..."
+                  aria-label="Interactive Windows Command Prompt input"
                 />
                 <span class="dos-cursor" aria-hidden="true"></span>
               </form>
             </div>
 
-            <!-- Live Era-Adaptive Career Telemetry Visualizer -->
-            <div class="dos-viz-deck" aria-hidden="true">
-              <div class="dos-viz-header">
-                <span id="dos-viz-mode">ERA SIGNAL // 5-BRAND SYNC</span>
-                <span id="dos-viz-metric">HESREAL · 60 FPS</span>
-              </div>
-              <canvas id="dos-viz-canvas" class="dos-viz-canvas"></canvas>
-            </div>
-
-            <!-- #5 Clickable 6-Segment Live Act Scrubber Bar -->
-            <div class="dos-scrubber" id="dos-scrubber" role="tablist" aria-label="Jump to Career Terminal Act">
-              <button type="button" class="dos-seg is-active" data-act-idx="0" title="Act 1: HESREAL 5-Brand"><span>01</span></button>
-              <button type="button" class="dos-seg" data-act-idx="1" title="Act 2: Cebu Airport SAP"><span>02</span></button>
-              <button type="button" class="dos-seg" data-act-idx="2" title="Act 3: Hosaku Venture"><span>03</span></button>
-              <button type="button" class="dos-seg" data-act-idx="3" title="Act 4: PHILAM Life AIA"><span>04</span></button>
-              <button type="button" class="dos-seg" data-act-idx="4" title="Act 5: 1999–2008 Roots"><span>05</span></button>
-              <button type="button" class="dos-seg" data-act-idx="5" title="Act 6: USC Psychology"><span>06</span></button>
-            </div>
-
-            <div class="dos-quickbar" aria-label="Quick career terminal commands">
-              <button type="button" class="dos-chip" data-cmd="help">help</button>
-              <button type="button" class="dos-chip" data-cmd="hesreal">hesreal</button>
-              <button type="button" class="dos-chip" data-cmd="sap">sap</button>
-              <button type="button" class="dos-chip" data-cmd="hosaku">hosaku</button>
-              <button type="button" class="dos-chip" data-cmd="philam">philam</button>
-              <button type="button" class="dos-chip" data-cmd="earlier">1999-2008</button>
-              <button type="button" class="dos-chip" data-cmd="contact">contact</button>
+            <div class="dos-quickbar" aria-label="Quick interactive terminal commands">
+              <button type="button" class="dos-chip" data-cmd="cmds">✦ cmds</button>
+              <button type="button" class="dos-chip" data-cmd="who are you?">who are you?</button>
+              <button type="button" class="dos-chip" data-cmd="battle">🐉 battle</button>
+              <button type="button" class="dos-chip" data-cmd="slots">🎰 slots</button>
+              <button type="button" class="dos-chip" data-cmd="guess">🎯 guess</button>
+              <button type="button" class="dos-chip" data-cmd="eggs">🥚 eggs</button>
+              <button type="button" class="dos-chip" data-cmd="work">work →</button>
+              <button type="button" class="dos-chip" data-cmd="contact">contact →</button>
             </div>
 
             <div class="dos-statusbar">
@@ -615,7 +662,14 @@
               <button class="filter-pill is-active" type="button" role="tab" aria-selected="true" data-filter="all">All (6)</button>
               <button class="filter-pill" type="button" role="tab" aria-selected="false" data-filter="branding">Brand Systems</button>
               <button class="filter-pill" type="button" role="tab" aria-selected="false" data-filter="digital">Digital Campaigns</button>
+              <button class="filter-pill is-gallery-btn" type="button" id="open-gallery-btn">◈ Gallery Mode</button>
             </div>
+          </div>
+
+          <!-- #4 Shortlist Bar (appears when visitor stars 1+ facecards) -->
+          <div class="shortlist-bar" id="shortlist-bar" hidden>
+            <span class="shortlist-text" id="shortlist-text">★ 0 Shortlisted</span>
+            <button type="button" class="btn-hud btn-blue btn-sm" id="shortlist-send-btn">Send Shortlist to Contact →</button>
           </div>
 
           <div class="facecard-grid" id="facecard-grid">
@@ -635,6 +689,7 @@
               <button type="button" class="lab-preset" data-vibe="biotech">Clean Biotech</button>
               <button type="button" class="lab-preset" data-vibe="tech">Tech Startup</button>
               <button type="button" class="lab-preset" data-vibe="luxury">Luxury Minimal</button>
+              <button type="button" class="lab-preset is-raw-toggle" id="lab-raw-toggle" aria-pressed="false">⇄ Compare Raw Idea</button>
             </div>
           </div>
 
@@ -695,19 +750,92 @@
           </aside>
         </div>
 
-        <div class="loadout-dock gsap-reveal" id="loadout-dock">
-          <div class="loadout-dock-left">
-            <div class="loadout-dock-meta">
-              <span class="mono-blue">ACTIVE MISSION LOADOUT (<span id="loadout-count">0</span>/6)</span>
-              <span class="loadout-est" id="loadout-est">EST. TIMELINE: SPRINT (3–5 DAYS)</span>
+        <!-- Unified Mission Launch Control Console (Kinetic Chevron Conveyor + Active Loadout) -->
+        <div class="launch-console" id="process-pipeline">
+          <div class="lc-laser-rail" aria-hidden="true"><span></span></div>
+
+          <div class="lc-head">
+            <div class="lc-head-left">
+              <span class="mono-blue">STUDIO WORKFLOW // 4-STAGE LAUNCH PIPELINE</span>
+              <span class="lc-live-dot" aria-hidden="true"></span>
             </div>
-            <div class="loadout-chips" id="loadout-chips">
-              <span class="loadout-empty">Click any skill node and hit “+ Equip Skill” to build your custom project brief.</span>
+            <span class="pp-readout" id="pp-readout">01 DISCOVER — Brand audit, audience psychology &amp; clear project roadmap.</span>
+          </div>
+
+          <div class="chevron-conveyor" role="tablist" aria-label="4-step studio pipeline">
+            <button type="button" class="chev-step is-active" data-step="0" role="tab" aria-selected="true">
+              <span class="chev-wm" aria-hidden="true">01</span>
+              <span class="chev-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              </span>
+              <div class="chev-copy">
+                <strong>01 · Discover</strong>
+                <span>Audit &amp; Psych</span>
+              </div>
+            </button>
+
+            <button type="button" class="chev-step" data-step="1" role="tab" aria-selected="false">
+              <span class="chev-wm" aria-hidden="true">02</span>
+              <span class="chev-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/></svg>
+              </span>
+              <div class="chev-copy">
+                <strong>02 · Design</strong>
+                <span>Brand &amp; UI</span>
+              </div>
+            </button>
+
+            <button type="button" class="chev-step" data-step="2" role="tab" aria-selected="false">
+              <span class="chev-wm" aria-hidden="true">03</span>
+              <span class="chev-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+              </span>
+              <div class="chev-copy">
+                <strong>03 · Build</strong>
+                <span>Code &amp; Motion</span>
+              </div>
+            </button>
+
+            <button type="button" class="chev-step" data-step="3" role="tab" aria-selected="false">
+              <span class="chev-wm" aria-hidden="true">04</span>
+              <span class="chev-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 2L11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              </span>
+              <div class="chev-copy">
+                <strong>04 · Launch</strong>
+                <span>Domain &amp; SSL</span>
+              </div>
+            </button>
+          </div>
+
+          <!-- Interactive Stage Action Bar (Every Mission Stage has a live visitor action!) -->
+          <div class="lc-stage-action-bar" id="lc-stage-action-bar">
+            <div class="lc-sab-left">
+              <span class="lc-sab-badge" id="lc-sab-progress">STAGES TESTED: 0/4</span>
+              <span class="lc-sab-hint" id="lc-sab-hint">Tap to run a live check on Stage 01 · Discover</span>
+            </div>
+            <div class="lc-sab-btns">
+              <button type="button" class="btn-hud btn-sm btn-ghost" id="lc-simulate-stage-btn">⚡ Simulate 01 · Discover</button>
+              <button type="button" class="btn-hud btn-sm btn-blue" id="lc-lock-stage-btn">Lock into Brief →</button>
             </div>
           </div>
-          <button class="btn-hud btn-red" id="deploy-loadout-btn" type="button">
-            <span>Send Loadout to Contact →</span>
-          </button>
+
+          <div class="lc-divider" aria-hidden="true"></div>
+
+          <div class="loadout-dock is-merged" id="loadout-dock">
+            <div class="loadout-dock-left">
+              <div class="loadout-dock-meta">
+                <span class="mono-blue">ACTIVE MISSION LOADOUT (<span id="loadout-count">0</span>/6)</span>
+                <span class="loadout-est" id="loadout-est">EST. TIMELINE: SPRINT (3–5 DAYS)</span>
+              </div>
+              <div class="loadout-chips" id="loadout-chips">
+                <span class="loadout-empty">Spin the 3D Revolver and hit “+ Equip Skill” to build your custom project brief.</span>
+              </div>
+            </div>
+            <button class="btn-hud btn-red" id="deploy-loadout-btn" type="button">
+              <span>Send Loadout to Contact →</span>
+            </button>
+          </div>
         </div>
 
         <!-- #3 Interactive Project Scope & Timeline Estimator -->
@@ -798,14 +926,14 @@
           <!-- Right Editorial Stack: Bio + Stance Switcher + Radar + Education -->
           <div class="loadout-right-stack">
             <div class="hud-panel panel-bio-main gsap-reveal">
-              <!-- 3D Holographic Atomic Gyroscope Core (Click 3x for Overdrive!) -->
-              <div class="studio-seal is-gyro" id="studio-seal" title="LVL 99 Studio Core · Click 3x for Overdrive!">
+              <!-- 3D Holographic Atomic Gyroscope Core (LVL 77 · Click 3x for Overdrive!) -->
+              <div class="studio-seal is-gyro" id="studio-seal" title="LVL 77 Studio Core · Hover to recount · Click 3x for Overdrive!">
                 <span class="gyro-ring r1" aria-hidden="true"><i></i></span>
                 <span class="gyro-ring r2" aria-hidden="true"><i></i></span>
                 <span class="gyro-ring r3" aria-hidden="true"><i></i></span>
                 <span class="gyro-core">
                   <em>LVL</em>
-                  <strong>99</strong>
+                  <strong id="gyro-lvl-val">77</strong>
                 </span>
               </div>
 
@@ -843,6 +971,9 @@
                 </button>
                 <button class="btn-hud btn-ghost" type="button" id="open-vip-btn">
                   <span>✦ VIP Studio Pass</span>
+                </button>
+                <button class="btn-hud btn-ghost" type="button" id="download-bio-pack-btn">
+                  <span>📦 Bio + Contact Pack</span>
                 </button>
                 <button class="btn-hud btn-ghost" type="button" id="download-vcard-btn">
                   <span>+ Save Contact (.vcf)</span>
@@ -1072,7 +1203,7 @@
             <span class="eyebrow-bar" aria-hidden="true"></span>
           </div>
           <h2 class="contact-headline" id="contact-title">
-            READY TO<br />PLAYER UP<span class="red-dot">?</span>
+            READY TO<br />PLAYER UP<span id="contact-visitor-name"></span><span class="red-dot">?</span>
           </h2>
           <p class="contact-copy">
             Need a bold brand identity, high-converting digital campaigns, or a custom web application built and deployed? Lock your signal and transmit directly.
@@ -1114,7 +1245,7 @@
           <div class="mobile-speed-dial" aria-label="Quick contact actions">
             <a class="msd-btn" href="tel:+639262233333">📞 Call</a>
             <a class="msd-btn" href="mailto:yeto.aberasturi@gmail.com">✉ Email</a>
-            <button type="button" class="msd-btn" id="msd-vcard-btn">🪪 Save .vcf</button>
+            <button type="button" class="msd-btn" id="msd-vcard-btn">◈ Save .vcf</button>
             <button type="button" class="msd-btn" id="msd-qr-btn">◈ Share QR</button>
           </div>
 
@@ -1168,6 +1299,13 @@
             <span class="uplink-dot" id="uplink-dot" aria-hidden="true"></span>
             <span class="uplink-readout" id="uplink-readout">UPLINK: STANDBY · ENTER BRIEF TO LOCK SIGNAL</span>
             <span class="uplink-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          </div>
+
+          <!-- #7 Live Availability Slots Strip -->
+          <div class="avail-slots-strip" aria-label="Booking availability">
+            <span class="avail-pill is-hot"><i aria-hidden="true"></i>THIS WEEK: 1 SLOT OPEN</span>
+            <span class="avail-pill">NEXT WEEK: AVAILABLE</span>
+            <span class="avail-pill">CEBU · REMOTE GLOBAL</span>
           </div>
 
           <!-- 3-Stage Live Mission Lock Indicator -->
@@ -1252,6 +1390,88 @@
           </form>
         </div>
       </div>
+
+      <!-- Player 2 Interactive Visitor Lounge: Premium Review Console + Live Shoutout Wall -->
+      <div class="container visitor-lounge-wrap">
+        <div class="hud-panel visitor-lounge-card">
+          <div class="vl-col vl-rater-col vl-subcard">
+            <div class="vl-head">
+              <span class="mono-blue">PLAYER 2 REVIEW CONSOLE</span>
+              <span class="vl-badge" id="vl-rater-badge">TAP TO RATE</span>
+            </div>
+
+            <div class="vl-score-row">
+              <div class="vl-score-num">
+                <strong id="vl-score-big">—</strong>
+                <span>/ 5.0</span>
+              </div>
+              <div class="vl-score-meta">
+                <h3 class="vl-title">Rate your experience<span id="vl-rater-name"></span></h3>
+                <div class="star-rater" id="star-rater" role="radiogroup" aria-label="Rate Yeto's portfolio from 1 to 5 stars">
+                  <button type="button" class="star-btn" data-star="1" aria-label="1 star">★</button>
+                  <button type="button" class="star-btn" data-star="2" aria-label="2 stars">★</button>
+                  <button type="button" class="star-btn" data-star="3" aria-label="3 stars">★</button>
+                  <button type="button" class="star-btn" data-star="4" aria-label="4 stars">★</button>
+                  <button type="button" class="star-btn" data-star="5" aria-label="5 stars">★</button>
+                </div>
+              </div>
+            </div>
+
+            <p class="vl-rater-reply" id="vl-rater-reply">Tap a star — YETO-OS reacts live to your score!</p>
+
+            <div class="vl-tags-wrap" aria-label="Quick feedback tags">
+              <button type="button" class="vl-tag-chip" data-tag="Clean Design">🔥 Clean Design</button>
+              <button type="button" class="vl-tag-chip" data-tag="Smooth Motion">⚡ Smooth Motion</button>
+              <button type="button" class="vl-tag-chip" data-tag="Creative OS">🧠 Creative OS</button>
+              <button type="button" class="vl-tag-chip" data-tag="Fun Easter Eggs">🥚 Fun Easter Eggs</button>
+            </div>
+
+            <div class="vl-quick-links">
+              <button type="button" class="btn-hud btn-sm btn-ghost" id="vl-open-matchmaker">✦ Run 3-Click Match-Maker</button>
+              <button type="button" class="btn-hud btn-sm btn-ghost" id="vl-open-pass">◈ Download My VIP Pass</button>
+            </div>
+          </div>
+
+          <div class="vl-col vl-guestbook-col vl-subcard">
+            <div class="vl-head">
+              <span class="mono-blue">LIVE VISITOR SHOUTOUT WALL</span>
+              <div class="vl-head-badges">
+                <span class="vl-badge" id="gb-count-badge">0 NOTES</span>
+                <span class="vl-badge is-live" id="gb-mode-badge">● LIVE WALL</span>
+              </div>
+            </div>
+
+            <form class="gb-form" id="gb-form">
+              <input
+                type="text"
+                id="gb-input"
+                class="gb-input"
+                maxlength="120"
+                placeholder="Write a quick review or shoutout for Yeto..."
+                aria-label="Leave a visitor shoutout"
+                required
+              />
+              <button type="submit" class="btn-hud btn-blue btn-sm" id="gb-submit-btn">Post ↗</button>
+            </form>
+
+            <div class="gb-quick-chips" aria-label="1-click shoutout ideas">
+              <button type="button" class="gb-quick-chip" data-quick="Cleanest interactive portfolio I've seen! 🔥">🔥 Cleanest portfolio!</button>
+              <button type="button" class="gb-quick-chip" data-quick="Loved hunting the hidden Easter eggs! 🥚">🥚 Loved the Easter eggs!</button>
+              <button type="button" class="gb-quick-chip" data-quick="Impressed by the craft &amp; motion — let's collab! 🤝">🤝 Let's collab!</button>
+            </div>
+
+            <div class="gb-feed" id="gb-feed" aria-live="polite">
+              <div class="gb-empty-card">
+                <span class="gb-empty-icon">✦</span>
+                <div>
+                  <strong>First-Mover Spot Open</strong>
+                  <p>Drop a 1-line note above (or tap a quick-fill chip) to appear on Yeto's live visitor wall!</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -1264,8 +1484,8 @@
           <span class="footer-copy">© <span id="year"></span> Cebu City, PH</span>
         </div>
 
-        <!-- AKYAT Brand Lockup below YETO ABERASTURI -->
-        <div class="akyat-footer-lockup" aria-label="AKYAT — Design, Code, Multi-Sector. Together, We Rise.">
+        <!-- AKYAT GROUP Brand Lockup below YETO ABERASTURI -->
+        <div class="akyat-footer-lockup" aria-label="AKYAT GROUP — Design, Code, Multi-Sector. Together, We Rise.">
           <div class="akyat-tray" aria-hidden="true">
             <span class="ak-cap">A</span>
             <span class="ak-cap">K</span>
@@ -1275,7 +1495,7 @@
             <span class="ak-cap is-orange">↗</span>
           </div>
           <div class="akyat-type">
-            <span class="akyat-word">AKYAT</span>
+            <span class="akyat-word">AKYAT <span class="akyat-group-sub">GROUP</span></span>
             <span class="akyat-sub">DESIGN · CODE · MULTI-SECTOR</span>
             <span class="akyat-motto"><i aria-hidden="true"></i>TOGETHER, WE RISE</span>
           </div>
@@ -1290,6 +1510,7 @@
         <span class="footer-explored-pill" id="footer-explored-pill">EXPLORED: 1/5</span>
         <button type="button" class="footer-btn-link" id="replay-intro-btn" title="Replay 15-Second Opening Animation">▶ Replay Intro</button>
         <button type="button" class="footer-btn-link" id="open-qr-btn" title="Share Portfolio & QR Code">Share / QR</button>
+        <button type="button" class="footer-btn-link" id="open-settings-btn" title="Customize HUD Settings">⚙ Settings</button>
         <button type="button" class="footer-btn-link" id="open-brandkit-btn">Brand Kit</button>
         <button type="button" class="footer-btn-link" id="open-shortcuts-btn" title="Keyboard Controls (?)">Controls (?)</button>
       </div>
@@ -1627,20 +1848,28 @@
         <div class="vip-card" id="vip-card">
           <div class="vip-foil" aria-hidden="true"></div>
           <div class="vip-top">
-            <span class="vip-serial">PASS // #001 · CEBU PH</span>
-            <span class="vip-chip">VERIFIED CREATOR</span>
+            <span class="vip-serial" id="vip-pass-serial">YETO-OS // PASS #0001</span>
+            <span class="vip-chip" id="vip-pass-guest">OFFICIAL VIP</span>
           </div>
-          <div class="vip-mid">
-            <img src="assets/yeto-profile.jpg" alt="Yeto Aberasturi" class="vip-avatar" />
-            <div>
-              <strong>JACINTO “YETO” ABERASTURI JR.</strong>
-              <span>Creative Director · Graphic Editor · Developer</span>
+          <div class="vip-holder-stage">
+            <span class="vip-holder-eyebrow">ISSUED TO PLAYER 2</span>
+            <strong class="vip-holder-name" id="vip-pass-holder">VIP GUEST</strong>
+            <span class="vip-holder-sub" id="vip-pass-meta">👋 EXPLORING · XP 0/6 · ROOKIE VISITOR</span>
+          </div>
+          <div class="vip-foot vip-issuer-foot">
+            <div class="vip-issuer">
+              <img src="assets/yeto-profile.jpg" alt="Yeto Aberasturi" class="vip-issuer-avatar" />
+              <div class="vip-issuer-text">
+                <strong>ISSUED BY YETO ABERASTURI</strong>
+                <span>yetoaberasturi.com · Cebu City, PH</span>
+              </div>
             </div>
+            <strong>AKYAT GROUP ↗</strong>
           </div>
-          <div class="vip-foot">
-            <span>25+ YRS CRAFT · 5 BRANDS · HOSAKU CO-FOUNDER</span>
-            <strong>AKYAT ↗</strong>
-          </div>
+        </div>
+        <div class="vip-actions">
+          <button type="button" class="btn-hud btn-blue btn-sm" id="vip-download-png-btn">⬇ Save My VIP Pass (PNG)</button>
+          <button type="button" class="btn-hud btn-ghost btn-sm" id="vip-edit-name-btn">✎ Customize Name / Role</button>
         </div>
       </div>
     </div>
@@ -1658,7 +1887,7 @@
       <button type="button" class="mtb-close" id="yeto-ai-close">✕</button>
     </div>
     <div class="ai-chat-log" id="yeto-ai-log">
-      <div class="ai-msg is-bot">Hi! Tap any topic below to explore Yeto's work, services, or timeline in 1 click.</div>
+      <div class="ai-msg is-bot" id="yeto-ai-greeting">Hi! Tap any topic below to explore Yeto's work, services, or timeline in 1 click.</div>
     </div>
     <div class="ai-quick-prompts" id="yeto-ai-prompts">
       <button type="button" data-q="services">Services &amp; Skills</button>
@@ -1669,8 +1898,233 @@
     </div>
   </aside>
 
+  <!-- #1 Full-Screen Brand Logo Lightbox Showcase -->
+  <dialog class="cmd-dialog gallery-dialog" id="gallery-dialog" aria-label="Brand Logo Lightbox Gallery">
+    <div class="cmd-shell">
+      <div class="cmd-input-wrap">
+        <span class="cmd-prefix">◈</span>
+        <strong class="modal-head-title" id="gallery-counter">BRAND GALLERY · 01 / 06</strong>
+        <button class="cmd-esc" type="button" id="gallery-close">ESC</button>
+      </div>
+      <div class="gallery-stage" id="gallery-stage"></div>
+      <div class="gallery-foot">
+        <button type="button" class="btn-hud btn-ghost btn-sm" id="gallery-prev">◀ Prev</button>
+        <button type="button" class="btn-hud btn-red btn-sm" id="gallery-inquire">Request Similar →</button>
+        <button type="button" class="btn-hud btn-ghost btn-sm" id="gallery-next">Next ▶</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- #5 HUD Experience Settings Modal -->
+  <dialog class="cmd-dialog" id="settings-dialog" aria-label="YETO-OS Experience Settings">
+    <div class="cmd-shell">
+      <div class="cmd-input-wrap">
+        <span class="cmd-prefix">⚙</span>
+        <strong class="modal-head-title">YETO-OS EXPERIENCE SETTINGS</strong>
+        <button class="cmd-esc" type="button" id="settings-close">ESC</button>
+      </div>
+      <div class="settings-body">
+        <div class="set-row">
+          <span class="mono-blue">MOTION SPEED</span>
+          <div class="set-pills" id="motion-speed-pills">
+            <button type="button" class="set-pill" data-speed="chill">Chill</button>
+            <button type="button" class="set-pill is-active" data-speed="normal">Normal</button>
+            <button type="button" class="set-pill" data-speed="hyper">Hyper</button>
+          </div>
+        </div>
+        <div class="set-row">
+          <span class="mono-blue">HUD ACCENT THEME</span>
+          <div class="set-pills" id="settings-theme-pills">
+            <button type="button" class="set-pill" data-set-theme="blue">Cyber Blue</button>
+            <button type="button" class="set-pill" data-set-theme="emerald">Emerald</button>
+            <button type="button" class="set-pill" data-set-theme="crimson">Crimson</button>
+          </div>
+        </div>
+        <div class="set-row">
+          <span class="mono-blue">QUICK ACTIONS</span>
+          <div class="set-pills">
+            <button type="button" class="set-pill" id="settings-replay-btn">▶ Replay 15s Intro</button>
+            <button type="button" class="set-pill" id="settings-sfx-btn">🔊 Cycle Audio</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Post-Intro Visitor Callsign Modal (Optional & Instant Skip) -->
+  <dialog class="cmd-dialog visitor-dialog" id="visitor-name-dialog" aria-label="Enter Your Name for a Personalized YETO-OS Session">
+    <form class="cmd-shell visitor-form" id="visitor-name-form">
+      <div class="cmd-input-wrap">
+        <span class="cmd-prefix">✦</span>
+        <strong class="modal-head-title">WELCOME TO YETO-OS // PLAYER CALLSIGN</strong>
+        <button class="cmd-esc" type="button" id="visitor-skip-x">SKIP</button>
+      </div>
+      <div class="visitor-body">
+        <p class="visitor-lead">What should I call you while you explore Yeto's portfolio?</p>
+        <input
+          type="text"
+          id="visitor-name-input"
+          class="visitor-input"
+          maxlength="24"
+          autocomplete="given-name"
+          placeholder="Enter your first name or callsign..."
+          aria-label="Your name or callsign"
+        />
+        <div class="visitor-role-wrap">
+          <span class="visitor-role-label">WHO ARE YOU HERE AS? (OPTIONAL)</span>
+          <div class="visitor-role-grid" id="visitor-role-grid" role="radiogroup" aria-label="Select your visitor role">
+            <button type="button" class="v-role-chip" data-role="Hiring / Recruiter">💼 Hiring</button>
+            <button type="button" class="v-role-chip" data-role="Founder / Client">🚀 Founder</button>
+            <button type="button" class="v-role-chip" data-role="Fellow Creative">🎨 Creative</button>
+            <button type="button" class="v-role-chip is-active" data-role="Explorer">👋 Exploring</button>
+          </div>
+        </div>
+        <div class="visitor-egg-brief">
+          <span class="veb-badge">🥚 100 HIDDEN EASTER EGGS INSIDE (20 PER TAB!)</span>
+          <p class="veb-desc">
+            Explore like a game! Click secret logos &amp; titles, try keyboard combos (<code>Shift+M</code>, <code>Shift+S</code>, or Konami Code), or type secret words into the <strong>MS-DOS Terminal</strong>. Tap <strong>🥚 0/100 EGGS</strong> anytime for clues!
+          </p>
+        </div>
+        <div class="visitor-actions">
+          <button type="submit" class="btn-hud btn-blue">Enter Deck →</button>
+          <button type="button" class="btn-hud btn-ghost" id="visitor-skip-btn">Browse as Guest</button>
+        </div>
+        <span class="visitor-note">Stored privately in your browser only · Personalizes your live YETO-OS session</span>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- 3-Click Interactive Mission Match-Maker Modal -->
+  <dialog class="cmd-dialog matchmaker-dialog" id="matchmaker-dialog" aria-label="What Should We Build Together Match-Maker">
+    <div class="cmd-shell">
+      <div class="cmd-input-wrap">
+        <span class="cmd-prefix">✦</span>
+        <strong class="modal-head-title" id="mm-head-title">MISSION MATCH-MAKER // 3-CLICK BLUEPRINT</strong>
+        <button class="cmd-esc" type="button" id="mm-close">ESC</button>
+      </div>
+      <div class="mm-body" id="mm-body">
+        <div class="mm-steps-bar">
+          <span class="mm-step-dot is-active" data-mm-dot="1">01 GOAL</span>
+          <span class="mm-step-dot" data-mm-dot="2">02 VIBE</span>
+          <span class="mm-step-dot" data-mm-dot="3">03 SPEED</span>
+        </div>
+
+        <div class="mm-step-pane is-active" data-mm-step="1">
+          <h4 class="mm-q">What's your primary mission, <span class="mm-visitor-name">friend</span>?</h4>
+          <div class="mm-opt-grid">
+            <button type="button" class="mm-opt" data-mm-key="goal" data-mm-val="Brand Identity"><strong>◆ Brand Identity</strong><span>Logo, visual system &amp; brand guide</span></button>
+            <button type="button" class="mm-opt" data-mm-key="goal" data-mm-val="Web / App Build"><strong>⚡ Web or App Build</strong><span>Custom site, interactive UI, or web app</span></button>
+            <button type="button" class="mm-opt" data-mm-key="goal" data-mm-val="Digital Campaigns"><strong>▲ Growth &amp; Campaigns</strong><span>Ads, reels, social visuals &amp; Meta suite</span></button>
+            <button type="button" class="mm-opt" data-mm-key="goal" data-mm-val="Full Creative Direction"><strong>✦ Full Creative Partner</strong><span>End-to-end brand + web + launch</span></button>
+          </div>
+        </div>
+
+        <div class="mm-step-pane" data-mm-step="2">
+          <h4 class="mm-q">Pick the visual energy that fits best:</h4>
+          <div class="mm-opt-grid">
+            <button type="button" class="mm-opt" data-mm-key="vibe" data-mm-val="Bold & Kinetic"><strong>🔥 Bold &amp; Kinetic</strong><span>High-impact motion &amp; standout energy</span></button>
+            <button type="button" class="mm-opt" data-mm-key="vibe" data-mm-val="Clean & Corporate"><strong>🏛 Clean &amp; Executive</strong><span>Trustworthy, sharp, boardroom-ready</span></button>
+            <button type="button" class="mm-opt" data-mm-key="vibe" data-mm-val="Playful & Interactive"><strong>🎮 Playful &amp; Interactive</strong><span>Gamified, memorable, human-first</span></button>
+            <button type="button" class="mm-opt" data-mm-key="vibe" data-mm-val="Minimal & Editorial"><strong>📰 Minimal &amp; Editorial</strong><span>Luxury restraint &amp; crisp typography</span></button>
+          </div>
+        </div>
+
+        <div class="mm-step-pane" data-mm-step="3">
+          <h4 class="mm-q">How fast do you want to launch?</h4>
+          <div class="mm-opt-grid">
+            <button type="button" class="mm-opt" data-mm-key="speed" data-mm-val="Sprint (1–2 Weeks)"><strong>⚡ Rapid Sprint</strong><span>1–2 weeks · Focused high-velocity drop</span></button>
+            <button type="button" class="mm-opt" data-mm-key="speed" data-mm-val="Standard (3–4 Weeks)"><strong>🚀 Standard Launch</strong><span>3–4 weeks · Full polish &amp; iterations</span></button>
+            <button type="button" class="mm-opt" data-mm-key="speed" data-mm-val="Ongoing Retainer"><strong>♻ Monthly Partner</strong><span>Continuous creative + dev support</span></button>
+            <button type="button" class="mm-opt" data-mm-key="speed" data-mm-val="Flexible / Exploring"><strong>🧭 Exploring Ideas</strong><span>No rush — let's map it out first</span></button>
+          </div>
+        </div>
+
+        <div class="mm-step-pane" data-mm-step="4">
+          <div class="mm-result-card" id="mm-result-card"></div>
+          <div class="mm-result-actions">
+            <button type="button" class="btn-hud btn-red btn-sm" id="mm-send-contact">Load into Contact Brief →</button>
+            <button type="button" class="btn-hud btn-ghost btn-sm" id="mm-restart">↻ Retake</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Easter Egg #2: Playable Secret Arcade Mini-Game (YETO CATCHER 77) -->
+  <dialog class="cmd-dialog arcade-dialog" id="arcade-dialog" aria-label="Secret Arcade Mini-Game: YETO Catcher 77">
+    <div class="cmd-shell">
+      <div class="cmd-input-wrap">
+        <span class="cmd-prefix">🕹️</span>
+        <strong class="modal-head-title">SECRET ARCADE // CATCH 77 PTS IN 20s</strong>
+        <button class="cmd-esc" type="button" id="arcade-close">ESC</button>
+      </div>
+      <div class="arcade-body">
+        <div class="arcade-hud">
+          <span>SCORE: <strong id="arcade-score">0</strong> / 77</span>
+          <span>TIME: <strong id="arcade-time">20.0s</strong></span>
+          <span>BEST: <strong id="arcade-best">0</strong></span>
+        </div>
+        <canvas id="arcade-canvas" width="460" height="270" class="arcade-canvas" aria-label="Catch falling microbes and AKYAT keycaps"></canvas>
+        <div class="arcade-foot">
+          <span class="arcade-tip">Move mouse, touch, or ← → keys to catch microbes (+11) &amp; gold stars (+22)</span>
+          <button type="button" class="btn-hud btn-blue btn-sm" id="arcade-start-btn">▶ Play Again</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Interactive 100-Easter-Egg Hunt & Clue Vault Modal -->
+  <dialog class="cmd-dialog egg-hunt-dialog" id="egg-hunt-dialog" aria-label="100 Secret Easter Eggs Hunt">
+    <div class="cmd-shell">
+      <div class="cmd-input-wrap">
+        <span class="cmd-prefix">🥚</span>
+        <strong class="modal-head-title" id="eh-title">SECRET EASTER EGG HUNT // 0 / 100 FOUND</strong>
+        <button class="cmd-esc" type="button" id="eh-close">ESC</button>
+      </div>
+      <div class="eh-body">
+        <p class="eh-intro">Psst, <strong id="eh-visitor-name">Explorer</strong> — there are <strong>100 hidden Easter eggs</strong> (<strong>20 on every tab</strong>: Home, Work, Skills, About &amp; Contact)! Pick a tab below to hunt clues.</p>
+        <div class="eh-tab-bar" id="eh-tab-bar" role="tablist" aria-label="Filter Easter eggs by tab">
+          <button type="button" class="eh-tab-btn is-active" data-eh-tab="all">ALL <span id="eh-cnt-all">0/100</span></button>
+          <button type="button" class="eh-tab-btn" data-eh-tab="home">HOME <span id="eh-cnt-home">0/20</span></button>
+          <button type="button" class="eh-tab-btn" data-eh-tab="work">WORK <span id="eh-cnt-work">0/20</span></button>
+          <button type="button" class="eh-tab-btn" data-eh-tab="skills">SKILLS <span id="eh-cnt-skills">0/20</span></button>
+          <button type="button" class="eh-tab-btn" data-eh-tab="about">ABOUT <span id="eh-cnt-about">0/20</span></button>
+          <button type="button" class="eh-tab-btn" data-eh-tab="contact">CONTACT <span id="eh-cnt-contact">0/20</span></button>
+        </div>
+        <div class="eh-progress-track"><div class="eh-progress-fill" id="eh-progress-fill" style="width: 0%"></div></div>
+        <div class="eh-clue-box" id="eh-clue-box">
+          <span class="eh-clue-label">💡 CLUE:</span>
+          <span id="eh-clue-text">Try clicking the AKYAT GROUP logo in the footer 5 times… or type secret words into the Home MS-DOS terminal!</span>
+        </div>
+        <div class="eh-grid" id="eh-grid"></div>
+        <div class="eh-actions">
+          <button type="button" class="btn-hud btn-blue btn-sm" id="eh-random-clue-btn">🎲 Reveal Another Clue</button>
+          <button type="button" class="btn-hud btn-ghost btn-sm" id="eh-go-terminal-btn">⌨ Jump to Terminal</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Easter Egg #4: BS Psychology Mind-Reader Trick -->
+  <dialog class="cmd-dialog psych-dialog" id="psych-egg-dialog" aria-label="BS Psychology Mind-Reader Easter Egg">
+    <div class="cmd-shell">
+      <div class="cmd-input-wrap">
+        <span class="cmd-prefix">🧠</span>
+        <strong class="modal-head-title">SECRET // BS PSYCHOLOGY MIND-READER</strong>
+        <button class="cmd-esc" type="button" id="psych-close">ESC</button>
+      </div>
+      <div class="psych-body">
+        <p class="psych-step-text" id="psych-step-text">Ready for a 10-second psychology experiment?</p>
+        <div class="psych-actions">
+          <button type="button" class="btn-hud btn-blue btn-sm" id="psych-next-btn">Next Step →</button>
+          <button type="button" class="btn-hud btn-ghost btn-sm" id="psych-reset-btn" hidden>↻ Try Again</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
   <!-- Bundled Local GSAP 3 for instant zero-CDN iOS Safari animations -->
-  <script src="assets/gsap.min.js?v=20261227-11" defer></script>
-  <script src="app.js?v=20261227-11" defer></script>
+  <script src="assets/gsap.min.js?v=20261227-13" defer></script>
+  <script src="app.js?v=20261227-28" defer></script>
 </body>
 </html>

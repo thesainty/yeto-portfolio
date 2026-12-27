@@ -380,6 +380,9 @@ document.addEventListener("DOMContentLoaded", () => {
   safeInit(initSevenAddOns);
   safeInit(initBibleVerseRibbon);
   safeInit(initTenFinalPolish);
+  safeInit(initTenPrePushFeatures);
+  safeInit(initVisitorPersonalizationAndCounter);
+  safeInit(initSecretEasterEggs);
   safeInit(initGsapAnimations);
 });
 
@@ -414,6 +417,7 @@ function initGameOsRouter() {
     aboutTabs.forEach((btn) => {
       const active = btn.dataset.aboutTab === target;
       btn.classList.toggle("is-active", active);
+      if (active) btn.classList.add("is-visited");
       btn.setAttribute("aria-selected", String(active));
       if (active && window.innerWidth <= 720) {
         btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
@@ -477,6 +481,17 @@ function initGameOsRouter() {
     if (msbIndex) msbIndex.textContent = `0${Math.max(1, nextIdx + 1)} / 05`;
     if (msbName) msbName.textContent = screenNames[target] || target.toUpperCase();
 
+    // #10 Dynamic Browser Tab Title per Active Screen
+    const tabTitles = {
+      home: "YETO ABERASTURI® // Creative Director & App Developer",
+      work: "YETO® // Work Archive & Brand Roster",
+      services: "YETO® // 3D Skill Revolver & Services",
+      about: "YETO® // About, Experience & Hosaku",
+      contact: "YETO® // Contact & Orbital Comms",
+    };
+    window._yetoActiveTitle = tabTitles[target] || tabTitles.home;
+    document.title = window._yetoActiveTitle;
+
     if (changed) {
       fireCyberWipe(dir);
       const dock = document.getElementById("mobile-dock");
@@ -505,6 +520,28 @@ function initGameOsRouter() {
 
     if (target === "about") {
       switchAboutTab(resolvedSub || "profile");
+      window.animateYetoLvl77?.();
+    }
+
+    // Track visited portfolio screens for the Strict Terminal Unlock Gate
+    if (["work", "services", "about", "contact"].includes(target)) {
+      if (!window._yetoVisitedViews) {
+        window._yetoVisitedViews = new Set();
+        try {
+          const saved = JSON.parse(sessionStorage.getItem("yeto-visited-views") || "[]");
+          if (Array.isArray(saved)) saved.forEach((v) => window._yetoVisitedViews.add(v));
+        } catch { /* ignore */ }
+      }
+      const hadAll = window._yetoVisitedViews.size >= 4;
+      window._yetoVisitedViews.add(target);
+      try { sessionStorage.setItem("yeto-visited-views", JSON.stringify([...window._yetoVisitedViews])); } catch { /* ignore */ }
+      if (!hadAll && window._yetoVisitedViews.size >= 4) {
+        const who = (window._yetoVisitorName || "PLAYER 2").toUpperCase();
+        setTimeout(() => {
+          window.triggerYetoOverdrive?.();
+          showHudToast(`🔓 UNLIMITED TERMINAL PLAY UNLOCKED FOR ${who}! ALL 4 SCREENS EXPLORED!`);
+        }, 420);
+      }
     }
 
     // Close mobile menu if open
@@ -731,9 +768,11 @@ function renderFacecards(filter) {
       `;
 
     const logoBoxCls = `facecard-logo-box${brand.logoImage ? " has-logo" : ""}${brand.logoFullBleed ? " is-fullbleed" : ""}`;
+    const isStarred = window._yetoShortlist?.has(brand.id);
     card.innerHTML = `
       ${bgHtml}
       <span class="facecard-sheen" aria-hidden="true"></span>
+      <button type="button" class="facecard-star${isStarred ? " is-starred" : ""}" data-star-id="${brand.id}" aria-label="Bookmark ${brand.title}" title="Shortlist brand">${isStarred ? "★" : "☆"}</button>
       <div class="${logoBoxCls}">${logoHtml}</div>
       <div class="facecard-info">
         <span class="facecard-cat">
@@ -1189,8 +1228,15 @@ function renderExperience() {
       "ACTIVE MAIN QUEST": ["5-Brand Creative Desk", "CapCut & AI Visuals", "Meta Business Suite"],
     }[cur.era] || ["Operations", "Leadership", "Execution"];
 
+    let endorsedQuests = new Set();
+    try {
+      const saved = JSON.parse(localStorage.getItem("yeto-endorsed-quests") || "[]");
+      if (Array.isArray(saved)) saved.forEach((n) => endorsedQuests.add(Number(n)));
+    } catch { /* ignore */ }
+    const isEndorsed = endorsedQuests.has(cur.lvl);
+
     stageEl.innerHTML = `
-      <div class="quest-flip-scene" title="Click to flip badge">
+      <div class="quest-flip-scene" title="Click card to flip badge">
         <div class="quest-flip-card" id="quest-flip-card">
           <div class="quest-flip-face quest-flip-front">
             <div>
@@ -1213,6 +1259,17 @@ function renderExperience() {
               </div>
               <span class="quest-xp-period">${cur.period}</span>
             </div>
+            <div class="quest-interact-bar">
+              <div class="quest-interact-btns">
+                <button type="button" class="quest-action-btn ${isEndorsed ? "is-endorsed" : ""}" id="quest-endorse-btn">
+                  ${isEndorsed ? "✓ ENDORSED" : "👏 Endorse Quest"}
+                </button>
+                <button type="button" class="quest-action-btn is-ask" id="quest-ask-btn">
+                  💬 Ask About This Quest →
+                </button>
+              </div>
+              <span class="quest-endorse-meter">ENDORSED: ${endorsedQuests.size}/${chrono.length}</span>
+            </div>
           </div>
           <div class="quest-flip-face quest-flip-back">
             <div class="quest-stage-top">
@@ -1222,18 +1279,72 @@ function renderExperience() {
             <h4 class="quest-stage-role">${cur.org}</h4>
             <div class="quest-back-tags">${backTags.map((t) => `<span>▸ ${t}</span>`).join("")}</div>
             <span class="quest-xp-period">ERA: ${cur.era} · ${cur.period}</span>
+            <div class="quest-interact-bar">
+              <div class="quest-interact-btns">
+                <button type="button" class="quest-action-btn ${isEndorsed ? "is-endorsed" : ""}" id="quest-endorse-btn-back">
+                  ${isEndorsed ? "✓ ENDORSED" : "👏 Endorse Quest"}
+                </button>
+                <button type="button" class="quest-action-btn is-ask" id="quest-ask-btn-back">
+                  💬 Ask About This Quest →
+                </button>
+              </div>
+              <span class="quest-endorse-meter">ENDORSED: ${endorsedQuests.size}/${chrono.length}</span>
+            </div>
           </div>
         </div>
       </div>
     `;
 
     const flipCard = document.getElementById("quest-flip-card");
-    flipCard?.addEventListener("click", () => {
+    flipCard?.addEventListener("click", (ev) => {
+      if (ev.target.closest(".quest-action-btn")) return;
       autoTour = false;
       syncTourBtn();
       flipCard.classList.toggle("is-flipped");
       playHudBlip(820, 0.05);
     });
+
+    const handleEndorse = (ev) => {
+      ev.stopPropagation();
+      autoTour = false;
+      syncTourBtn();
+      const who = (window._yetoVisitorName || "PLAYER 2").toUpperCase();
+      if (endorsedQuests.has(cur.lvl)) {
+        endorsedQuests.delete(cur.lvl);
+        playHudBlip(620, 0.04);
+      } else {
+        endorsedQuests.add(cur.lvl);
+        playHudBlip(940, 0.07, "sine");
+        window.triggerYetoOverdrive?.();
+        if (endorsedQuests.size >= chrono.length) {
+          showHudToast(`🏅 ${who} ENDORSED ALL ${chrono.length} CAREER QUESTS — QUEST MASTER!`);
+        } else {
+          showHudToast(`👏 ${who} ENDORSED LVL 0${cur.lvl}: ${cur.role.toUpperCase()}!`);
+        }
+      }
+      try { localStorage.setItem("yeto-endorsed-quests", JSON.stringify([...endorsedQuests])); } catch { /* ignore */ }
+      renderTrack();
+    };
+
+    const handleAskQuest = (ev) => {
+      ev.stopPropagation();
+      autoTour = false;
+      syncTourBtn();
+      playHudBlip(860, 0.05);
+      const who = window._yetoVisitorName ? `Hi Yeto, this is ${window._yetoVisitorName}!` : "Hi Yeto!";
+      window.navigateYetoView?.("contact");
+      const msgEl = document.getElementById("sender-message");
+      if (msgEl) {
+        msgEl.value = `${who} I checked out your LVL 0${cur.lvl} Career Quest (${cur.role} at ${cur.org}, ${cur.period}) and would love to connect about a similar role or project.`;
+        msgEl.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+      showHudToast(`💬 QUEST BRIEF LOADED: ${cur.org.toUpperCase()}`);
+    };
+
+    document.getElementById("quest-endorse-btn")?.addEventListener("click", handleEndorse);
+    document.getElementById("quest-endorse-btn-back")?.addEventListener("click", handleEndorse);
+    document.getElementById("quest-ask-btn")?.addEventListener("click", handleAskQuest);
+    document.getElementById("quest-ask-btn-back")?.addEventListener("click", handleAskQuest);
 
     // Retrigger subtle swap animation
     stageEl.style.animation = "none";
@@ -1788,7 +1899,7 @@ function initDosTerminal() {
         { progress: "Synthesizing Psychology × Design × Code", cls: "sys", duration: 900 },
         { text: "DEGREE :: BS in Psychology — University of San Carlos", cls: "ok", type: false, pause: 380 },
         { text: "INBOX  :: yeto.aberasturi@gmail.com | 0926-22-33333", cls: "ok", type: false, pause: 420 },
-        { card: { badge: "✦ 25+ YEARS · LVL 99 READY", detail: "LOOPING BACK TO ACT 01...", accent: "#FACC15" }, pause: 2200 },
+        { card: { badge: "✦ 25+ YEARS · LVL 77 READY", detail: "LOOPING BACK TO ACT 01...", accent: "#FACC15" }, pause: 2200 },
       ],
     },
   ];
@@ -2009,6 +2120,67 @@ function initDosTerminal() {
       updateHudStatus();
     }
 
+    // Direct Warp Navigation Commands always allowed (even when locked!)
+    if (["work", "skills", "services", "about", "contact", "home"].includes(cmd)) {
+      const target = cmd === "skills" ? "services" : cmd;
+      const labels = {
+        work: "02 WORK (HandyPlay App & 5 Brands)",
+        services: "03 SKILLS (3D Revolver & Launch Console)",
+        about: "04 ABOUT (Profile, 8 Career Quests & Hosaku Bio-Lab)",
+        contact: "05 CONTACT (Transmission Console & Live Visitor Wall)",
+        home: "01 HOME DECK",
+      };
+      appendLine(`C:\\YETO\\CAREER> ${raw}`, "cmd");
+      appendLine(`🚀 WARPING TO ${labels[target]}...`, "ok");
+      window.navigateYetoView?.(target);
+      return;
+    }
+
+    // Strict Exploration Gate: 3 free interactive plays, then MUST visit Work, Skills, About & Contact to unlock unlimited play
+    const exemptCmds = new Set(["clear", "cls", "help", "resume", "play"]);
+    if (!exemptCmds.has(cmd)) {
+      if (!window._yetoVisitedViews) {
+        window._yetoVisitedViews = new Set();
+        try {
+          const saved = JSON.parse(sessionStorage.getItem("yeto-visited-views") || "[]");
+          if (Array.isArray(saved)) saved.forEach((v) => window._yetoVisitedViews.add(v));
+        } catch { /* ignore */ }
+      }
+      const req = [
+        { id: "work", label: "WORK" },
+        { id: "services", label: "SKILLS" },
+        { id: "about", label: "ABOUT" },
+        { id: "contact", label: "CONTACT" },
+      ];
+      const missing = req.filter((r) => !window._yetoVisitedViews.has(r.id));
+      if (missing.length > 0) {
+        window._dosFreePlays = (window._dosFreePlays || 0) + 1;
+        const missingList = missing.map((m) => m.label).join(", ");
+        const visitedCount = 4 - missing.length;
+        const statusLine = req
+          .map((r) => `${window._yetoVisitedViews.has(r.id) ? "✓" : "○"} ${r.label}`)
+          .join("  |  ");
+
+        if (window._dosFreePlays > 3) {
+          const who = (window._yetoVisitorName || "EXPLORER").toUpperCase();
+          appendLine(`C:\\YETO\\CAREER> ${raw}`, "cmd");
+          appendLine(`🔒 TERMINAL PLAY LOCKED, ${who}! You still need to visit: ${missingList}`, "warn");
+          appendLine(`   PROGRESS (${visitedCount}/4): ${statusLine}`, "sys");
+          appendLine(`   → Type '${missing[0].label.toLowerCase()}' (or click the tabs above) to unlock unlimited play!`, "ok");
+          playHudBlip(340, 0.09, "sawtooth");
+          return;
+        } else {
+          const left = 3 - window._dosFreePlays;
+          setTimeout(() => {
+            appendLine(
+              `🧭 TABS LEFT TO VISIT (${visitedCount}/4): ${missingList}  ·  ${left > 0 ? `${left} free terminal ${left === 1 ? "play" : "plays"} left` : "Next command requires exploring those tabs!"}`,
+              "sys"
+            );
+          }, 320);
+        }
+      }
+    }
+
     if (cmd === "overdrive") {
       appendLine("[EASTER EGG] OVERDRIVE MODE ENGAGED!!", "ok");
       window.triggerYetoOverdrive?.();
@@ -2029,6 +2201,72 @@ function initDosTerminal() {
       return;
     }
 
+    // #2 Terminal Typing Mini-Game ("game") + All 20 Secret Easter Egg Commands
+    const eggCmdMap = {
+      akyat: ["⛰️ SUMMIT MODE ENGAGED — TOGETHER, WE RISE!", () => window.triggerYetoSummitEgg?.()],
+      arcade: ["🕹️ LAUNCHING SECRET ARCADE: YETO CATCHER 77...", () => window.triggerYetoArcadeEgg?.()],
+      sinulog: ["🎉 PIT SENYOR! CEBU FESTIVAL MODE ACTIVATED!", () => window.triggerYetoSinulogEgg?.()],
+      psych: ["🧠 LAUNCHING BS PSYCHOLOGY MIND-READER...", () => window.triggerYetoPsychEgg?.()],
+      "77": ["🔓 GODMODE CHEAT ACCEPTED! CODE: YETO77 · PRIORITY QUEUE UNLOCKED!", () => window.triggerYetoGodmodeEgg?.()],
+      godmode: ["🔓 GODMODE CHEAT ACCEPTED! CODE: YETO77 · PRIORITY QUEUE UNLOCKED!", () => window.triggerYetoGodmodeEgg?.()],
+      gravity: ["🌌 ZERO-GRAVITY ORBIT ENGAGED (7s)!", () => window.triggerYetoEggById?.("gravity")],
+      "1999": ["📺 BOOTING 1999 CRT PHOSPHOR FLASHBACK (6s)...", () => window.triggerYetoEggById?.("crt1999")],
+      harvest: ["🌱 HOSAKU GOLDEN SUPER-HARVEST OVERCHARGE!", () => window.triggerYetoEggById?.("harvest")],
+      bless: ["✦ BLESSING CARD MODE ACTIVATED!", () => window.triggerYetoEggById?.("bless")],
+      matrix: ["🌧️ NEON MATRIX RAIN ENGAGED (6s)!", () => window.triggerYetoEggById?.("matrix")],
+      disco: ["🪩 DISCO SYNTH RAVE MODE (6s)!", () => window.triggerYetoEggById?.("disco")],
+      xray: ["🩻 BLUEPRINT X-RAY WIREFRAME (6s)!", () => window.triggerYetoEggById?.("xray")],
+      roll: ["🌪️ EXECUTING 360° BARREL ROLL!", () => window.triggerYetoEggById?.("roll")],
+      coffee: ["☕ CEBU COFFEE OVERLOAD ACTIVATED!", () => window.triggerYetoEggById?.("coffee")],
+      piano: ["🎵 RETRO SYNTH PIANO ACTIVE (KEYS A-K FOR 12s)!", () => window.triggerYetoEggById?.("piano")],
+      hireme: ["🕵️ HYPNOSIS PROTOCOL ENGAGED...", () => window.triggerYetoEggById?.("hireme")],
+      fireworks: ["🎆 LAUNCHING CEBU FIREWORKS FINALE!", () => window.triggerYetoEggById?.("fireworks")],
+      ghost: ["🕶️ STEALTH GHOST CLOAK ACTIVE (6s)!", () => window.triggerYetoEggById?.("ghost")],
+      yeto: ["👑 INNER CIRCLE KEY ACCEPTED!", () => window.triggerYetoEggById?.("yeto")],
+      eggs: ["🥚 CHECKING SECRET EASTER EGG VAULT...", () => window.showYetoEggVault?.()],
+    };
+    if (eggCmdMap[cmd]) {
+      appendLine(eggCmdMap[cmd][0], "ok");
+      eggCmdMap[cmd][1]();
+      return;
+    }
+    if (window.hasYetoExtraEgg?.(cmd)) {
+      appendLine(`🥚 SECRET CODE ACCEPTED: ${cmd.toUpperCase()}!`, "ok");
+      window.triggerYetoEggById?.(cmd);
+      return;
+    }
+    if (cmd === "game") {
+      const words = ["branding", "handyplay", "hosaku", "yeto", "gsap"];
+      window._dosGame = { words, idx: 0, start: performance.now() };
+      appendLine("══ CYBER TYPING CHALLENGE (5 WORDS) ══", "warn");
+      appendLine(`TYPE THIS WORD →  ${words[0].toUpperCase()}`, "ok");
+      inputEl?.focus();
+      return;
+    }
+
+    if (window._dosGame) {
+      const g = window._dosGame;
+      if (cmd === g.words[g.idx]) {
+        g.idx++;
+        if (g.idx >= g.words.length) {
+          const secsNum = Math.max(0.5, (performance.now() - g.start) / 1000);
+          const secs = secsNum.toFixed(1);
+          const totalChars = g.words.join("").length;
+          const wpm = Math.max(12, Math.round((totalChars / 5) / (secsNum / 60)));
+          window._dosGame = null;
+          appendLine(`✓ CHALLENGE COMPLETE IN ${secs}s (${wpm} WPM)! TROPHY UNLOCKED!`, "ok");
+          window.unlockYetoTrophy?.("SPEED CODER");
+          window.recordYetoVisitorWpm?.(wpm);
+          window.triggerYetoOverdrive?.();
+        } else {
+          appendLine(`✓ NICE! NEXT WORD →  ${g.words[g.idx].toUpperCase()}`, "ok");
+        }
+      } else {
+        appendLine(`✗ Missed "${g.words[g.idx]}". Try again or type 'clear' to exit.`, "warn");
+      }
+      return;
+    }
+
     if (cmd === "clear" || cmd === "cls") {
       outputEl.innerHTML = "";
       return;
@@ -2045,7 +2283,541 @@ function initDosTerminal() {
       }
       if (cmd === "contact") window.navigateYetoView?.("contact");
     } else {
-      appendLine(`Unknown command "${raw}". Try 'help' or click a chip below.`, "warn");
+      // Conversational YETO-OS AI Buddy + Interactive Terminal Commands & Mini-Games
+      const visitor = window._yetoVisitorName || "friend";
+      const q = cmd;
+      const reply = (lines, cls = "ok") => {
+        (Array.isArray(lines) ? lines : [lines]).forEach((line) => appendLine(line, cls));
+        playHudBlip(820, 0.04, "sine");
+
+        // Smart Auto-Tour Nudge every 3rd terminal interaction so visitors explore Work -> Skills -> About -> Contact
+        window._dosCmdCount = (window._dosCmdCount || 0) + 1;
+        if (window._dosCmdCount % 3 === 0) {
+          const nudges = [
+            `🧭 NEXT STOP, ${visitor.toUpperCase()}: Don't miss Yeto's live HandyPlay App & 5 HESREAL brands — type 'work' (or tap WORK above) to explore + unlock hidden Easter eggs!`,
+            `🧭 EXPLORE TIP, ${visitor.toUpperCase()}: Want to test the 3D Skill Revolver & 4-Stage Launch Console? Type 'skills' (or tap SKILLS above)!`,
+            `🧭 EXPLORE TIP, ${visitor.toUpperCase()}: Check Yeto's 25-Yr Career Quests, BS Psychology Mind-Reader & Hosaku Bio-Lab — type 'about' (or tap ABOUT above)!`,
+            `🧭 FINAL STOP, ${visitor.toUpperCase()}: Rate YETO-OS, sign the Live Visitor Wall, or send a brief — type 'contact' (or tap CONTACT above)!`,
+          ];
+          const idx = Math.floor((window._dosCmdCount / 3) - 1) % nudges.length;
+          setTimeout(() => appendLine(nudges[idx], "sys"), 260);
+        }
+      };
+
+      // Direct Warp Navigation Commands (work | skills | about | contact | home)
+      if (["work", "skills", "services", "about", "contact", "home"].includes(q)) {
+        const target = q === "skills" ? "services" : q;
+        const labels = {
+          work: "02 WORK (HandyPlay App & 5 Brands)",
+          services: "03 SKILLS (3D Revolver & Launch Console)",
+          about: "04 ABOUT (Profile, 8 Career Quests & Hosaku Bio-Lab)",
+          contact: "05 CONTACT (Transmission Console & Live Visitor Wall)",
+          home: "01 HOME DECK",
+        };
+        appendLine(`🚀 WARPING TO ${labels[target]}...`, "ok");
+        playHudBlip(920, 0.06, "sine");
+        window.navigateYetoView?.(target);
+        return;
+      }
+
+      // Active stateful mini-games (Number Guess & Trivia)
+      if (window._dosGuess && /^\d+$/.test(q)) {
+        const g = window._dosGuess;
+        const n = Number(q);
+        g.tries++;
+        if (n === g.target) {
+          window._dosGuess = null;
+          reply(`🎯 BOOM!! ${n} IS CORRECT IN ${g.tries} ${g.tries === 1 ? "TRY" : "TRIES"}, ${visitor.toUpperCase()}!`);
+          window.triggerYetoOverdrive?.();
+        } else if (n < g.target) {
+          reply(`⬆ HIGHER than ${n}! (Try #${g.tries} — or type 'clear' to exit)`, "sys");
+        } else {
+          reply(`⬇ LOWER than ${n}! (Try #${g.tries} — or type 'clear' to exit)`, "sys");
+        }
+        return;
+      }
+
+      if (window._dosTrivia && ["a", "b", "c"].includes(q)) {
+        const t = window._dosTrivia;
+        window._dosTrivia = null;
+        if (q === t.ans) {
+          reply(`✓ CORRECT, ${visitor.toUpperCase()}! ${t.explain}`);
+          window.triggerYetoOverdrive?.();
+        } else {
+          reply(`✗ Close! The answer was ${t.ans.toUpperCase()}. ${t.explain}`, "warn");
+        }
+        return;
+      }
+
+      // Active Hangman mini-game
+      if (window._dosHangman && /^[a-z]$/.test(q)) {
+        const h = window._dosHangman;
+        if (h.guessed.has(q)) {
+          reply(`You already tried '${q.toUpperCase()}'! Try another letter.`, "warn");
+          return;
+        }
+        h.guessed.add(q);
+        if (!h.word.includes(q)) h.lives--;
+        const masked = h.word.split("").map((ch) => (h.guessed.has(ch) ? ch.toUpperCase() : "_")).join(" ");
+        if (!masked.includes("_")) {
+          window._dosHangman = null;
+          reply(`🎉 YOU SOLVED IT: ${h.word.toUpperCase()}! NICE BRAIN, ${visitor.toUpperCase()}!`);
+          window.triggerYetoOverdrive?.();
+        } else if (h.lives <= 0) {
+          window._dosHangman = null;
+          reply(`💀 OUT OF LIVES! The word was ${h.word.toUpperCase()}. Type 'hangman' to rematch!`, "warn");
+        } else {
+          reply(`WORD: ${masked}   |   LIVES: ${"♥".repeat(h.lives)}   |   Type a letter!`, "sys");
+        }
+        return;
+      }
+
+      // Active Turn-Based RPG Boss Battle
+      if (window._dosBattle && ["attack", "heal", "special"].includes(q)) {
+        const b = window._dosBattle;
+        let log = "";
+        if (q === "attack") {
+          const dmg = 14 + Math.floor(Math.random() * 12);
+          b.bossHp = Math.max(0, b.bossHp - dmg);
+          log = `⚔️ ${visitor.toUpperCase()} slashes BUG DRAGON for -${dmg} HP!`;
+        } else if (q === "special") {
+          const dmg = 22 + Math.floor(Math.random() * 16);
+          b.bossHp = Math.max(0, b.bossHp - dmg);
+          log = `⚡ ${visitor.toUpperCase()} casts AKYAT NOVA for -${dmg} HP!`;
+        } else {
+          const heal = 18 + Math.floor(Math.random() * 10);
+          b.hp = Math.min(100, b.hp + heal);
+          log = `💚 ${visitor.toUpperCase()} drinks Cebu Coffee (+${heal} HP)!`;
+        }
+        if (b.bossHp <= 0) {
+          window._dosBattle = null;
+          reply([log, `🏆 VICTORY!! BUG DRAGON DEFEATED BY ${visitor.toUpperCase()}!`]);
+          window.triggerYetoOverdrive?.();
+          return;
+        }
+        const bossDmg = 10 + Math.floor(Math.random() * 12);
+        b.hp = Math.max(0, b.hp - bossDmg);
+        if (b.hp <= 0) {
+          window._dosBattle = null;
+          reply([log, `🐉 BUG DRAGON hits for -${bossDmg} HP... YOU FELL! Type 'battle' to rematch!`], "warn");
+        } else {
+          reply([log, `🐉 BUG DRAGON strikes back (-${bossDmg} HP)!`, `HP: YOU ${b.hp}/100  vs  BOSS ${b.bossHp}/100  → type: attack | special | heal`], "sys");
+        }
+        return;
+      }
+
+      // Extra Interactive Games & Creative Tools
+      if (q === "hangman") {
+        const words = ["akyat", "hosaku", "cebu", "design", "handyplay", "creative", "spero"];
+        const word = words[Math.floor(Math.random() * words.length)];
+        window._dosHangman = { word, lives: 6, guessed: new Set() };
+        reply([
+          "🪢 HANGMAN STARTED! Guess 1 letter at a time (a–z):",
+          `WORD: ${"_ ".repeat(word.length).trim()}   |   LIVES: ♥♥♥♥♥♥`,
+        ], "sys");
+      } else if (q === "battle" || q === "fight") {
+        window._dosBattle = { hp: 100, bossHp: 100 };
+        reply([
+          "🐉 WILD BUG DRAGON APPEARED! (BOSS HP: 100 | YOUR HP: 100)",
+          "Choose your move → type: attack | special | heal",
+        ], "warn");
+      } else if (q.startsWith("morse ")) {
+        const map = { a:".-",b:"-...",c:"-.-.",d:"-..",e:".",f:"..-.",g:"--.",h:"....",i:"..",j:".---",k:"-.-",l:".-..",m:"--",n:"-.",o:"---",p:".--.",q:"--.-",r:".-.",s:"...",t:"-",u:"..-",v:"...-",w:".--",x:"-..-",y:"-.--",z:"--..","0":"-----","1":".----","2":"..---","3":"...--","4":"....-","5":".....","6":"-....","7":"--...","8":"---..","9":"----."," ":"/" };
+        const txt = raw.slice(6).trim().toLowerCase().slice(0, 40);
+        const out = txt.split("").map((c) => map[c] || "").filter(Boolean).join(" ");
+        reply(`📡 MORSE → ${out || "Type: morse hello cebu"}`);
+      } else if (q.startsWith("reverse ")) {
+        const txt = raw.slice(8).trim();
+        reply(`🔄 REVERSED → ${txt.split("").reverse().join("")}`);
+      } else if (q.startsWith("binary ")) {
+        const txt = raw.slice(7).trim().slice(0, 16);
+        const bin = txt.split("").map((c) => c.charCodeAt(0).toString(2).padStart(8, "0")).join(" ");
+        reply(`01 BINARY → ${bin}`);
+      } else if (q === "hack") {
+        appendLine("💻 INITIALIZING YETO-OS MAINFRAME BREACH...", "warn");
+        setTimeout(() => appendLine("  [33%] Bypassing Cebu coffee firewall...", "dim"), 350);
+        setTimeout(() => appendLine("  [77%] Decrypting 25 years of creative craft...", "dim"), 750);
+        setTimeout(() => {
+          appendLine(`  [100%] ACCESS GRANTED! Secret formula for ${visitor.toUpperCase()}: Empathy + Bold Design + Clean Code!`, "ok");
+          playHudBlip(980, 0.08, "sine");
+        }, 1200);
+      } else if (q === "countdown") {
+        appendLine("🚀 LAUNCH SEQUENCE INITIATED...", "warn");
+        [3, 2, 1].forEach((n, i) => {
+          setTimeout(() => {
+            appendLine(`  T-MINUS ${n}...`, "sys");
+            playHudBlip(560 + i * 120, 0.07, "triangle");
+          }, (i + 1) * 550);
+        });
+        setTimeout(() => {
+          appendLine(`🔥 LIFTOFF!! TOGETHER, WE RISE, ${visitor.toUpperCase()}!`, "ok");
+          window.triggerYetoOverdrive?.();
+        }, 2300);
+      } else if (q === "weather") {
+        reply("☀️ CEBU CITY FORECAST: Warm tropical breeze, 100% chance of shipping great ideas! (Psst: type 'snow' to break the weather!)");
+      } else if (q.startsWith("pick ")) {
+        const opts = raw.slice(5).split(",").map((s) => s.trim()).filter(Boolean);
+        if (opts.length < 2) reply("🎯 Give me 2+ choices separated by commas — e.g. pick lechon, sushi, pizza", "warn");
+        else reply(`🎯 YETO-OS DECIDES FOR ${visitor.toUpperCase()} → ${opts[Math.floor(Math.random() * opts.length)].toUpperCase()}!`);
+      } else if (q === "color" || q === "palette") {
+        const randHex = () => "#" + Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, "0").toUpperCase();
+        reply(`🎨 FRESH DESIGN PALETTE → ${randHex()}  ·  ${randHex()}  ·  ${randHex()}`);
+      } else if (q.startsWith("timer ")) {
+        const secs = Math.min(60, Math.max(1, Math.round(Number(q.split(/\s+/)[1]) || 0)));
+        if (!secs) reply("⏱️ Try: timer 5 (1 to 60 seconds)", "warn");
+        else {
+          reply(`⏱️ TIMER SET FOR ${secs}s — I'll chime when time's up, ${visitor}!`, "sys");
+          setTimeout(() => {
+            appendLine(`⏰ TIME'S UP (${secs}s), ${visitor.toUpperCase()}!`, "ok");
+            [784, 1046].forEach((f, i) => setTimeout(() => playHudBlip(f, 0.1, "sine"), i * 120));
+          }, secs * 1000);
+        }
+      } else if (q === "cmds" || q === "menu") {
+        reply([
+          "══ YETO-OS INTERACTIVE COMMAND MENU (130+ COMMANDS!) ══",
+          "  GAMES : game | arcade | guess | trivia | hangman | battle | slots | rps rock",
+          "  TOOLS : calc 77*2 | timer 5 | pick a,b,c | color | password | morse hi | binary hi | reverse hi",
+          "  FUN   : 8ball <q> | coin | dice | joke | riddle | fact | roast | hype | hack | countdown | ascii | music",
+          "  MORE  : Type 'list100' to browse 100 extra commands (DOS, Design, Dev, Cebu, Psych, Faith & Pop Culture)!",
+        ], "dim");
+      } else if (q === "list100" || q === "allcmds") {
+        reply([
+          "══ 100 EXTRA TERMINAL COMMANDS ══",
+          "  DOS   : ver, tree, pwd, uptime, echo, man, sudo, chmod, reboot, shutdown",
+          "  DESIGN: typography, grid, contrast, palette2, whitespace, rgb, cmyk, dpi, golden, minimal",
+          "  DEV   : localhost, 404, 500, 200, regex, vim, vscode, npm, stack, commit",
+          "  CEBU  : mactan, osmena, colon, bohol, siargao, adobo, halo, jeepney, kuya, boss",
+          "  BIZ   : pitch, roi, kpi, funnel, seo, cta, copy, launch, scale, pivot",
+          "  PSYCH : dopamine, flow, habit, trust, empathy, bias, focus, memory, persuasion, mindset",
+          "  FAITH : pray, grace, faith, peace, joy, courage, discipline, humble, grateful, blessed",
+          "  POP   : matrix2, starwars, batman, ironman, goku, naruto, onepiece, zelda, mario, tetris",
+          "  GEN   : affirm, tip, challenge, idea, namegen, slogan, emoji, lucky, rate, credits",
+          "  INFO  : resume2, cv, linkedin, github, domain, host, stack2, award, mission, vision",
+        ], "dim");
+      } else if (q === "guess") {
+        window._dosGuess = { target: 1 + Math.floor(Math.random() * 50), tries: 0 };
+        reply("🎯 NUMBER GUESSING GAME: I picked a number from 1 to 50. Type your guess!", "sys");
+      } else if (q === "trivia") {
+        const bank = [
+          { q: "What does Yeto's Latin motto 'Dum Spiro Spero' mean?", opts: "A) Never stop coding   B) While I breathe, I hope   C) Rise above all", ans: "b", explain: "Dum Spiro Spero = 'While I breathe, I hope.'" },
+          { q: "Which Cebu university did Yeto graduate from (BS Psychology)?", opts: "A) University of San Carlos   B) UP Cebu   C) Ateneo", ans: "a", explain: "Yeto earned his BS in Psychology at USC Cebu (1994–1999)!" },
+          { q: "What kind of venture was Hosaku (2015–2023)?", opts: "A) Coffee chain   B) Agri-Biotech microbial inoculant   C) Gaming studio", ans: "b", explain: "Applied Bio-Solutions Philippines Inc. (Hosaku) championed soil microbiology!" },
+          { q: "What is the brand motto of AKYAT GROUP?", opts: "A) Design Faster   B) Together, We Rise   C) Beyond Limits", ans: "b", explain: "AKYAT GROUP — Design · Code · Multi-Sector. Together, We Rise!" },
+        ];
+        const pick = bank[Math.floor(Math.random() * bank.length)];
+        window._dosTrivia = pick;
+        reply([`❓ TRIVIA: ${pick.q}`, pick.opts, "Type A, B, or C to answer!"], "sys");
+      } else if (q === "slots" || q === "spin") {
+        const reels = ["🔥", "💎", "⚡", "🥭", "👑", "7️⃣"];
+        const a = reels[Math.floor(Math.random() * reels.length)];
+        const b = reels[Math.floor(Math.random() * reels.length)];
+        const c = reels[Math.floor(Math.random() * reels.length)];
+        const jackpot = a === b && b === c;
+        const pair = a === b || b === c || a === c;
+        reply([
+          `🎰 [ ${a} | ${b} | ${c} ]`,
+          jackpot ? `💰 MEGA JACKPOT, ${visitor.toUpperCase()}!!` : pair ? `✨ NICE PAIR, ${visitor.toUpperCase()}! Spin again!` : "So close! Type 'slots' to spin again!",
+        ]);
+        if (jackpot) window.triggerYetoOverdrive?.();
+      } else if (q === "roast") {
+        const roasts = [
+          "Opening 47 browser tabs doesn't count as multitasking… okay fine, Yeto does it too. 😅",
+          "Still naming files 'Final_FINAL_v3_REAL.png'? We've all been there!",
+          "Your code works and nobody knows why — don't touch a single semicolon!",
+        ];
+        reply(`🔥 ${roasts[Math.floor(Math.random() * roasts.length)]}`);
+      } else if (q === "compliment" || q === "hype") {
+        const hypes = [
+          `${visitor}, you have the exact kind of curiosity that builds legendary things! 🚀`,
+          `Not everyone explores a terminal — ${visitor}, you're officially top 1% cool! ✨`,
+          `${visitor}, whatever you're working on next is going to crush it. Keep climbing! ⛰️`,
+        ];
+        reply(`⚡ ${hypes[Math.floor(Math.random() * hypes.length)]}`);
+      } else if (q.startsWith("calc ")) {
+        const expr = raw.slice(5).trim();
+        if (/^[0-9+\-*/().\s]+$/.test(expr)) {
+          try {
+            const val = Function(`"use strict"; return (${expr});`)();
+            reply(`🧮 ${expr} = ${val}`);
+          } catch {
+            reply("🧮 Invalid math expression — try: calc 77 * 2 + 10", "warn");
+          }
+        } else {
+          reply("🧮 Use numbers & + - * / only — e.g. calc (77 + 23) * 2", "warn");
+        }
+      } else if (q === "password") {
+        const words = ["Cebu", "Akyat", "Yeto", "Mango", "Hosaku", "Summit"];
+        const w1 = words[Math.floor(Math.random() * words.length)];
+        const w2 = words[Math.floor(Math.random() * words.length)];
+        const num = 10 + Math.floor(Math.random() * 89);
+        reply(`🔐 STRONG PASSWORD IDEA → ${w1}-${w2}!${num}#77`);
+      } else if (q === "riddle") {
+        const riddles = [
+          { r: "I have keys but no locks, space but no room, and you can enter but can't go outside. What am I?", a: "A KEYBOARD! ⌨️" },
+          { r: "The more you take away from me, the bigger I get. What am I?", a: "A HOLE! (or whitespace in clean UI design 😉)" },
+          { r: "I speak without a mouth and hear without ears. I have no body, yet I come alive with wind. What am I?", a: "AN ECHO!" },
+        ];
+        const pick = riddles[Math.floor(Math.random() * riddles.length)];
+        window._dosRiddleAns = pick.a;
+        reply([`🧩 RIDDLE: ${pick.r}`, "Type 'answer' to reveal!"], "sys");
+      } else if (q === "answer") {
+        reply(window._dosRiddleAns ? `💡 ANSWER → ${window._dosRiddleAns}` : "Type 'riddle' first to get a brain-teaser!");
+      } else if (q === "fact") {
+        const facts = [
+          "🧠 Psychology Fact: Users form a first impression of a website in just 50 milliseconds (0.05s)!",
+          "🏝️ Cebu Fact: Cebu is the oldest city in the Philippines and the birthplace of Sinulog!",
+          "🎨 Design Fact: People remember visual hierarchy & color 65% better than plain text alone.",
+          "🌱 Soil Fact: A single teaspoon of healthy soil contains more microbes than there are humans on Earth!",
+        ];
+        reply(facts[Math.floor(Math.random() * facts.length)]);
+      } else if (q === "story") {
+        reply([
+          "📖 YETO'S ORIGIN STORY (1999 → NOW):",
+          "  1999: Graduated BS Psychology (USC Cebu) → entered HR, VECO & corporate sales.",
+          "  2015: Co-founded Hosaku agri-biotech, championing Filipino farmers nationwide.",
+          "  NOW : Creative Director, Graphic Editor & Developer leading 5 brands + AKYAT GROUP ↗",
+        ], "dim");
+      } else if (q === "ascii") {
+        reply([
+          " __   _______ _____ ___     _____ _____ ",
+          " \\ \\ / / ____|_   _/ _ \\   |___  |___  |",
+          "  \\ V /|  _|   | || | | |     / /   / / ",
+          "   | | | |___  | || |_| |    / /   / /  ",
+          "   |_| |_____| |_| \\___/    /_/   /_/   ",
+          "      CEBU CITY, PH · AKYAT GROUP ↗",
+        ], "ok");
+      } else if (q === "music" || q === "beat") {
+        [262, 330, 392, 523, 392, 440, 523, 659].forEach((f, i) => setTimeout(() => playHudBlip(f, 0.09, "triangle"), i * 105));
+        reply("🎶 PLAYING YETO-OS RETRO SYNTH GROOVE! (Try 'piano' to play your own notes!)");
+      } else if (q.startsWith("rps")) {
+        const pick = q.split(/\s+/)[1] || "";
+        const valid = ["rock", "paper", "scissors"];
+        if (!valid.includes(pick)) {
+          reply("PLAY ROCK-PAPER-SCISSORS → type: rps rock | rps paper | rps scissors", "sys");
+        } else {
+          const bot = valid[Math.floor(Math.random() * 3)];
+          const win = (pick === "rock" && bot === "scissors") || (pick === "paper" && bot === "rock") || (pick === "scissors" && bot === "paper");
+          const verdict = pick === bot ? "IT'S A TIE!" : win ? `YOU WIN, ${visitor.toUpperCase()}! 🏆` : "YETO-OS WINS! 😎";
+          reply([`YOU: ${pick.toUpperCase()}  vs  YETO-OS: ${bot.toUpperCase()}`, `→ ${verdict}`]);
+          if (win) window.triggerYetoOverdrive?.();
+        }
+      } else if (q.startsWith("8ball")) {
+        const answers = [
+          "Signs point to YES — ship it!",
+          "100% yes, and it's going to look awesome.",
+          "Ask again after a cup of Cebu coffee ☕",
+          "Without a doubt — Dum Spiro Spero!",
+          "Better not tell you now… try an Easter egg first 🥚",
+          "Outlook is legendary. Go for it!",
+        ];
+        reply(`🎱 MAGIC 8-BALL → ${answers[Math.floor(Math.random() * answers.length)]}`);
+      } else if (q === "coin" || q === "flip coin") {
+        const side = Math.random() < 0.5 ? "HEADS 🪙" : "TAILS 🪙";
+        reply(`COIN FLIP RESULT → ${side}`);
+      } else if (q === "dice" || q === "d20" || q === "roll d20") {
+        const n = 1 + Math.floor(Math.random() * 20);
+        reply(`🎲 D20 ROLL → ${n}${n === 20 ? " (CRITICAL HIT!!)" : n === 1 ? " (CRITICAL MISS 😅)" : ""}`);
+      } else if (q === "dir" || q === "ls") {
+        reply([
+          " Directory of C:\\YETO\\",
+          "  CAREER.EXE     25+ YRS   Graphic Design · Web & App Dev",
+          "  AKYAT.GRP      BRAND     Together, We Rise",
+          "  HANDYPLAY.APK  LIVE      handyplaytherapy.com",
+          "  HOSAKU.BIO     VENTURE   Agri-Biotech Inoculant",
+          "  SECRETS.EGG    50 ITEMS  Type 'eggs' to open vault!",
+        ], "dim");
+      } else if (q === "ping") {
+        reply([
+          "Pinging yetoaberasturi.com [CEBU-PH-EDGE] with 32 bytes:",
+          "Reply from Cebu: time=7ms TTL=77 · Status: READY TO COLLAB!",
+        ], "sys");
+      } else if (q === "time" || q === "date" || q.includes("what time")) {
+        const cebuNow = new Date().toLocaleString("en-PH", { timeZone: "Asia/Manila", dateStyle: "medium", timeStyle: "short" });
+        reply(`🕒 CEBU CITY LIVE TIME (PHT): ${cebuNow}`);
+      } else if (q === "whoami" || q.includes("who am i") || q.includes("my name")) {
+        reply(`YOU ARE: ${visitor.toUpperCase()} · PLAYER 2 IN YETO-OS! (Type 'vip' to view your pass)`);
+      } else if (q.includes("joke")) {
+        const jokes = [
+          "Why did the designer break up with the font? It just wasn't their type. 😄",
+          "Why do programmers prefer dark mode? Because light attracts bugs! 🐛",
+          "How many graphic editors does it take to change a bulb? Just 1 — after 14 revisions: Final_v2_REAL_FINAL.psd!",
+          "My CSS walked into a bar… and overflowed right out the container. 💻",
+        ];
+        reply(`😄 ${jokes[Math.floor(Math.random() * jokes.length)]}`);
+      } else if (q.includes("quote") || q.includes("verse")) {
+        const v = document.getElementById("verse-text")?.textContent?.trim() || "Dum Spiro Spero — While I breathe, I hope.";
+        reply(`✦ ${v}`);
+      } else if (q.includes("clue") || q.includes("hint") || q.includes("secret")) {
+        reply("🥚 HINT: Try 'akyat', 'arcade', 'psych', 'piano', 'snow', 'lechon', or click 🥚 0/50 EGGS above!");
+      } else if (/(what is your name|who are you|your name|about you|introduce)/.test(q)) {
+        reply([
+          `Hey ${visitor}! I'm Jacinto "Yeto" Aberasturi Jr. — Creative Director, Graphic Editor & Web/App Developer from Cebu City, PH.`,
+          "25+ years of craft across branding, digital marketing, web/app builds, and agri-biotech (Hosaku). Type 'skills' or 'brands'!",
+        ]);
+      } else if (/^(hi|hello|hey|yo|sup|kumusta|musta|maayong|good morning|good afternoon|good evening)/.test(q)) {
+        reply(`Hey ${visitor}! 👋 Welcome to YETO-OS! Ask me anything ("who are you?", "skills", "joke", "rps rock", "8ball", or "eggs").`);
+      } else if (/(how are you|kamusta ka)/.test(q)) {
+        reply(`Doing great in Cebu City, ${visitor}! Ready to design, code, and build. How's your day going?`);
+      } else if (/(where are you|location|from|cebu)/.test(q)) {
+        reply(`I'm based in Cebu City, Philippines (UTC+8) — collaborating locally & globally! Type 'cebu' or 'sinulog' for a surprise.`);
+      } else if (/(what do you do|skill|service|offer)/.test(q)) {
+        reply([
+          "CORE LOADOUT: Brand Identity · Graphic Design · Web & App Dev · Meta Campaigns · Short-Form Video & AI Visuals.",
+          "Tip: Check the 03 SKILLS tab or click ✦ Match-Maker for a 3-click blueprint!",
+        ]);
+      } else if (/(brand|portfolio|project|work|client)/.test(q)) {
+        reply("LIVE WORK: HandyPlay Therapy App + 5 HESREAL Group Brands (HESREAL, A-Plus, Rockmaster, Pump n' Go, SpaceDepot) + Hosaku! Check 02 WORK.");
+      } else if (/(hire|rate|price|cost|collab|book|avail)/.test(q)) {
+        reply(`Awesome, ${visitor}! You can email yeto.aberasturi@gmail.com, call 0926-22-33333, or type 'contact' to open the Transmission Console!`);
+      } else if (/(email|phone|call|number|facebook|social)/.test(q)) {
+        reply([
+          "✉ EMAIL: yeto.aberasturi@gmail.com",
+          "📞 PHONE: 0926-22-33333",
+          "📘 FACEBOOK: facebook.com/Yeto.Ph",
+        ], "sys");
+      } else if (/(school|college|education|degree|usc|psychology)/.test(q)) {
+        reply("🎓 BS in Psychology — University of San Carlos, Cebu City (1994–1999). Psst: type 'psych' for a mind-reading trick!");
+      } else if (/(motto|dum spiro|spero)/.test(q)) {
+        reply('✦ "Dum Spiro Spero" — Latin for "While I breathe, I hope." (Try typing \'hope\'!)');
+      } else if (/(thank|thanks|ty|salamat)/.test(q)) {
+        reply(`You're very welcome, ${visitor}! Daghang salamat for hanging out in YETO-OS! 🙏`);
+      } else if (/(cool|awesome|nice|amazing|love|wow|galing|astig|fire)/.test(q)) {
+        reply(`Appreciate that big time, ${visitor}! 🔥 You've got elite taste — try 'fireworks' or 'arcade'!`);
+      } else if (/(are you ai|are you human|are you a robot|bot)/.test(q)) {
+        reply(`Half retro MS-DOS, half Cebuano creativity, ${visitor}! Built by Yeto (a very real human in Cebu). 🤖✨`);
+      } else if (/(meaning of life|42)/.test(q)) {
+        reply(`42 in the universe… and 77 in YETO-OS, ${visitor}! (Try typing '77' 😉)`);
+      } else if (/(favorite food|hungry|eat|food)/.test(q)) {
+        reply(`Cebu Lechon + Puso + Dried Mangoes, ${visitor}! Type 'lechon' or 'mango' for a snack drop!`);
+      } else if (/(bored|play|fun|boredom)/.test(q)) {
+        reply("Never be bored here! Try: 'guess', 'trivia', 'slots', 'rps rock', 'arcade', 'piano', or 'riddle'!");
+      } else if (/(i love you|love u)/.test(q)) {
+        reply(`Aww, sending big respect right back, ${visitor}! 💖 (Try typing 'hearts'!)`);
+      } else if (/(good night|sleep|tired)/.test(q)) {
+        reply(`Rest well, ${visitor}! Great minds recharge before the next big climb. Dum Spiro Spero! 🌙`);
+      } else if (/(bye|goodbye|see you|exit|quit)/.test(q)) {
+        reply(`See you soon, ${visitor}! Don't forget to grab your custom VIP Pass ('vip') before you head out! ↗`);
+      } else {
+        // 100 Extra Interactive Terminal Commands Dictionary
+        const extra100 = {
+          // 1. DOS & Linux (10)
+          ver: "YETO-OS v7.7.0 (Cebu Dark-Mode Edition · Build 2026.12)",
+          tree: "C:\\YETO\\ ├── home/ ├── work/ ├── skills/ ├── about/ └── contact/ (100 eggs hidden!)",
+          pwd: "/home/cebu/yetoaberasturi.com",
+          uptime: "UPTIME: 25+ years of continuous creative & technical craft (0% burnout, 100% grit).",
+          echo: `ECHO → Hello ${visitor.toUpperCase()}! Your voice echoes across YETO-OS!`,
+          man: "MANUAL: Explore all 5 tabs, hunt 100 Easter eggs, play terminal games, and say hi on Contact!",
+          sudo: `Nice try, ${visitor}! You're already VIP Player 2 — no root password needed. 😎`,
+          chmod: "chmod 777 creativity.sh → Permissions unlocked for maximum imagination!",
+          reboot: "Soft reboot complete! Still looking sharp, {V}!",
+          shutdown: "Nice try! YETO-OS never sleeps — Dum Spiro Spero! ⚡",
+          // 2. Design & Branding (10)
+          typography: "TYPE RULE: Pair 1 bold display font with 1 crisp mono/sans — clarity beats clutter.",
+          grid: "GRID RULE: Consistent spacing makes any layout feel 10× more expensive.",
+          contrast: "CONTRAST RULE: If the eye doesn't know where to look in 2 seconds, raise the contrast!",
+          palette2: "SIGNATURE PALETTE: Deep Space #060913 · Cyber Cobalt #4F7CFF · Emerald #34D399 · AKYAT Coral #D9532F.",
+          whitespace: "WHITESPACE: Empty space isn't wasted space — it's oxygen for your message.",
+          rgb: "RGB (Red, Green, Blue) — Additive light for screens, apps, and glowing HUDs!",
+          cmyk: "CMYK (Cyan, Magenta, Yellow, Key) — Subtractive ink for crisp print catalogs & signage!",
+          dpi: "PRINT TIP: Always export print artwork at 300 DPI with bleed marks!",
+          golden: "GOLDEN RATIO (1.618): Nature's secret harmony hidden inside great logos & layouts.",
+          minimal: "MINIMALISM: Perfection is achieved when there is nothing left to remove.",
+          // 3. Web & Dev (10)
+          localhost: "127.0.0.1 — There's no place like localhost, {V}! 🏠",
+          "404": "404: Boring portfolio not found! You're in YETO-OS!",
+          "500": "500 Internal Coffee Error — refilling Cebu espresso... ✓ FIXED!",
+          "200": "200 OK — Everything on yetoaberasturi.com is running smooth & fast!",
+          regex: "/^[a-z0-9]+$/i — Now you have TWO problems! 😄",
+          vim: "How do you exit Vim, {V}? Type :q! (or just stay and play here!)",
+          vscode: "VS Code + dark theme + lo-fi beats = peak shipping flow.",
+          npm: "npm install awesome-design-and-code → 0 vulnerabilities found!",
+          stack: "STACK: HTML5 · Modern CSS · Vanilla JS · GSAP · Canvas 2D · Netlify Edge Functions & Blobs.",
+          commit: "git commit -m 'made {V} smile in the terminal'",
+          // 4. Cebu & Philippines (10)
+          mactan: "🏝️ MACTAN ISLAND: Home of Lapu-Lapu, world-class beaches & MCIA Airport!",
+          osmena: "⛰️ OSMEÑA PEAK: Highest peak in Cebu — pure AKYAT energy!",
+          colon: "🏛️ COLON STREET: The oldest street in the Philippines, right in downtown Cebu!",
+          bohol: "🍫 BOHOL: Just a quick ferry from Cebu — Chocolate Hills & Tarsiers!",
+          siargao: "🏄 SIARGAO: Surf capital vibes & island creativity!",
+          adobo: "🍲 ADOBO: Every Filipino family has the 'best' recipe — and they're all right!",
+          halo: "🍧 HALO-HALO: Mix everything awesome together — just like a multi-disciplinary portfolio!",
+          jeepney: "🚌 JEEPNEY: Iconic Filipino street art on wheels — bold colors & community!",
+          kuya: "Yes, {V}? Kuya Yeto is ready to help build your next project!",
+          boss: "Yes Boss {V}! Ready to design, code, and launch whenever you are!",
+          // 5. Business & Marketing (10)
+          pitch: "ELEVATOR PITCH: 25+ years uniting graphic design, buyer psychology & clean code under one roof.",
+          roi: "ROI TIP: Great branding lowers ad costs because people trust you faster.",
+          kpi: "TOP KPI: Does the visitor immediately understand what you do and feel excited to reach out?",
+          funnel: "FUNNEL: Attention (Hook) → Trust (Proof) → Desire (Demo) → Action (1-Click Contact).",
+          seo: "SEO CHECK: Fast loads, semantic HTML, JSON-LD schema, sitemap.xml & clean meta tags — all live!",
+          cta: "CTA RULE: One clear action beats five confusing buttons.",
+          copy: "COPYWRITING TIP: Talk about the visitor's outcome, not just your features!",
+          launch: "LAUNCH RULE: Ship early, listen closely, iterate fast!",
+          scale: "SCALE: Systems + repeatable templates + strong brand identity = effortless growth.",
+          pivot: "PIVOT: Changing direction isn't failing — it's upgrading your map with real data.",
+          // 6. Psychology & Mind (10)
+          dopamine: "🧠 DOPAMINE: Micro-rewards (XP, confetti, Easter eggs) make exploration genuinely joyful!",
+          flow: "🌊 FLOW STATE: Challenge matched perfectly with skill — where your best work happens.",
+          habit: "🔁 HABIT LOOP: Cue → Routine → Reward. Tiny daily craft compounds into mastery.",
+          trust: "🤝 TRUST: Consistency + transparency + real proof beats hype every single time.",
+          empathy: "💡 EMPATHY: Great design starts by stepping into your audience's shoes.",
+          bias: "🧠 HALO EFFECT: When your website looks world-class, people assume your service is too!",
+          focus: "🎯 FOCUS: Say no to 10 good ideas so you can execute 1 legendary one.",
+          memory: "🧩 VON RESTORFF EFFECT: The one thing that stands out is the one thing people remember!",
+          persuasion: "✨ PERSUASION: Lead with clarity, back it with proof, invite without pressure.",
+          mindset: "⛰️ GROWTH MINDSET: Every obstacle is just a steep trail to a better view.",
+          // 7. Faith & Motivation (10)
+          pray: "🙏 Taking a quiet moment for peace, wisdom, and gratitude today, {V}.",
+          grace: "✨ Grace over perfection — keep moving forward with a steady heart, {V}.",
+          faith: "🕊️ Faith is taking the first step even when you don't see the whole staircase.",
+          peace: "🌿 Wishing you calm, clarity, and deep peace today, {V}.",
+          joy: "☀️ Joy is a choice — and you brought great energy to YETO-OS today!",
+          courage: "🦁 Courage doesn't mean zero fear — it means shipping anyway!",
+          discipline: "⚡ Motivation starts the engine; discipline finishes the race.",
+          humble: "🙏 Stay humble in victory, steady in storms, generous with what you know.",
+          grateful: "💛 Gratitude turns what we have into more than enough.",
+          blessed: "✦ Blessed to be a blessing — wishing favor on everything you build, {V}!",
+          // 8. Pop Culture (10)
+          matrix2: "💊 Red pill or blue pill, {V}? Take the Emerald pill and explore YETO-OS!",
+          starwars: "⚔️ May the Force (and clean CSS) be with you, {V}!",
+          batman: "🦇 I'm Batman… just kidding, I'm Yeto — but both love dark mode!",
+          ironman: "🦾 JARVIS online. HUD telemetry at 100%, {V}!",
+          goku: "🔥 Power level rising… IT'S OVER 9000 (and LVL 77 in YETO-OS)!",
+          naruto: "🍥 Believe it, {V}! Never give up on your creative ninja way!",
+          onepiece: "🏴‍☠️ Set sail for the Grand Line of great design, Captain {V}!",
+          zelda: "🗡️ It's dangerous to go alone! Take this custom VIP Pass ('vip')!",
+          mario: "🍄 It's-a me, YETO-OS! Level up your brand today!",
+          tetris: "🧱 Dropping clean blocks into place since 1999!",
+          // 9. Quick Generators & Fun (10)
+          affirm: `✨ AFFIRMATION FOR {V}: You are capable, creative, and right on time for your breakthrough!`,
+          tip: "💡 PRO TIP: Check the 02 WORK tab to test the live Brand Identity Color Lab!",
+          challenge: "🎯 MINI-CHALLENGE FOR {V}: Beat 77 points in 'arcade' AND defeat the 'battle' Bug Dragon!",
+          idea: "💡 PROJECT IDEA: Build an interactive landing page with a mini-game that captures leads!",
+          namegen: `✨ BRAND NAME IDEA → ${["NOVA", "KINETIC", "SOLAR", "APEX", "PULSE"][Math.floor(Math.random() * 5)]} ${["LABS", "CRAFT", "STUDIO", "WORKS", "FLOW"][Math.floor(Math.random() * 5)]}`,
+          slogan: "📣 SLOGAN GENERATOR → 'Built with Heart. Engineered to Stand Out.'",
+          emoji: `🎲 RANDOM EMOJI DROP → ${["🚀", "🔥", "💎", "⚡", "🎨", "🏝️", "👑", "🥚"][Math.floor(Math.random() * 8)]}`,
+          lucky: `🍀 LUCKY NUMBER FOR {V} TODAY → ${1 + Math.floor(Math.random() * 99)}`,
+          rate: "⭐ Head to 05 CONTACT to rate YETO-OS 1–5 stars and sign the Live Visitor Wall!",
+          credits: "🎬 CREDITS: Designed & directed by Jacinto 'Yeto' Aberasturi Jr. (Cebu City, PH) · AKYAT GROUP ↗",
+          // 10. Quick Info (10)
+          resume2: "📄 Open 04 ABOUT → 01 Profile & Stats to print/save Yeto's 1-Page Executive Summary!",
+          cv: "📄 25+ years: HESREAL (5 Brands), MCIA SAP, Hosaku Co-Founder, AIA/PHILAM, VECO, Coca-Cola.",
+          linkedin: "🔗 Connect via yetoaberasturi.com or facebook.com/Yeto.Ph!",
+          github: "🐙 Source hosted on GitHub (thesainty/yeto-portfolio) & deployed on Netlify Edge.",
+          domain: "🌐 OFFICIAL DOMAIN: https://yetoaberasturi.com (HTTPS SSL Secured)",
+          host: "⚡ HOSTING: Netlify Global Edge CDN + Serverless Functions + Blobs.",
+          stack2: "🛠️ TOOLS: Photoshop, Illustrator, Premiere, Figma, VS Code, HTML/CSS/JS, GSAP, AI Workflows.",
+          award: "🏆 GREATEST AWARD: Real client results, lasting partnerships & happy users!",
+          mission: "🎯 MISSION: Turn complex ideas into bold, human-centered brands and interactive web experiences.",
+          vision: "⛰️ VISION: AKYAT GROUP — Design, Code, Multi-Sector. Together, We Rise!",
+        };
+
+        if (extra100[q]) {
+          reply(extra100[q].replace(/\{V\}/g, visitor.toUpperCase()));
+        } else {
+          appendLine(`YETO-OS: Hmm, I didn't catch "${raw}", ${visitor} — try 'cmds', 'list100', 'battle', 'hangman', 'slots', 'trivia', or 'clue'!`, "warn");
+        }
+      }
     }
   };
 
@@ -3367,15 +4139,90 @@ function initMissionPresets() {
   const chips = document.querySelectorAll(".preset-chip");
   const selectEl = document.getElementById("project-type");
   const msgEl = document.getElementById("sender-message");
+
+  // Interactive 4-Stage Studio Pipeline Action Bar (Skills -> Launch Console)
+  const chevSteps = Array.from(document.querySelectorAll("#process-pipeline .chev-step"));
+  const simBtn = document.getElementById("lc-simulate-stage-btn");
+  const lockStageBtn = document.getElementById("lc-lock-stage-btn");
+  const sabProgress = document.getElementById("lc-sab-progress");
+  const sabHint = document.getElementById("lc-sab-hint");
+
+  if (chevSteps.length && simBtn && lockStageBtn) {
+    const stageMeta = [
+      { label: "01 · Discover", action: "⚡ Simulate Brand Audit", done: "Brand audit & audience psychology roadmap verified!", brief: "Stage 01 Discover (Brand Audit & Audience Psychology Roadmap)" },
+      { label: "02 · Design", action: "🎨 Simulate Design System", done: "Visual identity, typography & interactive UI direction verified!", brief: "Stage 02 Design (Brand System & Interactive UI Design)" },
+      { label: "03 · Build", action: "💻 Simulate Code Build", done: "Clean responsive code, motion & performance optimization verified!", brief: "Stage 03 Build (Custom Web/App Development & Motion)" },
+      { label: "04 · Launch", action: "🚀 Simulate Live Launch", done: "Custom domain, HTTPS SSL & live deployment checks passed!", brief: "Stage 04 Launch (Live Deployment, Domain & Growth Handoff)" },
+    ];
+    let activeStage = 0;
+    const testedStages = new Set();
+
+    const syncStageBar = () => {
+      const m = stageMeta[activeStage] || stageMeta[0];
+      const isDone = testedStages.has(activeStage);
+      simBtn.textContent = isDone ? `✓ ${m.label} Verified` : m.action;
+      if (sabProgress) {
+        sabProgress.textContent = testedStages.size >= 4
+          ? "✓ ALL 4/4 STAGES READY!"
+          : `STAGES TESTED: ${testedStages.size}/4`;
+      }
+      if (sabHint) {
+        sabHint.textContent = isDone ? m.done : `Tap to run a live check on Stage ${m.label}`;
+      }
+      chevSteps.forEach((b, i) => b.classList.toggle("is-verified", testedStages.has(i)));
+    };
+
+    chevSteps.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeStage = Number(btn.dataset.step || 0);
+        syncStageBar();
+      });
+    });
+
+    simBtn.addEventListener("click", () => {
+      const m = stageMeta[activeStage] || stageMeta[0];
+      testedStages.add(activeStage);
+      syncStageBar();
+      playHudBlip(820 + activeStage * 65, 0.065, "sine");
+      const who = (window._yetoVisitorName || "PLAYER 2").toUpperCase();
+      if (testedStages.size >= 4) {
+        window.triggerYetoOverdrive?.();
+        showHudToast(`🚀 ALL 4 PIPELINE STAGES VERIFIED BY ${who} — READY TO LAUNCH!`);
+      } else {
+        showHudToast(`✓ ${m.label.toUpperCase()} SIMULATED BY ${who}!`);
+      }
+    });
+
+    lockStageBtn.addEventListener("click", () => {
+      const m = stageMeta[activeStage] || stageMeta[0];
+      const who = window._yetoVisitorName ? `Hi Yeto, this is ${window._yetoVisitorName}!` : "Hi Yeto!";
+      window.navigateYetoView?.("contact");
+      if (msgEl) {
+        msgEl.value = `${who} I'd like to start with ${m.brief}. Here's what I'm planning:`;
+        msgEl.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+      playHudBlip(900, 0.05);
+      showHudToast(`🔒 LOCKED ${m.label.toUpperCase()} INTO CONTACT BRIEF!`);
+    });
+
+    syncStageBar();
+  }
+
   if (!chips.length || !selectEl || !msgEl) return;
 
   chips.forEach((chip) => {
     chip.addEventListener("click", () => {
-      playHudBlip(760, 0.05);
+      playHudBlip(820, 0.055, "sine");
       chips.forEach((c) => c.classList.remove("is-picked"));
       chip.classList.add("is-picked");
       if (chip.dataset.type) selectEl.value = chip.dataset.type;
-      if (chip.dataset.brief) msgEl.value = chip.dataset.brief;
+      if (chip.dataset.brief) {
+        const who = window._yetoVisitorName;
+        msgEl.value = who ? chip.dataset.brief.replace("Hi Yeto,", `Hi Yeto, this is ${who}!`) : chip.dataset.brief;
+        msgEl.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+      const whoUp = (window._yetoVisitorName || "PLAYER 2").toUpperCase();
+      showHudToast(`⚡ QUEST LOCKED FOR ${whoUp}: ${(chip.dataset.type || "MISSION").toUpperCase()}!`);
       msgEl.focus();
     });
   });
@@ -4044,6 +4891,7 @@ function initCrtPreloader(forceReplay = false) {
         onComplete: () => {
           splash.remove();
           window.dispatchEvent(new Event("resize"));
+          window.promptYetoVisitorName?.(true);
         },
       });
 
@@ -5396,7 +6244,30 @@ function initTenFinalPolish() {
     }
   });
 
-  // #5 Smooth Hero Stat Number Count-Up
+  // #5 Smooth Hero Stat Number Count-Up + Gyro Core 1 -> 77 Count-Up
+  const gyroValEl = document.getElementById("gyro-lvl-val");
+  const gyroSealEl = document.getElementById("studio-seal");
+  let gyroRaf = null;
+
+  window.animateYetoLvl77 = () => {
+    if (!gyroValEl) return;
+    if (gyroRaf) cancelAnimationFrame(gyroRaf);
+    const startTs = performance.now();
+    const duration = 1350;
+    const step = (now) => {
+      const p = Math.min(1, (now - startTs) / duration);
+      const eased = 1 - Math.pow(1 - p, 3);
+      const cur = Math.max(1, Math.round(1 + eased * 76));
+      gyroValEl.textContent = String(cur);
+      if (p < 1) gyroRaf = requestAnimationFrame(step);
+      else gyroValEl.textContent = "77";
+    };
+    gyroValEl.textContent = "1";
+    gyroRaf = requestAnimationFrame(step);
+  };
+
+  gyroSealEl?.addEventListener("mouseenter", () => window.animateYetoLvl77?.());
+
   document.querySelectorAll(".hud-stat-val").forEach((el) => {
     const raw = (el.textContent || "").trim();
     const match = raw.match(/^(.*?)(\d+)(.*)$/);
@@ -5405,11 +6276,12 @@ function initTenFinalPolish() {
     const target = Number(numStr);
     if (!target) return;
     let frame = 0;
-    const total = 28;
+    const total = 42;
     const step = () => {
       frame++;
       const eased = 1 - Math.pow(1 - frame / total, 3);
-      el.textContent = `${prefix}${Math.round(target * eased)}${suffix}`;
+      const val = Math.max(1, Math.round(1 + (target - 1) * eased));
+      el.textContent = `${prefix}${val}${suffix}`;
       if (frame < total) requestAnimationFrame(step);
       else el.textContent = raw;
     };
@@ -5434,6 +6306,956 @@ function initTenFinalPolish() {
       playHudBlip(cmdScale[cmdTick], 0.035, "sine");
     }
   });
+}
+
+/* ==========================================================================
+   10 Pre-Push Features
+   ========================================================================== */
+
+function initTenPrePushFeatures() {
+  // #1 Brand Logo Lightbox Showcase Gallery
+  const galDialog = document.getElementById("gallery-dialog");
+  const galStage = document.getElementById("gallery-stage");
+  const galCounter = document.getElementById("gallery-counter");
+  const galItems = BRAND_FACECARDS;
+  let galIdx = 0;
+
+  const renderGal = () => {
+    const item = galItems[galIdx];
+    if (!item || !galStage) return;
+    if (galCounter) galCounter.textContent = `BRAND GALLERY · 0${galIdx + 1} / 0${galItems.length}`;
+    galStage.innerHTML = `
+      <div class="gal-visual">
+        ${item.backdropImage ? `<img src="${item.backdropImage}" alt="" class="gal-bg" />` : ""}
+        ${item.logoImage ? `<img src="${item.logoImage}" alt="${item.title}" class="gal-logo${item.logoFullBleed ? " is-fullbleed" : ""}" />` : `<span class="facecard-monogram" style="position:relative;z-index:2;font-size:2rem;">${item.monogram}</span>`}
+      </div>
+      <span class="mono-blue">${item.categoryLabel} · ${item.year}</span>
+      <h3 class="gal-title">${item.title}</h3>
+      <p class="gal-sub">${item.summary}</p>
+    `;
+  };
+
+  document.getElementById("open-gallery-btn")?.addEventListener("click", () => {
+    galIdx = 0;
+    renderGal();
+    playHudBlip(820, 0.05);
+    galDialog?.showModal();
+  });
+  document.getElementById("gallery-close")?.addEventListener("click", () => galDialog?.close());
+  galDialog?.addEventListener("click", (e) => { if (e.target === galDialog) galDialog.close(); });
+  document.getElementById("gallery-prev")?.addEventListener("click", () => {
+    galIdx = (galIdx - 1 + galItems.length) % galItems.length;
+    playHudBlip(680, 0.045);
+    renderGal();
+  });
+  document.getElementById("gallery-next")?.addEventListener("click", () => {
+    galIdx = (galIdx + 1) % galItems.length;
+    playHudBlip(780, 0.045);
+    renderGal();
+  });
+  document.getElementById("gallery-inquire")?.addEventListener("click", () => {
+    const item = galItems[galIdx];
+    galDialog?.close();
+    const msgEl = document.getElementById("sender-message");
+    if (msgEl && item) msgEl.value = `Hi Yeto! I saw ${item.title} in your Brand Gallery and would love a similar visual system:`;
+    window.navigateYetoView?.("contact");
+  });
+
+  // #4 Bookmark / Shortlist Projects on Work Facecards
+  window._yetoShortlist = new Set();
+  const slBar = document.getElementById("shortlist-bar");
+  const slText = document.getElementById("shortlist-text");
+  const updateShortlist = () => {
+    const n = window._yetoShortlist.size;
+    if (slBar) slBar.hidden = n === 0;
+    if (slText) slText.textContent = `★ ${n} Brand${n === 1 ? "" : "s"} Shortlisted`;
+  };
+
+  document.getElementById("facecard-grid")?.addEventListener("click", (e) => {
+    const starBtn = e.target.closest(".facecard-star");
+    if (!starBtn) return;
+    e.stopPropagation();
+    const id = starBtn.dataset.starId;
+    if (!id) return;
+    if (window._yetoShortlist.has(id)) {
+      window._yetoShortlist.delete(id);
+      starBtn.classList.remove("is-starred");
+      starBtn.textContent = "☆";
+    } else {
+      window._yetoShortlist.add(id);
+      starBtn.classList.add("is-starred");
+      starBtn.textContent = "★";
+    }
+    playHudBlip(840, 0.045);
+    updateShortlist();
+  });
+
+  document.getElementById("shortlist-send-btn")?.addEventListener("click", () => {
+    const names = BRAND_FACECARDS.filter((b) => window._yetoShortlist.has(b.id)).map((b) => b.title);
+    const msgEl = document.getElementById("sender-message");
+    if (msgEl && names.length) {
+      msgEl.value = `Hi Yeto! I shortlisted these brand styles from your portfolio: ${names.join(", ")}.\n\nHere is my project brief:`;
+    }
+    showHudToast("★ SHORTLIST ATTACHED TO CONTACT");
+    window.navigateYetoView?.("contact");
+  });
+
+  // #3 Interactive 4-Step Kinetic Chevron Conveyor (Auto-Cycles cleanly when on Skills!)
+  const ppSteps = Array.from(document.querySelectorAll("#process-pipeline .chev-step"));
+  const ppReadout = document.getElementById("pp-readout");
+  const PP_COPY = [
+    "01 DISCOVER — Brand audit, audience psychology & clear project roadmap.",
+    "02 DESIGN — High-impact identity systems, UI mockups & motion prototypes.",
+    "03 BUILD — Clean responsive code, Meta campaign assets & interactive apps.",
+    "04 LAUNCH — Custom domain, SSL, analytics & continuous growth support.",
+  ];
+  let ppIdx = 0;
+  let ppAuto = true;
+
+  const setPipelineStep = (idx) => {
+    ppIdx = idx % PP_COPY.length;
+    ppSteps.forEach((b, i) => {
+      const act = i === ppIdx;
+      b.classList.toggle("is-active", act);
+      b.setAttribute("aria-selected", String(act));
+    });
+    if (ppReadout) ppReadout.textContent = PP_COPY[ppIdx];
+  };
+
+  ppSteps.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      ppAuto = false;
+      const idx = Number(btn.dataset.step || 0);
+      setPipelineStep(idx);
+      playHudBlip(740 + idx * 40, 0.045);
+    });
+  });
+
+  if (ppSteps.length) {
+    setInterval(() => {
+      if (!ppAuto) return;
+      if (document.documentElement.getAttribute("data-active-view") !== "services") return;
+      setPipelineStep((ppIdx + 1) % ppSteps.length);
+    }, 3500);
+  }
+
+  // #5 HUD Experience Settings Modal
+  const setDialog = document.getElementById("settings-dialog");
+  document.getElementById("open-settings-btn")?.addEventListener("click", () => {
+    playHudBlip(800, 0.05);
+    setDialog?.showModal();
+  });
+  document.getElementById("settings-close")?.addEventListener("click", () => setDialog?.close());
+  setDialog?.addEventListener("click", (e) => { if (e.target === setDialog) setDialog.close(); });
+
+  const speedPills = document.querySelectorAll("#motion-speed-pills .set-pill");
+  speedPills.forEach((p) => {
+    p.addEventListener("click", () => {
+      const sp = p.dataset.speed || "normal";
+      document.documentElement.setAttribute("data-motion-speed", sp);
+      speedPills.forEach((x) => x.classList.toggle("is-active", x === p));
+      playHudBlip(780, 0.045);
+      showHudToast(`⚙ MOTION SPEED: ${sp.toUpperCase()}`);
+    });
+  });
+
+  document.querySelectorAll("#settings-theme-pills .set-pill").forEach((p) => {
+    p.addEventListener("click", () => {
+      document.querySelector(`.theme-dot[data-theme="${p.dataset.setTheme}"]`)?.click();
+    });
+  });
+
+  document.getElementById("settings-replay-btn")?.addEventListener("click", () => {
+    setDialog?.close();
+    window.replayYetoIntro?.();
+  });
+  document.getElementById("settings-sfx-btn")?.addEventListener("click", () => {
+    document.getElementById("sfx-toggle")?.click();
+  });
+
+  // #6 1-Click Bio + Contact Pack
+  document.getElementById("download-bio-pack-btn")?.addEventListener("click", () => {
+    document.getElementById("download-vcard-btn")?.click();
+    setTimeout(() => document.getElementById("open-resume-btn")?.click(), 220);
+  });
+
+  // #8 Brand Lab Raw Idea vs. Yeto System Toggle
+  const rawBtn = document.getElementById("lab-raw-toggle");
+  const labCard = document.getElementById("lab-preview-card");
+  rawBtn?.addEventListener("click", () => {
+    if (!labCard) return;
+    const isRaw = labCard.classList.toggle("is-raw-mode");
+    rawBtn.setAttribute("aria-pressed", String(isRaw));
+    rawBtn.textContent = isRaw ? "✦ Back to Yeto System" : "⇄ Compare Raw Idea";
+    playHudBlip(isRaw ? 520 : 860, 0.05);
+  });
+
+  // #10 Friendly Come-Back Browser Tab Title
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      document.title = "✦ YETO ABERASTURI — Deck Ready";
+    } else if (window._yetoActiveTitle) {
+      document.title = window._yetoActiveTitle;
+    }
+  });
+}
+
+/* ==========================================================================
+   Interactive Visitor Callsign Personalization + Real Unique-IP Counter
+   ========================================================================== */
+
+function initVisitorPersonalizationAndCounter() {
+  const dialog = document.getElementById("visitor-name-dialog");
+  const form = document.getElementById("visitor-name-form");
+  const input = document.getElementById("visitor-name-input");
+  const skipBtn = document.getElementById("visitor-skip-btn");
+  const skipX = document.getElementById("visitor-skip-x");
+  const playerPill = document.getElementById("footer-player-pill");
+  const visitorPill = document.getElementById("footer-visitor-pill");
+  const heroBanner = document.getElementById("hero-visitor-banner");
+  const heroBannerText = document.getElementById("hero-visitor-text");
+  const heroRoleTag = document.getElementById("hvb-role-tag");
+  const heroDeltaTag = document.getElementById("hvb-delta-tag");
+  const heroWpmTag = document.getElementById("hvb-wpm-tag");
+  const heroRoleTip = document.getElementById("hvb-role-tip");
+  const heroEditBtn = document.getElementById("hero-edit-name-btn");
+  const contactVisitorName = document.getElementById("contact-visitor-name");
+  const raterNameEl = document.getElementById("vl-rater-name");
+  const vipSerial = document.getElementById("vip-pass-serial");
+  const vipGuest = document.getElementById("vip-pass-guest");
+  const vipHolder = document.getElementById("vip-pass-holder");
+  const vipMeta = document.getElementById("vip-pass-meta");
+  const aiGreeting = document.getElementById("yeto-ai-greeting");
+
+  let visitorNumber = null;
+  let visitorRole = "Explorer";
+  let bestWpm = 0;
+  let xpSet = new Set();
+
+  try {
+    visitorRole = localStorage.getItem("yeto-visitor-role") || "Explorer";
+    bestWpm = Number(localStorage.getItem("yeto-visitor-wpm") || 0) || 0;
+    const savedXp = JSON.parse(localStorage.getItem("yeto-visitor-xp") || "[]");
+    if (Array.isArray(savedXp)) savedXp.forEach((k) => xpSet.add(k));
+  } catch { /* ignore */ }
+
+  const roleConfig = {
+    "Hiring / Recruiter": {
+      badge: "💼 HIRING",
+      tip: "Quick path for recruiters: check 04 About → Experience Track or download the 1-Page Executive Summary.",
+    },
+    "Founder / Client": {
+      badge: "🚀 FOUNDER",
+      tip: "Building a brand or app? Try ✦ Match-Maker above to map a custom mission blueprint in 3 clicks.",
+    },
+    "Fellow Creative": {
+      badge: "🎨 CREATIVE",
+      tip: "Welcome fellow maker! Check out the HandyPlay live IDE & Brand Color Lab in 02 Work.",
+    },
+    Explorer: {
+      badge: "👋 EXPLORING",
+      tip: "",
+    },
+  };
+
+  // #8 Time-of-Day Personal Greeting + Visitor-to-Cebu Clock Delta
+  const getTimeGreeting = () => {
+    const h = new Date().getHours();
+    if (h >= 5 && h < 12) return "GOOD MORNING";
+    if (h >= 12 && h < 18) return "GOOD AFTERNOON";
+    if (h >= 18 && h < 23) return "GOOD EVENING";
+    return "LATE-NIGHT BUILDER";
+  };
+
+  const syncClockDelta = () => {
+    if (!heroDeltaTag) return;
+    // Cebu is UTC+8 (offset -480 minutes in JS getTimezoneOffset)
+    const userOffsetHrs = -new Date().getTimezoneOffset() / 60;
+    const diff = Math.round(8 - userOffsetHrs);
+    if (diff === 0) {
+      heroDeltaTag.textContent = "CEBU · SAME TIMEZONE";
+    } else {
+      const sign = diff > 0 ? "+" : "";
+      heroDeltaTag.textContent = `CEBU ${sign}${diff}H FROM YOU`;
+    }
+  };
+  syncClockDelta();
+
+  // #2 Visitor Achievement & XP Tracker (0/6 → 6/6 VIP EXPLORER)
+  const xpBtn = document.getElementById("hvb-xp-btn");
+  const xpCountEl = document.getElementById("hvb-xp-count");
+  const xpDrawer = document.getElementById("hvb-xp-drawer");
+  const xpRankEl = document.getElementById("hvb-xp-rank");
+  const xpFillEl = document.getElementById("hvb-xp-fill");
+  const xpChips = Array.from(document.querySelectorAll("#hvb-xp-grid .xp-chip"));
+
+  const getXpRank = (n) => {
+    if (n >= 6) return "VIP EXPLORER ★";
+    if (n >= 4) return "PRO NAVIGATOR";
+    if (n >= 2) return "CURIOUS SCOUT";
+    return "ROOKIE VISITOR";
+  };
+
+  const renderXp = () => {
+    const n = xpSet.size;
+    if (xpCountEl) xpCountEl.textContent = `${n}/6`;
+    if (xpBtn) xpBtn.classList.toggle("is-vip", n >= 6);
+    if (xpRankEl) xpRankEl.textContent = `RANK: ${getXpRank(n)}`;
+    if (xpFillEl) xpFillEl.style.width = `${Math.round((n / 6) * 100)}%`;
+    xpChips.forEach((chip) => {
+      chip.classList.toggle("is-done", xpSet.has(chip.dataset.xp));
+    });
+  };
+
+  const unlockVisitorXp = (key, label) => {
+    if (!key || xpSet.has(key)) return;
+    xpSet.add(key);
+    try { localStorage.setItem("yeto-visitor-xp", JSON.stringify([...xpSet])); } catch { /* ignore */ }
+    renderXp();
+    const who = (window._yetoVisitorName || "PLAYER 2").toUpperCase();
+    if (xpSet.size >= 6) {
+      window.triggerYetoOverdrive?.();
+      showHudToast(`🏆 ${who} REACHED 6/6 XP — VIP EXPLORER UNLOCKED!`);
+    } else if (label) {
+      showHudToast(`✦ +1 XP (${xpSet.size}/6): ${label}`);
+    }
+  };
+  window.unlockYetoVisitorXp = unlockVisitorXp;
+  renderXp();
+
+  xpBtn?.addEventListener("click", () => {
+    if (!xpDrawer) return;
+    const willOpen = xpDrawer.hidden;
+    xpDrawer.hidden = !willOpen;
+    xpBtn.setAttribute("aria-expanded", String(willOpen));
+    playHudBlip(willOpen ? 820 : 620, 0.04);
+  });
+
+  // Hook passive XP triggers across existing interactive elements
+  document.addEventListener("click", (e) => {
+    if (e.target.closest(".facecard, .brand-chip, #open-gallery-btn")) {
+      unlockVisitorXp("work", "Inspected Yeto's Work");
+    }
+    if (e.target.closest("#hosaku-inoculate-btn, #hosaku-biolab-canvas")) {
+      unlockVisitorXp("hosaku", "Inoculated Hosaku Soil");
+    }
+  });
+
+  // #10 Terminal Typing High Score (WPM) Stamp
+  const syncWpmBadge = () => {
+    if (heroWpmTag) {
+      if (bestWpm > 0) {
+        heroWpmTag.hidden = false;
+        heroWpmTag.textContent = `⚡ ${bestWpm} WPM`;
+      } else {
+        heroWpmTag.hidden = true;
+      }
+    }
+    if (vipMeta) {
+      const parts = [roleConfig[visitorRole]?.badge || "👋 EXPLORING", `XP ${xpSet.size}/6`, getXpRank(xpSet.size)];
+      if (bestWpm > 0) parts.push(`⚡ ${bestWpm} WPM`);
+      vipMeta.textContent = parts.join(" · ");
+    }
+  };
+
+  window.recordYetoVisitorWpm = (wpm) => {
+    const val = Math.max(0, Number(wpm) || 0);
+    if (val > bestWpm) {
+      bestWpm = val;
+      try { localStorage.setItem("yeto-visitor-wpm", String(bestWpm)); } catch { /* ignore */ }
+    }
+    syncWpmBadge();
+    unlockVisitorXp("typing", `Speed Coder (${val} WPM)`);
+  };
+
+  const syncHeroBanner = () => {
+    const clean = window._yetoVisitorName || "";
+    if (!heroBanner || !heroBannerText) return;
+    const greet = getTimeGreeting();
+    const who = clean ? clean.toUpperCase() : "VISITOR";
+    const numTag = visitorNumber ? ` · #${String(visitorNumber).padStart(4, "0")}` : "";
+    heroBannerText.innerHTML = `${greet}, <strong>${who}</strong>${numTag}`;
+
+    const cfg = roleConfig[visitorRole] || roleConfig.Explorer;
+    if (heroRoleTag) {
+      heroRoleTag.hidden = false;
+      heroRoleTag.textContent = cfg.badge;
+    }
+    if (heroRoleTip) {
+      if (cfg.tip) {
+        heroRoleTip.hidden = false;
+        heroRoleTip.textContent = cfg.tip;
+      } else {
+        heroRoleTip.hidden = true;
+      }
+    }
+    syncWpmBadge();
+  };
+
+  // #3 4-Emoji Visitor Reaction Bar
+  const reactionMap = {
+    fire: { freq: 980, msg: (w) => `🔥 ${w} DROPPED FIRE ON YETO'S PORTFOLIO!` },
+    respect: { freq: 860, msg: (w) => `👏 MUCH RESPECT, ${w} — THANK YOU!` },
+    collab: { freq: 920, msg: (w) => `🤝 LET'S BUILD SOMETHING EPIC, ${w}!` },
+    coffee: { freq: 780, msg: (w) => `☕ CEBU COFFEE IS ON YETO NEXT TIME, ${w}!` },
+  };
+  document.querySelectorAll(".hvb-react-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const key = btn.dataset.react;
+      const spec = reactionMap[key] || reactionMap.fire;
+      const who = (window._yetoVisitorName || "FRIEND").toUpperCase();
+      playHudBlip(spec.freq, 0.07, "sine");
+      window.triggerYetoOverdrive?.();
+      showHudToast(spec.msg(who));
+      unlockVisitorXp("react", "Sent Live Reaction");
+      if (key === "collab") {
+        setTimeout(() => window.navigateYetoView?.("contact"), 650);
+      }
+    });
+  });
+
+  // #9 "Pick Your Vibe" 4-Preset Selector (Cobalt / Emerald / Crimson / Stealth Gold)
+  const vibeDots = Array.from(document.querySelectorAll(".vibe-dot"));
+  const applyVibeTheme = (themeName, announce = false) => {
+    const valid = ["blue", "emerald", "crimson", "gold"].includes(themeName) ? themeName : "blue";
+    document.documentElement.setAttribute("data-theme", valid);
+    try { localStorage.setItem("yeto-theme", valid); } catch { /* ignore */ }
+    vibeDots.forEach((d) => d.classList.toggle("is-active", d.dataset.vibe === valid));
+    if (announce) {
+      playHudBlip(840, 0.045);
+      showHudToast(`🎨 SESSION VIBE SET TO ${valid.toUpperCase()}`);
+    }
+  };
+  vibeDots.forEach((dot) => {
+    dot.addEventListener("click", () => applyVibeTheme(dot.dataset.vibe, true));
+  });
+  try {
+    const savedTheme = localStorage.getItem("yeto-theme") || "blue";
+    applyVibeTheme(savedTheme, false);
+  } catch { /* ignore */ }
+
+  heroEditBtn?.addEventListener("click", () => {
+    playHudBlip(760, 0.045);
+    window.promptYetoVisitorName?.(true);
+  });
+
+  // #1 Role Picker Chips inside Visitor Modal
+  const roleChips = Array.from(document.querySelectorAll("#visitor-role-grid .v-role-chip"));
+  const syncRoleChips = () => {
+    roleChips.forEach((c) => c.classList.toggle("is-active", c.dataset.role === visitorRole));
+  };
+  roleChips.forEach((chip) => {
+    chip.addEventListener("click", () => {
+      visitorRole = chip.dataset.role || "Explorer";
+      syncRoleChips();
+      playHudBlip(740, 0.04);
+    });
+  });
+  syncRoleChips();
+
+  const applyVisitorName = (rawName, announce = false) => {
+    const clean = (rawName || "").trim().slice(0, 24);
+    window._yetoVisitorName = clean;
+
+    try {
+      localStorage.setItem("yeto-visitor-name", clean || "__guest__");
+      localStorage.setItem("yeto-visitor-role", visitorRole);
+    } catch { /* ignore */ }
+
+    if (playerPill) {
+      playerPill.textContent = clean ? `HI, ${clean.toUpperCase()}` : "👤 GUEST";
+      playerPill.classList.toggle("has-name", Boolean(clean));
+    }
+
+    syncHeroBanner();
+
+    if (contactVisitorName) {
+      contactVisitorName.textContent = clean ? `, ${clean.toUpperCase()}` : "";
+    }
+    if (raterNameEl) {
+      raterNameEl.textContent = clean ? `, ${clean}` : "";
+    }
+    document.querySelectorAll(".mm-visitor-name").forEach((el) => {
+      el.textContent = clean || "friend";
+    });
+
+    const senderName = document.getElementById("sender-name");
+    if (senderName && clean && !senderName.value) {
+      senderName.value = clean;
+      senderName.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+
+    if (aiGreeting) {
+      aiGreeting.textContent = clean
+        ? `Hey ${clean}! Tap any topic below to explore Yeto's work, services, or timeline in 1 click.`
+        : "Hi! Tap any topic below to explore Yeto's work, services, or timeline in 1 click.";
+    }
+
+    if (vipHolder) {
+      vipHolder.textContent = clean ? clean.toUpperCase() : "VIP GUEST";
+    }
+    if (vipGuest) {
+      vipGuest.textContent = visitorNumber ? `VISITOR #${String(visitorNumber).padStart(4, "0")}` : "OFFICIAL VIP";
+    }
+    if (vipSerial && visitorNumber) {
+      vipSerial.textContent = `YETO-OS // PASS #${String(visitorNumber).padStart(4, "0")}`;
+    }
+
+    if (announce && clean) {
+      const dosOut = document.getElementById("dos-output");
+      if (dosOut) {
+        const line = document.createElement("div");
+        line.className = "dos-line ok";
+        line.textContent = `> WELCOME, ${clean.toUpperCase()} (${visitorRole.toUpperCase()}) — ACCESS GRANTED`;
+        dosOut.prepend(line);
+      }
+      playHudBlip(900, 0.06, "sine");
+      showHudToast(`✦ WELCOME TO YETO-OS, ${clean.toUpperCase()}!`);
+    }
+  };
+
+  window.promptYetoVisitorName = (force = false) => {
+    if (!dialog) return;
+    let saved = "";
+    try { saved = localStorage.getItem("yeto-visitor-name") || ""; } catch { /* ignore */ }
+    if (!force && saved) return;
+    if (input) input.value = saved && saved !== "__guest__" ? saved : "";
+    syncRoleChips();
+    if (!dialog.open) {
+      dialog.showModal();
+      setTimeout(() => input?.focus(), 80);
+    }
+  };
+
+  form?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const val = (input?.value || "").trim();
+    dialog?.close();
+    applyVisitorName(val, Boolean(val));
+  });
+
+  const skipGuest = () => {
+    dialog?.close();
+    applyVisitorName("", false);
+  };
+  skipBtn?.addEventListener("click", skipGuest);
+  skipX?.addEventListener("click", skipGuest);
+  dialog?.addEventListener("click", (e) => { if (e.target === dialog) skipGuest(); });
+
+  playerPill?.addEventListener("click", () => {
+    playHudBlip(780, 0.045);
+    window.promptYetoVisitorName(true);
+  });
+
+  // #4 Custom "Download My VIP Visitor Pass" PNG Export + Quick Openers
+  const vipDialog = document.getElementById("vip-pass-dialog");
+  const openVipPass = () => {
+    syncWpmBadge();
+    if (vipDialog && !vipDialog.open) {
+      vipDialog.showModal();
+      playHudBlip(860, 0.05);
+    }
+  };
+  document.getElementById("hvb-pass-btn")?.addEventListener("click", openVipPass);
+  document.getElementById("vl-open-pass")?.addEventListener("click", openVipPass);
+  document.getElementById("vip-edit-name-btn")?.addEventListener("click", () => {
+    vipDialog?.close();
+    window.promptYetoVisitorName?.(true);
+  });
+
+  document.getElementById("vip-download-png-btn")?.addEventListener("click", () => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1080;
+    canvas.height = 620;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const who = (window._yetoVisitorName || "VIP GUEST").toUpperCase();
+    const numStr = visitorNumber ? `#${String(visitorNumber).padStart(4, "0")}` : "#0001";
+    const roleStr = (roleConfig[visitorRole]?.badge || "EXPLORER").replace(/^[^\w]+/, "").trim();
+    const rankStr = getXpRank(xpSet.size);
+
+    // Background gradient
+    const bg = ctx.createLinearGradient(0, 0, 1080, 620);
+    bg.addColorStop(0, "#050a18");
+    bg.addColorStop(0.55, "#0d1730");
+    bg.addColorStop(1, "#081224");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 1080, 620);
+
+    // Subtle glowing orbs
+    const orb1 = ctx.createRadialGradient(900, 110, 10, 900, 110, 320);
+    orb1.addColorStop(0, "rgba(52, 211, 153, 0.28)");
+    orb1.addColorStop(1, "rgba(52, 211, 153, 0)");
+    ctx.fillStyle = orb1;
+    ctx.fillRect(0, 0, 1080, 620);
+
+    const orb2 = ctx.createRadialGradient(180, 520, 10, 180, 520, 300);
+    orb2.addColorStop(0, "rgba(79, 124, 255, 0.28)");
+    orb2.addColorStop(1, "rgba(79, 124, 255, 0)");
+    ctx.fillStyle = orb2;
+    ctx.fillRect(0, 0, 1080, 620);
+
+    // Outer metallic frame
+    ctx.strokeStyle = "rgba(52, 211, 153, 0.55)";
+    ctx.lineWidth = 3;
+    ctx.strokeRect(28, 28, 1024, 564);
+
+    // Top row
+    ctx.fillStyle = "#6ee7b7";
+    ctx.font = "700 22px monospace";
+    ctx.fillText(`YETO-OS // OFFICIAL VIP VISITOR PASS`, 64, 88);
+    ctx.fillStyle = "#fde047";
+    ctx.textAlign = "right";
+    ctx.fillText(`VISITOR ${numStr}`, 1016, 88);
+    ctx.textAlign = "left";
+
+    // Issued To
+    ctx.fillStyle = "rgba(148, 163, 184, 0.9)";
+    ctx.font = "600 18px monospace";
+    ctx.fillText("ISSUED TO PLAYER 2", 64, 178);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "800 68px system-ui, -apple-system, sans-serif";
+    ctx.fillText(who, 64, 258);
+
+    // Badges row
+    ctx.fillStyle = "#93c5fd";
+    ctx.font = "700 22px monospace";
+    const metaLine = `ROLE: ${roleStr}   ·   RANK: ${rankStr} (${xpSet.size}/6 XP)` + (bestWpm > 0 ? `   ·   ${bestWpm} WPM` : "");
+    ctx.fillText(metaLine, 64, 326);
+
+    // Divider
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(64, 385);
+    ctx.lineTo(1016, 385);
+    ctx.stroke();
+
+    // Host signature
+    ctx.fillStyle = "#e2e8f0";
+    ctx.font = "700 28px system-ui, -apple-system, sans-serif";
+    ctx.fillText('JACINTO "YETO" ABERASTURI JR.', 64, 452);
+    ctx.fillStyle = "rgba(203, 213, 225, 0.78)";
+    ctx.font = "500 20px system-ui, -apple-system, sans-serif";
+    ctx.fillText("Creative Director · Graphic Editor · Web & App Developer · Cebu City, PH", 64, 490);
+
+    // Footer
+    ctx.fillStyle = "#6ee7b7";
+    ctx.font = "700 22px monospace";
+    ctx.fillText("https://yetoaberasturi.com", 64, 556);
+    ctx.fillStyle = "#fb7185";
+    ctx.textAlign = "right";
+    ctx.fillText("AKYAT GROUP ↗  TOGETHER, WE RISE", 1016, 556);
+
+    const link = document.createElement("a");
+    link.download = `yeto-vip-pass-${who.toLowerCase().replace(/[^a-z0-9]+/g, "-") || "guest"}.png`;
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+    playHudBlip(980, 0.07, "sine");
+    showHudToast(`🪪 VIP PASS SAVED FOR ${who}!`);
+  });
+
+  // #6 3-Click Interactive Mission Match-Maker Modal
+  const mmDialog = document.getElementById("matchmaker-dialog");
+  const mmPanes = Array.from(document.querySelectorAll(".mm-step-pane"));
+  const mmDots = Array.from(document.querySelectorAll(".mm-step-dot"));
+  const mmResultCard = document.getElementById("mm-result-card");
+  let mmChoice = { goal: "", vibe: "", speed: "" };
+
+  const setMmStep = (step) => {
+    mmPanes.forEach((p) => p.classList.toggle("is-active", Number(p.dataset.mmStep) === step));
+    mmDots.forEach((d) => {
+      const n = Number(d.dataset.mmDot);
+      d.classList.toggle("is-active", n === step);
+      d.classList.toggle("is-done", n < step);
+    });
+  };
+
+  const openMatchmaker = () => {
+    mmChoice = { goal: "", vibe: "", speed: "" };
+    setMmStep(1);
+    document.querySelectorAll(".mm-visitor-name").forEach((el) => {
+      el.textContent = window._yetoVisitorName || "friend";
+    });
+    if (mmDialog && !mmDialog.open) {
+      mmDialog.showModal();
+      playHudBlip(820, 0.05);
+    }
+  };
+
+  document.getElementById("hvb-matchmaker-btn")?.addEventListener("click", openMatchmaker);
+  document.getElementById("vl-open-matchmaker")?.addEventListener("click", openMatchmaker);
+  document.getElementById("mm-close")?.addEventListener("click", () => mmDialog?.close());
+  mmDialog?.addEventListener("click", (e) => { if (e.target === mmDialog) mmDialog.close(); });
+  document.getElementById("mm-restart")?.addEventListener("click", () => {
+    mmChoice = { goal: "", vibe: "", speed: "" };
+    setMmStep(1);
+  });
+
+  document.querySelectorAll(".mm-opt").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const k = btn.dataset.mmKey;
+      const v = btn.dataset.mmVal;
+      mmChoice[k] = v;
+      playHudBlip(880, 0.045);
+      if (k === "goal") setMmStep(2);
+      else if (k === "vibe") setMmStep(3);
+      else if (k === "speed") {
+        const who = (window._yetoVisitorName || "YOU").toUpperCase();
+        if (mmResultCard) {
+          mmResultCard.innerHTML = `
+            <h4>✦ CUSTOM MISSION BLUEPRINT FOR ${who}</h4>
+            <div class="mm-result-tags">
+              <span>GOAL: ${mmChoice.goal}</span>
+              <span>VIBE: ${mmChoice.vibe}</span>
+              <span>PACE: ${mmChoice.speed}</span>
+            </div>
+            <p style="margin:4px 0 0;font-size:0.82rem;color:#e2e8f0;line-height:1.45;">
+              Recommended setup: Yeto will lead <strong>${mmChoice.goal}</strong> with a <strong>${mmChoice.vibe}</strong> visual direction tailored for a <strong>${mmChoice.speed}</strong> delivery.
+            </p>
+          `;
+        }
+        setMmStep(4);
+        unlockVisitorXp("match", "Built Mission Blueprint");
+      }
+    });
+  });
+
+  document.getElementById("mm-send-contact")?.addEventListener("click", () => {
+    mmDialog?.close();
+    window.navigateYetoView?.("contact");
+    const msgEl = document.getElementById("sender-message");
+    if (msgEl) {
+      msgEl.value = `Hi Yeto! My Match-Maker Blueprint:\n• Goal: ${mmChoice.goal}\n• Visual Vibe: ${mmChoice.vibe}\n• Target Pace: ${mmChoice.speed}\n\nLet's discuss next steps!`;
+      msgEl.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    showHudToast("✦ BLUEPRINT LOADED INTO CONTACT BRIEF!");
+  });
+
+  // #5 Interactive 1–5 Star Portfolio Quick-Rater + Sentiment Tags
+  const starBtns = Array.from(document.querySelectorAll("#star-rater .star-btn"));
+  const raterReply = document.getElementById("vl-rater-reply");
+  const raterBadge = document.getElementById("vl-rater-badge");
+  const scoreBig = document.getElementById("vl-score-big");
+  let userRating = 0;
+
+  const starResponses = {
+    1: (w) => `1/5?! Brutal honesty, ${w} — drop a note in the form so Yeto can level it up!`,
+    2: (w) => `2/5 from ${w} — tough crowd! Tell Yeto what would make it a 5!`,
+    3: (w) => `3/5 solid! Appreciate the feedback, ${w} — more upgrades incoming.`,
+    4: (w) => `4/5! Almost legendary, ${w} — thank you for exploring YETO-OS!`,
+    5: (w) => `5/5 ELITE TASTE, ${w}! 🎉 Fireworks unlocked — let's build something together!`,
+  };
+
+  starBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      userRating = Number(btn.dataset.star) || 5;
+      starBtns.forEach((s) => s.classList.toggle("is-lit", Number(s.dataset.star) <= userRating));
+      const who = window._yetoVisitorName || "friend";
+      if (raterReply) raterReply.textContent = starResponses[userRating](who);
+      if (raterBadge) raterBadge.textContent = `RATED ${userRating}/5 ★`;
+      if (scoreBig) scoreBig.textContent = `${userRating}.0`;
+      playHudBlip(700 + userRating * 70, 0.06, "sine");
+      if (userRating === 5) window.triggerYetoOverdrive?.();
+    });
+  });
+
+  // Quick feedback sentiment tag chips -> highlight & append into shoutout box
+  document.querySelectorAll(".vl-tag-chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      chip.classList.toggle("is-picked");
+      playHudBlip(820, 0.04);
+      const gbIn = document.getElementById("gb-input");
+      if (gbIn && chip.classList.contains("is-picked")) {
+        const tag = chip.dataset.tag;
+        if (tag && !gbIn.value.includes(tag)) {
+          gbIn.value = gbIn.value ? `${gbIn.value} · ${tag}` : `${tag}!`;
+        }
+      }
+    });
+  });
+
+  // 1-click shoutout prompt chips
+  document.querySelectorAll(".gb-quick-chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      const gbIn = document.getElementById("gb-input");
+      if (gbIn && chip.dataset.quick) {
+        gbIn.value = chip.dataset.quick;
+        gbIn.focus();
+        playHudBlip(860, 0.04);
+      }
+    });
+  });
+
+  // #7 Live Visitor Shoutout / Guestbook Wall (Netlify Blobs + LocalStorage fallback)
+  const gbForm = document.getElementById("gb-form");
+  const gbInput = document.getElementById("gb-input");
+  const gbFeed = document.getElementById("gb-feed");
+  const gbBadge = document.getElementById("gb-mode-badge");
+  const gbCountBadge = document.getElementById("gb-count-badge");
+  const isLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+
+  const fmtTimeAgo = (iso) => {
+    if (!iso) return "Just now";
+    const diffSec = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
+    if (diffSec < 60) return "Just now";
+    if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m ago`;
+    if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}h ago`;
+    return `${Math.floor(diffSec / 86400)}d ago`;
+  };
+
+  const renderGuestbook = (entries) => {
+    if (!gbFeed) return;
+    const count = entries ? entries.length : 0;
+    if (gbCountBadge) gbCountBadge.textContent = `${count} ${count === 1 ? "NOTE" : "NOTES"}`;
+    if (!count) {
+      gbFeed.innerHTML = `
+        <div class="gb-empty-card">
+          <span class="gb-empty-icon">✦</span>
+          <div>
+            <strong>First-Mover Spot Open</strong>
+            <p>Drop a 1-line note above (or tap a quick-fill chip) to appear on Yeto's live visitor wall!</p>
+          </div>
+        </div>`;
+      return;
+    }
+    gbFeed.innerHTML = "";
+    entries.forEach((item) => {
+      const card = document.createElement("div");
+      card.className = "gb-entry";
+
+      const avatar = document.createElement("span");
+      avatar.className = "gb-avatar";
+      avatar.textContent = ((item.name || "G").trim()[0] || "G").toUpperCase();
+
+      const body = document.createElement("div");
+      body.className = "gb-entry-body";
+
+      const top = document.createElement("div");
+      top.className = "gb-entry-top";
+      const nameSpan = document.createElement("span");
+      nameSpan.className = "gb-entry-name";
+      nameSpan.textContent = (item.name || "GUEST").toUpperCase();
+      if (item.rating) {
+        const stars = document.createElement("span");
+        stars.className = "gb-stars-inline";
+        stars.textContent = "★".repeat(item.rating);
+        nameSpan.appendChild(stars);
+      }
+
+      const rightMeta = document.createElement("span");
+      rightMeta.className = "gb-time";
+      rightMeta.textContent = `${item.role || "Explorer"} · ${fmtTimeAgo(item.createdAt)}`;
+      top.append(nameSpan, rightMeta);
+
+      const msg = document.createElement("p");
+      msg.className = "gb-entry-msg";
+      msg.textContent = item.message || "";
+
+      body.append(top, msg);
+      card.append(avatar, body);
+      gbFeed.appendChild(card);
+    });
+  };
+
+  const loadLocalGuestbook = () => {
+    try {
+      const raw = JSON.parse(localStorage.getItem("yeto-local-guestbook") || "[]");
+      return Array.isArray(raw) ? raw : [];
+    } catch { return []; }
+  };
+
+  if (isLocal) {
+    if (gbBadge) gbBadge.textContent = "● LOCAL PREVIEW";
+    renderGuestbook(loadLocalGuestbook());
+  } else {
+    fetch("/.netlify/functions/guestbook", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data && data.ok) renderGuestbook(data.entries || []);
+        else renderGuestbook([]);
+      })
+      .catch(() => renderGuestbook([]));
+  }
+
+  gbForm?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const msg = (gbInput?.value || "").trim();
+    if (!msg) return;
+    const payload = {
+      name: window._yetoVisitorName || "GUEST",
+      role: visitorRole,
+      message: msg,
+      rating: userRating,
+    };
+
+    if (isLocal) {
+      const list = [{ ...payload, createdAt: new Date().toISOString() }, ...loadLocalGuestbook()].slice(0, 15);
+      try { localStorage.setItem("yeto-local-guestbook", JSON.stringify(list)); } catch { /* ignore */ }
+      renderGuestbook(list);
+      if (gbInput) gbInput.value = "";
+      playHudBlip(920, 0.06, "sine");
+      unlockVisitorXp("guestbook", "Signed Visitor Wall");
+      showHudToast(`✍ SHOUTOUT POSTED BY ${payload.name.toUpperCase()}!`);
+      return;
+    }
+
+    try {
+      const res = await fetch("/.netlify/functions/guestbook", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (data && data.ok) {
+        renderGuestbook(data.entries || []);
+        if (gbInput) gbInput.value = "";
+        playHudBlip(920, 0.06, "sine");
+        unlockVisitorXp("guestbook", "Signed Visitor Wall");
+        showHudToast(`✍ LIVE SHOUTOUT POSTED BY ${payload.name.toUpperCase()}!`);
+      }
+    } catch {
+      showHudToast("Could not post right now — please try again.");
+    }
+  });
+
+  // Restore saved name on load (or trigger prompt if intro was already skipped this session)
+  let savedName = "";
+  try { savedName = localStorage.getItem("yeto-visitor-name") || ""; } catch { /* ignore */ }
+  if (savedName && savedName !== "__guest__") {
+    applyVisitorName(savedName, false);
+  } else {
+    syncHeroBanner();
+    if (!savedName && !document.getElementById("opening-splash")) {
+      setTimeout(() => window.promptYetoVisitorName(false), 650);
+    }
+  }
+
+  // Real Unique-IP Visitor Counter (Netlify Function + Netlify Blobs)
+  if (isLocal) {
+    if (visitorPill) visitorPill.textContent = "👁 LOCAL";
+  } else {
+    fetch("/.netlify/functions/visitor-counter", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data || !data.ok) return;
+        visitorNumber = data.visitorNumber || data.uniqueVisitors;
+        const formatted = Number(data.uniqueVisitors || 1).toLocaleString();
+        if (visitorPill) {
+          visitorPill.textContent = `👁 ${formatted}`;
+          visitorPill.title = `${formatted} Unique IP Visitors · You are #${visitorNumber}`;
+        }
+        if (vipSerial && visitorNumber) {
+          vipSerial.textContent = `PASS // #${String(visitorNumber).padStart(4, "0")} · CEBU PH`;
+        }
+        syncHeroBanner();
+      })
+      .catch(() => {
+        if (visitorPill) visitorPill.textContent = "👁 LIVE";
+      });
+  }
 }
 
 /* ==========================================================================
@@ -5489,7 +7311,8 @@ function initPowerFeatures11To20() {
   window.unlockYetoTrophy = (name) => {
     if (unlockedTrophies.has(name) || !trophyEl) return;
     unlockedTrophies.add(name);
-    if (trophyName) trophyName.textContent = name;
+    const vName = window._yetoVisitorName;
+    if (trophyName) trophyName.textContent = vName ? `${vName.toUpperCase()} · ${name}` : name;
     if (trophyCount) trophyCount.textContent = String(unlockedTrophies.size);
     trophyEl.hidden = false;
     playHudBlip(980, 0.08, "sine");
@@ -6037,4 +7860,980 @@ function initContactForm() {
       submitBtn.innerHTML = originalBtnHtml;
     }
   });
+}
+
+
+/* ==========================================================================
+   5 SECRET EASTER EGGS (SUMMIT, ARCADE 77, SINULOG, PSYCH MIND-READER, GODMODE)
+   ========================================================================== */
+
+function initSecretEasterEggs() {
+  const who = () => (window._yetoVisitorName || "FRIEND").toUpperCase();
+
+  // Rising golden-coral ember burst helper (used by Summit & Sinulog modes)
+  const launchEmbers = (colors = ["#fb923c", "#facc15", "#f43f5e", "#fde047"], durationMs = 5000) => {
+    const c = document.createElement("canvas");
+    c.className = "easter-ember-canvas";
+    c.width = window.innerWidth;
+    c.height = window.innerHeight;
+    document.body.appendChild(c);
+    const ctx = c.getContext("2d");
+    if (!ctx) { c.remove(); return; }
+
+    const sparks = Array.from({ length: 72 }, () => ({
+      x: Math.random() * c.width,
+      y: c.height + Math.random() * 140,
+      vy: -(2.2 + Math.random() * 4.5),
+      vx: (Math.random() - 0.5) * 2.2,
+      r: 2 + Math.random() * 4.2,
+      col: colors[Math.floor(Math.random() * colors.length)],
+      alpha: 0.7 + Math.random() * 0.3,
+    }));
+
+    const start = performance.now();
+    const tick = (now) => {
+      const elapsed = now - start;
+      ctx.clearRect(0, 0, c.width, c.height);
+      const fade = elapsed > durationMs - 900 ? Math.max(0, (durationMs - elapsed) / 900) : 1;
+      sparks.forEach((s) => {
+        s.x += s.vx + Math.sin(elapsed * 0.004 + s.r) * 0.6;
+        s.y += s.vy;
+        if (s.y < -20) { s.y = c.height + 20; s.x = Math.random() * c.width; }
+        ctx.globalAlpha = s.alpha * fade;
+        ctx.fillStyle = s.col;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      if (elapsed < durationMs) requestAnimationFrame(tick);
+      else c.remove();
+    };
+    requestAnimationFrame(tick);
+  };
+
+  // 1) AKYAT SUMMIT MODE (5 clicks on AKYAT GROUP footer logo OR type "akyat")
+  const triggerSummit = () => {
+    document.documentElement.setAttribute("data-theme", "gold");
+    launchEmbers(["#d9532f", "#fb923c", "#facc15", "#ffffff"], 5200);
+    [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playHudBlip(f, 0.09, "triangle"), i * 95));
+    try { localStorage.setItem("yeto-egg-summit", "1"); } catch { /* ignore */ }
+    showHudToast(`⛰️ SUMMIT CLUB UNLOCKED! "You found the climb, ${who()}. Dum Spiro Spero — Together, We Rise."`);
+  };
+  window.triggerYetoSummitEgg = triggerSummit;
+
+  let akyatClicks = 0;
+  let akyatTimer = null;
+  document.querySelector(".akyat-footer-lockup")?.addEventListener("click", () => {
+    akyatClicks++;
+    clearTimeout(akyatTimer);
+    akyatTimer = setTimeout(() => { akyatClicks = 0; }, 2200);
+    playHudBlip(560 + akyatClicks * 75, 0.04);
+    if (akyatClicks >= 5) {
+      akyatClicks = 0;
+      triggerSummit();
+    }
+  });
+
+  // 2) PLAYABLE SECRET ARCADE MINI-GAME: YETO CATCHER 77 (Konami Code OR type "arcade")
+  const arcadeDialog = document.getElementById("arcade-dialog");
+  const arcadeCanvas = document.getElementById("arcade-canvas");
+  const arcadeScoreEl = document.getElementById("arcade-score");
+  const arcadeTimeEl = document.getElementById("arcade-time");
+  const arcadeBestEl = document.getElementById("arcade-best");
+  const arcadeStartBtn = document.getElementById("arcade-start-btn");
+  let arcadeRaf = null;
+  let arcadeBest = 0;
+  try { arcadeBest = Number(localStorage.getItem("yeto-arcade-best") || 0) || 0; } catch { /* ignore */ }
+  if (arcadeBestEl) arcadeBestEl.textContent = String(arcadeBest);
+
+  const runArcadeGame = () => {
+    if (!arcadeCanvas) return;
+    const ctx = arcadeCanvas.getContext("2d");
+    if (!ctx) return;
+    if (arcadeRaf) cancelAnimationFrame(arcadeRaf);
+
+    const W = arcadeCanvas.width;
+    const H = arcadeCanvas.height;
+    let paddleX = W / 2 - 44;
+    const paddleW = 88;
+    const paddleH = 12;
+    let score = 0;
+    let timeLeft = 20.0;
+    let items = [];
+    let lastTs = performance.now();
+    let spawnAcc = 0;
+    let keys = { left: false, right: false };
+
+    const onKeyDown = (e) => {
+      if (e.key === "ArrowLeft") keys.left = true;
+      if (e.key === "ArrowRight") keys.right = true;
+    };
+    const onKeyUp = (e) => {
+      if (e.key === "ArrowLeft") keys.left = false;
+      if (e.key === "ArrowRight") keys.right = false;
+    };
+    const movePointer = (clientX) => {
+      const rect = arcadeCanvas.getBoundingClientRect();
+      const rel = ((clientX - rect.left) / rect.width) * W;
+      paddleX = Math.max(0, Math.min(W - paddleW, rel - paddleW / 2));
+    };
+    const onMouse = (e) => movePointer(e.clientX);
+    const onTouch = (e) => { if (e.touches[0]) movePointer(e.touches[0].clientX); };
+
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keyup", onKeyUp);
+    arcadeCanvas.addEventListener("mousemove", onMouse);
+    arcadeCanvas.addEventListener("touchmove", onTouch, { passive: true });
+
+    const cleanup = () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
+      arcadeCanvas.removeEventListener("mousemove", onMouse);
+      arcadeCanvas.removeEventListener("touchmove", onTouch);
+    };
+
+    const loop = (now) => {
+      const dt = Math.min(0.05, (now - lastTs) / 1000);
+      lastTs = now;
+      timeLeft = Math.max(0, timeLeft - dt);
+
+      if (keys.left) paddleX = Math.max(0, paddleX - 360 * dt);
+      if (keys.right) paddleX = Math.min(W - paddleW, paddleX + 360 * dt);
+
+      spawnAcc += dt;
+      if (spawnAcc >= 0.42) {
+        spawnAcc = 0;
+        const isStar = Math.random() < 0.28;
+        items.push({
+          x: 20 + Math.random() * (W - 40),
+          y: -14,
+          vy: 125 + Math.random() * 115,
+          r: isStar ? 10 : 8,
+          pts: isStar ? 22 : 11,
+          col: isStar ? "#facc15" : "#34d399",
+          label: isStar ? "★" : "✦",
+        });
+      }
+
+      ctx.clearRect(0, 0, W, H);
+      // Paddle
+      ctx.fillStyle = "#60a5fa";
+      ctx.fillRect(paddleX, H - 24, paddleW, paddleH);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(paddleX + 6, H - 22, paddleW - 12, 3);
+
+      // Items
+      items = items.filter((it) => {
+        it.y += it.vy * dt;
+        ctx.fillStyle = it.col;
+        ctx.beginPath();
+        ctx.arc(it.x, it.y, it.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#040814";
+        ctx.font = "bold 11px monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(it.label, it.x, it.y + 0.5);
+
+        const caught = it.y + it.r >= H - 24 && it.y - it.r <= H - 10 && it.x >= paddleX - 8 && it.x <= paddleX + paddleW + 8;
+        if (caught) {
+          score += it.pts;
+          playHudBlip(it.pts > 15 ? 1040 : 820, 0.04, "sine");
+          return false;
+        }
+        return it.y < H + 20;
+      });
+
+      if (arcadeScoreEl) arcadeScoreEl.textContent = String(score);
+      if (arcadeTimeEl) arcadeTimeEl.textContent = `${timeLeft.toFixed(1)}s`;
+
+      if (timeLeft > 0 && arcadeDialog?.open) {
+        arcadeRaf = requestAnimationFrame(loop);
+      } else {
+        cleanup();
+        if (score > arcadeBest) {
+          arcadeBest = score;
+          try { localStorage.setItem("yeto-arcade-best", String(arcadeBest)); } catch { /* ignore */ }
+          if (arcadeBestEl) arcadeBestEl.textContent = String(arcadeBest);
+        }
+        ctx.fillStyle = "rgba(4, 8, 20, 0.78)";
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = score >= 77 ? "#fde047" : "#93c5fd";
+        ctx.font = "800 22px system-ui, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(score >= 77 ? `🏆 LVL 77 LEGEND! (${score} PTS)` : `GAME OVER · ${score} PTS`, W / 2, H / 2 - 8);
+        ctx.fillStyle = "#e2e8f0";
+        ctx.font = "600 13px monospace";
+        ctx.fillText(score >= 77 ? `NICE CATCHES, ${who()}!` : "REACH 77 PTS TO UNLOCK LVL 77 LEGEND!", W / 2, H / 2 + 20);
+        if (score >= 77) {
+          window.triggerYetoOverdrive?.();
+          showHudToast(`🕹️ ${who()} BEAT 77 PTS (${score}) — LVL 77 ARCADE LEGEND!`);
+        }
+      }
+    };
+    arcadeRaf = requestAnimationFrame(loop);
+  };
+
+  const triggerArcade = () => {
+    if (!arcadeDialog) return;
+    if (!arcadeDialog.open) arcadeDialog.showModal();
+    runArcadeGame();
+  };
+  window.triggerYetoArcadeEgg = triggerArcade;
+  arcadeStartBtn?.addEventListener("click", runArcadeGame);
+  document.getElementById("arcade-close")?.addEventListener("click", () => arcadeDialog?.close());
+  arcadeDialog?.addEventListener("click", (e) => { if (e.target === arcadeDialog) arcadeDialog.close(); });
+
+  // Konami Code listener (↑ ↑ ↓ ↓ ← → ← → B A)
+  const konami = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
+  let kIdx = 0;
+  window.addEventListener("keydown", (e) => {
+    const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (key === konami[kIdx]) {
+      kIdx++;
+      if (kIdx === konami.length) {
+        kIdx = 0;
+        triggerArcade();
+      }
+    } else {
+      kIdx = 0;
+    }
+  });
+
+  // 3) CEBU SINULOG PARTY MODE (7 clicks on CEBU · LIVE pill OR type "sinulog")
+  const triggerSinulog = () => {
+    launchEmbers(["#f43f5e", "#facc15", "#34d399", "#3b82f6", "#a855f7"], 5400);
+    window.triggerYetoOverdrive?.();
+    [330, 330, 440, 330, 523, 440].forEach((f, i) => setTimeout(() => playHudBlip(f, 0.08, "square"), i * 110));
+    showHudToast(`🎉 PIT SENYOR, ${who()}! GREETINGS FROM CEBU CITY, PH!`);
+  };
+  window.triggerYetoSinulogEgg = triggerSinulog;
+
+  let cebuClicks = 0;
+  let cebuTimer = null;
+  document.getElementById("cebu-radar-btn")?.addEventListener("click", () => {
+    cebuClicks++;
+    clearTimeout(cebuTimer);
+    cebuTimer = setTimeout(() => { cebuClicks = 0; }, 2500);
+    if (cebuClicks >= 7) {
+      cebuClicks = 0;
+      triggerSinulog();
+    }
+  });
+
+  // 4) BS PSYCHOLOGY MIND-READER TRICK (3 clicks on "BS in Psychology" OR type "psych")
+  const psychDialog = document.getElementById("psych-egg-dialog");
+  const psychText = document.getElementById("psych-step-text");
+  const psychNext = document.getElementById("psych-next-btn");
+  const psychReset = document.getElementById("psych-reset-btn");
+  let psychStep = 0;
+
+  const getPsychSteps = () => [
+    `Pick any whole number from <strong>1 to 9</strong> in your head. Don't say it out loud!`,
+    `Multiply your number by <strong>9</strong>. If it's two digits, add the two digits together (e.g. 27 → 2+7).`,
+    `Now subtract <strong>5</strong> from your result. Match that number to a letter (1=A, 2=B, 3=C, 4=D...).`,
+    `Think of a <strong>Country</strong> starting with that letter… then take the <strong>next letter</strong> in the alphabet and think of an <strong>Animal</strong>.`,
+    `🔮 Let me read your mind, <strong>${who()}</strong>… You're thinking of <strong>DENMARK</strong> and a <strong>KANGAROO</strong> (or Elephant)! 98% of people land here — that's BS Psychology &amp; behavioral design in action!`,
+  ];
+
+  const renderPsych = () => {
+    const steps = getPsychSteps();
+    if (psychText) psychText.innerHTML = steps[psychStep];
+    const isLast = psychStep >= steps.length - 1;
+    if (psychNext) psychNext.hidden = isLast;
+    if (psychReset) psychReset.hidden = !isLast;
+    if (isLast) {
+      playHudBlip(980, 0.08, "sine");
+      window.triggerYetoOverdrive?.();
+    }
+  };
+
+  const triggerPsych = () => {
+    if (!psychDialog) return;
+    psychStep = 0;
+    renderPsych();
+    if (!psychDialog.open) psychDialog.showModal();
+  };
+  window.triggerYetoPsychEgg = triggerPsych;
+
+  psychNext?.addEventListener("click", () => {
+    psychStep++;
+    playHudBlip(760 + psychStep * 45, 0.045);
+    renderPsych();
+  });
+  psychReset?.addEventListener("click", () => {
+    psychStep = 0;
+    renderPsych();
+  });
+  document.getElementById("psych-close")?.addEventListener("click", () => psychDialog?.close());
+  psychDialog?.addEventListener("click", (e) => { if (e.target === psychDialog) psychDialog.close(); });
+
+  let psychClicks = 0;
+  let psychTimer = null;
+  document.querySelector(".edu-title")?.addEventListener("click", () => {
+    psychClicks++;
+    clearTimeout(psychTimer);
+    psychTimer = setTimeout(() => { psychClicks = 0; }, 1800);
+    if (psychClicks >= 3) {
+      psychClicks = 0;
+      triggerPsych();
+    }
+  });
+
+  // 5) SECRET "77" / GODMODE CHEAT CODE (7 clicks on LVL 77 Gyroscope Core OR type "77" / "godmode")
+  const triggerGodmode = () => {
+    document.documentElement.setAttribute("data-godmode", "true");
+    document.documentElement.setAttribute("data-theme", "gold");
+    ["react", "work", "hosaku", "typing", "match", "guestbook"].forEach((k) => {
+      window.unlockYetoVisitorXp?.(k);
+    });
+    launchEmbers(["#facc15", "#fde047", "#34d399", "#60a5fa"], 5500);
+    window.triggerYetoOverdrive?.();
+    [440, 554, 659, 880].forEach((f, i) => setTimeout(() => playHudBlip(f, 0.1, "sine"), i * 80));
+    showHudToast(`🔓 GODMODE ACTIVE FOR ${who()}! CODE: YETO77 — PRIORITY QUEUE UNLOCKED!`);
+  };
+  window.triggerYetoGodmodeEgg = triggerGodmode;
+
+  let gyroClicks = 0;
+  let gyroTimer = null;
+  document.getElementById("studio-seal")?.addEventListener("click", () => {
+    gyroClicks++;
+    clearTimeout(gyroTimer);
+    gyroTimer = setTimeout(() => { gyroClicks = 0; }, 2400);
+    if (gyroClicks >= 7) {
+      gyroClicks = 0;
+      triggerGodmode();
+    }
+  });
+
+  // =========================================================================
+  // EASTER EGGS #6 – #20 + SECRET 20-EGG HUNTER TRACKER
+  // =========================================================================
+  const eggBtn = document.getElementById("hvb-egg-btn");
+  const eggCountEl = document.getElementById("hvb-egg-count");
+  const foundEggs = new Set();
+  try {
+    const saved = JSON.parse(localStorage.getItem("yeto-found-eggs") || "[]");
+    if (Array.isArray(saved)) saved.forEach((id) => foundEggs.add(id));
+  } catch { /* ignore */ }
+
+  const eggCatalog = [
+    // 01 HOME (10 Eggs)
+    { id: "summit", tab: "home", label: "⛰️ Summit", clue: "[HOME] Click the AKYAT GROUP logo in the footer 5× (or type 'akyat')." },
+    { id: "arcade", tab: "home", label: "🕹️ Arcade 77", clue: "[HOME] Enter Konami Code (↑↑↓↓←→←→BA) or type 'arcade' in the terminal." },
+    { id: "sinulog", tab: "home", label: "🎉 Sinulog", clue: "[HOME] Tap the CEBU · LIVE pill in the top navbar 7× (or type 'sinulog')." },
+    { id: "gravity", tab: "home", label: "🌌 Zero-G", clue: "[HOME] Double-click 'DUM SPIRO SPERO' or press Shift+G." },
+    { id: "crt1999", tab: "home", label: "📺 1999 CRT", clue: "[HOME] Click '© 2026' in the footer 3× (or type '1999')." },
+    { id: "bless", tab: "home", label: "✦ Blessing", clue: "[HOME] Triple-click the moving Bible verse pill in the navbar." },
+    { id: "vault", tab: "home", label: "🥚 Egg Vault", clue: "[HOME] Unlocked by opening the 50-Egg Vault!" },
+    { id: "disco", tab: "home", label: "🪩 Disco", clue: "[HOME] Tap the SFX audio toggle in the navbar 5× (or type 'disco')." },
+    { id: "coffee", tab: "home", label: "☕ Coffee", clue: "[HOME] Tap the ☕ Coffee reaction button 5× on the Hero Hub." },
+    { id: "fireworks", tab: "home", label: "🎆 Fireworks", clue: "[HOME] Click 'YETO ABERASTURI' in the top-left navbar 5× (or Shift+F)." },
+    // 02 WORK (10 Eggs)
+    { id: "handyplay", tab: "work", label: "📱 HandyPlay", clue: "[WORK] Click the HandyPlay showcase title 3× on the Work tab." },
+    { id: "hesreal", tab: "work", label: "🏢 5 Brands", clue: "[WORK] Click the 'Work' section heading 5× to salute all 5 brands!" },
+    { id: "photoshop", tab: "work", label: "🎨 Ctrl+Z", clue: "[WORK] Click the Brand Identity Color Lab heading 3×." },
+    { id: "invert", tab: "work", label: "🌓 Darkroom", clue: "[WORK] Tap the 'Compare Raw Idea' button 3× inside Work." },
+    { id: "sepia", tab: "work", label: "🎞️ Vintage", clue: "[WORK] Tap the 'Gallery Mode' button 3× on the Work tab." },
+    { id: "neon", tab: "work", label: "⚡ Cyber Neon", clue: "[WORK] Double-click the '01 // FEATURED WORK' eyebrow label." },
+    { id: "stars", tab: "work", label: "🌠 Meteors", clue: "[WORK] Click any brand facecard inside Work 5×!" },
+    { id: "zoom", tab: "work", label: "🔭 Hyper Zoom", clue: "[WORK] Double-click the HandyPlay live code window." },
+    { id: "bug", tab: "work", label: "🐛 Feature", clue: "[WORK] Click the HandyPlay Design ↔ Code split handle 3×." },
+    { id: "pixel", tab: "work", label: "👾 Chiptune", clue: "[WORK] Click the 'All' filter pill on Work 5×!" },
+    // 03 SKILLS (10 Eggs)
+    { id: "css", tab: "skills", label: "💻 Flexbox", clue: "[SKILLS] Click the 'Skills' section title 5×!" },
+    { id: "matrix", tab: "skills", label: "🌧️ Matrix", clue: "[SKILLS] Double-click the '02 // SKILLS' eyebrow (or press Shift+M)." },
+    { id: "xray", tab: "skills", label: "🩻 X-Ray", clue: "[SKILLS] Click the Circular Mastery Gauge 3× (or press Shift+X)." },
+    { id: "roll", tab: "skills", label: "🌪️ Roll", clue: "[SKILLS] Tap the Skill Revolver Next button 5× (or Shift+R)." },
+    { id: "piano", tab: "skills", label: "🎵 Piano", clue: "[SKILLS] Click the '01 · Discover' chevron stage 5×!" },
+    { id: "flip", tab: "skills", label: "🙃 Upside Down", clue: "[SKILLS] Click the '02 · Design' chevron stage 5×!" },
+    { id: "shake", tab: "skills", label: "🌋 Quake", clue: "[SKILLS] Click the '03 · Build' chevron stage 5×!" },
+    { id: "confetti", tab: "skills", label: "🎊 Mega Party", clue: "[SKILLS] Click the '04 · Launch' chevron stage 5×!" },
+    { id: "ghost", tab: "skills", label: "🕶️ Ghost", clue: "[SKILLS] Double-click the Active Mission Loadout dock." },
+    { id: "lodi", tab: "skills", label: "🔥 Lodi", clue: "[SKILLS] Click the 'STAGES TESTED' badge 3× in the Launch Console!" },
+    // 04 ABOUT (10 Eggs)
+    { id: "psych", tab: "about", label: "🧠 Mind Read", clue: "[ABOUT] Click 'BS in Psychology' 3× on Profile & Stats!" },
+    { id: "godmode", tab: "about", label: "🔓 Godmode", clue: "[ABOUT] Tap the spinning LVL 77 Gyroscope Core 7×!" },
+    { id: "harvest", tab: "about", label: "🌱 Harvest", clue: "[ABOUT] Inoculate the Hosaku Bio-Lab soil 10× in a row!" },
+    { id: "cebu", tab: "about", label: "🏝️ Queen City", clue: "[ABOUT] Click the live Cebu Clock on Yeto's portrait card 5×!" },
+    { id: "sap", tab: "about", label: "✈️ Airport", clue: "[ABOUT] Double-click 'Experience Journey Track' on About → 02." },
+    { id: "hope", tab: "about", label: "🕊️ Hope", clue: "[ABOUT] Double-click Yeto's monochrome studio portrait!" },
+    { id: "lechon", tab: "about", label: "🍖 Lechon", clue: "[ABOUT] Click the 'About Yeto' section title 5×!" },
+    { id: "mango", tab: "about", label: "🥭 Mangoes", clue: "[ABOUT] Click the '01 Profile & Stats' sub-tab 5×!" },
+    { id: "puso", tab: "about", label: "🍙 Puso Boost", clue: "[ABOUT] Click the '02 Experience Track' sub-tab 5×!" },
+    { id: "bisaya", tab: "about", label: "💬 Bisaya", clue: "[ABOUT] Click the '03 Hosaku Venture' sub-tab 5×!" },
+    // 05 CONTACT (10 Eggs)
+    { id: "salamat", tab: "contact", label: "🙏 Salamat", clue: "[CONTACT] Click the 'READY TO PLAYER UP' headline 5×!" },
+    { id: "snow", tab: "contact", label: "❄️ Cebu Snow", clue: "[CONTACT] Click the 3D Rotating Orbital Globe 5× (or Shift+S)." },
+    { id: "hearts", tab: "contact", label: "💖 Gratitude", clue: "[CONTACT] Click the big Score Gauge in the Player 2 Review Console 3×!" },
+    { id: "kape", tab: "contact", label: "☕ Kape Ta!", clue: "[CONTACT] Click the Cebu Timezone Overlap card 3×!" },
+    { id: "hireme", tab: "contact", label: "🕵️ Hypnosis", clue: "[CONTACT] Double-click 'LIVE VISITOR SHOUTOUT WALL'!" },
+    { id: "amen", tab: "contact", label: "✨ Grace", clue: "[CONTACT] Double-click the Availability Slots strip above the form!" },
+    { id: "fortune", tab: "contact", label: "🥠 Fortune", clue: "[CONTACT] Click the UPLINK status bar 3× above the Contact form!" },
+    { id: "vip", tab: "contact", label: "💎 VIP Pass", clue: "[CONTACT] Click '◈ Download My VIP Pass' in the Player 2 Lounge!" },
+    { id: "yeto", tab: "contact", label: "👑 Architect", clue: "[CONTACT] Click the 'DIRECT INBOX' telemetry box 3× (or type 'yeto')." },
+    { id: "legend", tab: "contact", label: "🏆 Legend 50", clue: "[CONTACT] Click the '04 // TRANSMISSION CONSOLE' eyebrow 5×!" },
+  ];
+
+  // Compact Data-Driven Expansion: Eggs #51 – #100 (10 MORE per tab -> 20 per tab = 100 TOTAL!)
+  const bonus50Specs = [
+    // +10 HOME (#51–#60)
+    ["sunrise", "home", "🌅 Sunrise", "🌅", "A brand new Cebu sunrise for {W} — fresh day, bold ideas!"],
+    ["midnight", "home", "🌙 Midnight", "🌙", "Late-night builder club, {W}! The best code ships after midnight."],
+    ["rocket", "home", "🚀 Rocket", "🚀", "3… 2… 1… BLAST OFF! {W} just launched into orbit!"],
+    ["rainbow", "home", "🌈 Rainbow", "🌈", "Full-spectrum creative energy unlocked for {W}!"],
+    ["laser", "home", "🔴 Laser", "⚡", "LASER FOCUS ENGAGED — zero distractions for {W}!"],
+    ["trophy", "home", "🥇 Trophy", "🏆", "Gold medal explorer! {W} keeps uncovering hidden gems!"],
+    ["zen", "home", "🧘 Zen Mode", "🍃", "Breathe in… breathe out… calm creative clarity for {W}."],
+    ["thunder", "home", "⛈️ Thunder", "⚡", "BOOM! Thunderstrike energy across YETO-OS for {W}!"],
+    ["ocean", "home", "🌊 Cebu Sea", "🌊", "Crystal-clear Cebu ocean breeze sent straight to {W}!"],
+    ["galaxy", "home", "🌌 Galaxy", "✨", "Welcome to the YETO-OS Galaxy, Captain {W}!"],
+    // +10 WORK (#61–#70)
+    ["figma", "work", "🎨 Figma Pro", "🎨", "Auto-layout perfected! Every pixel aligned for {W}."],
+    ["vector", "work", "✒️ Vector", "✒️", "Infinite crisp resolution — zero blurry edges for {W}!"],
+    ["kerning", "work", "🔤 Kerning", "🔤", "Good typography is invisible; great kerning makes {W} smile!"],
+    ["mockup", "work", "🖼️ Mockup", "🖼️", "Client approved on the FIRST mockup — rare legend status, {W}!"],
+    ["wireframe", "work", "📐 Wireframe", "📐", "Clean structure first, jaw-dropping polish second!"],
+    ["brand", "work", "◆ Brand DNA", "💎", "A brand isn't just a logo — it's how people feel, {W}!"],
+    ["logo", "work", "🔷 Logo Craft", "🔷", "Simple, memorable, timeless — the 3 laws of logo craft!"],
+    ["poster", "work", "📰 Poster Art", "📰", "3-second visual hierarchy locked in for {W}!"],
+    ["reel", "work", "🎬 Viral Reel", "🎬", "Hook in 1.5s, story in 15s — scroll-stopper unlocked!"],
+    ["studio", "work", "🏛️ Studio", "🏛️", "Welcome inside Yeto's Creative Studio, {W}!"],
+    // +10 SKILLS (#71–#80)
+    ["html", "skills", "🧱 Semantic", "🧱", "Clean HTML5 bones — built to last and load fast!"],
+    ["javascript", "skills", "⚡ JS Wizard", "⚡", "Pure vanilla JS + GSAP magic powering YETO-OS!"],
+    ["react", "skills", "⚛️ React", "⚛️", "Component-driven thinking unlocked for {W}!"],
+    ["python", "skills", "🐍 Python", "🐍", "Automation & AI scripting ready to roll, {W}!"],
+    ["git", "skills", "🌿 Git Push", "🌿", "git commit -m 'shipped something awesome for {W}'"],
+    ["deploy", "skills", "🌐 Deploy", "🌐", "Zero-downtime edge deploy to yetoaberasturi.com!"],
+    ["docker", "skills", "🐳 Container", "🐳", "It works on my machine AND everywhere else, {W}!"],
+    ["api", "skills", "🔌 API Sync", "🔌", "200 OK — live Netlify Blobs & serverless edge connected!"],
+    ["cloud", "skills", "☁️ Cloud", "☁️", "Global CDN edge speed — instant loads for {W}!"],
+    ["ai", "skills", "🤖 AI Craft", "🤖", "Human taste + AI velocity = unstoppable creative leverage!"],
+    // +10 ABOUT (#81–#90)
+    ["usc", "about", "🎓 Carolinian", "🎓", "Witness to the Word! Proud USC Cebu alumnus (1994–1999)."],
+    ["warrior", "about", "🛡️ Warrior", "🛡️", "25+ years of grit, reinvention, and showing up strong!"],
+    ["farmer", "about", "🌾 Farmer", "🌾", "Salute to every Filipino farmer feeding the nation!"],
+    ["soil", "about", "🪴 Living Soil", "🪴", "Healthy soil grows healthy harvests — the Hosaku way!"],
+    ["microbe", "about", "🦠 Microbe", "🦠", "Billions of beneficial microbes working underground!"],
+    ["growth", "about", "📈 Growth", "📈", "Compound growth: 1% sharper every single day, {W}!"],
+    ["mentor", "about", "🧭 Mentor", "🧭", "Lift others as you climb — Together, We Rise!"],
+    ["leader", "about", "🦁 Leader", "🦁", "Leading teams across 5 brands with clarity & heart!"],
+    ["grit", "about", "💎 True Grit", "💎", "Through pivots and storms, grit always wins, {W}!"],
+    ["legacy", "about", "🕯️ Legacy", "🕯️", "Build work that outlives trends — craft with purpose!"],
+    // +10 CONTACT (#91–#100)
+    ["hello", "contact", "👋 Warm Hi", "👋", "A huge warm hello from Cebu City to you, {W}!"],
+    ["collab", "contact", "🤝 Collab", "🤝", "Great things happen when bold minds team up, {W}!"],
+    ["client", "contact", "💼 VIP Client", "💼", "Every client gets executive-level focus & zero fluff!"],
+    ["agency", "contact", "🏢 Agency", "🏢", "Full-stack creative + dev power without agency bloat!"],
+    ["freelance", "contact", "🦅 Indie Pro", "🦅", "Agile, direct, senior-level execution from day one!"],
+    ["cebuano", "contact", "🏝️ Cebuano", "🏝️", "Proud Cebuano craft meeting global digital standards!"],
+    ["pinoy", "contact", "🇵🇭 Pinoy Pride", "⭐", "World-class Filipino creativity shining bright, {W}!"],
+    ["philippines", "contact", "🌏 PH → World", "🌏", "From Cebu, Philippines to clients around the globe!"],
+    ["rise", "contact", "⛰️ We Rise", "⛰️", "AKYAT GROUP — Together, We Rise, {W}!"],
+    ["century", "contact", "💯 Egg #100", "💯", "💯 YOU FOUND EGG #100! TRUE YETO-OS CENTURY MASTER, {W}!"],
+  ];
+
+  const bonus50Map = new Map();
+  bonus50Specs.forEach(([id, tab, label, emoji, msg]) => {
+    eggCatalog.push({
+      id,
+      tab,
+      label,
+      clue: `[${tab.toUpperCase()}] Type secret word '${id}' in the MS-DOS terminal!`,
+    });
+    bonus50Map.set(id, { emoji, msg });
+  });
+
+  const TOTAL_EGGS = eggCatalog.length;
+  const extraEggIds = new Set(eggCatalog.map((e) => e.id));
+  extraEggIds.add("flight");
+  extraEggIds.add("undo");
+  window.hasYetoExtraEgg = (cmd) => extraEggIds.has(cmd);
+
+  const ehDialog = document.getElementById("egg-hunt-dialog");
+  const ehTitle = document.getElementById("eh-title");
+  const ehName = document.getElementById("eh-visitor-name");
+  const ehFill = document.getElementById("eh-progress-fill");
+  const ehGrid = document.getElementById("eh-grid");
+  const ehClueText = document.getElementById("eh-clue-text");
+  let activeEhTab = "all";
+
+  const renderEggBadge = () => {
+    if (eggCountEl) eggCountEl.textContent = `${foundEggs.size}/${TOTAL_EGGS}`;
+    if (ehTitle) ehTitle.textContent = `SECRET EASTER EGG HUNT // ${foundEggs.size} / ${TOTAL_EGGS} FOUND`;
+    if (ehFill) ehFill.style.width = `${Math.round((foundEggs.size / TOTAL_EGGS) * 100)}%`;
+    if (ehName) ehName.textContent = window._yetoVisitorName || "Explorer";
+
+    const tabs = ["home", "work", "skills", "about", "contact"];
+    const allCnt = document.getElementById("eh-cnt-all");
+    if (allCnt) allCnt.textContent = `${foundEggs.size}/${TOTAL_EGGS}`;
+    tabs.forEach((t) => {
+      const el = document.getElementById(`eh-cnt-${t}`);
+      if (!el) return;
+      const totalTab = eggCatalog.filter((e) => e.tab === t).length;
+      const count = eggCatalog.filter((e) => e.tab === t && foundEggs.has(e.id)).length;
+      el.textContent = `${count}/${totalTab}`;
+    });
+
+    if (ehGrid) {
+      const list = activeEhTab === "all" ? eggCatalog : eggCatalog.filter((e) => e.tab === activeEhTab);
+      ehGrid.innerHTML = list
+        .map((item, idx) => {
+          const ok = foundEggs.has(item.id);
+          return `<span class="eh-slot ${ok ? "is-found" : ""}" title="${ok ? "Unlocked!" : "Hidden on " + item.tab.toUpperCase()}">${ok ? item.label : `#${String(idx + 1).padStart(2, "0")} ???`}</span>`;
+        })
+        .join("");
+    }
+  };
+  const recordEgg = (id) => {
+    const isNew = !foundEggs.has(id);
+    foundEggs.add(id);
+    try { localStorage.setItem("yeto-found-eggs", JSON.stringify([...foundEggs])); } catch { /* ignore */ }
+    renderEggBadge();
+    if (isNew && foundEggs.size === TOTAL_EGGS) {
+      setTimeout(() => showHudToast(`👑 MYTHIC! ${who()} FOUND ALL ${TOTAL_EGGS}/${TOTAL_EGGS} SECRET EASTER EGGS!`), 900);
+    }
+  };
+  renderEggBadge();
+
+  // Wrap first 5 triggers to count toward 20/20
+  const wrapEgg = (fnName, id) => {
+    const orig = window[fnName];
+    if (typeof orig === "function") {
+      window[fnName] = (...args) => { recordEgg(id); return orig(...args); };
+    }
+  };
+  wrapEgg("triggerYetoSummitEgg", "summit");
+  wrapEgg("triggerYetoArcadeEgg", "arcade");
+  wrapEgg("triggerYetoSinulogEgg", "sinulog");
+  wrapEgg("triggerYetoPsychEgg", "psych");
+  wrapEgg("triggerYetoGodmodeEgg", "godmode");
+
+  const showRandomClue = () => {
+    const scope = activeEhTab === "all" ? eggCatalog : eggCatalog.filter((e) => e.tab === activeEhTab);
+    const unfound = scope.filter((e) => !foundEggs.has(e.id));
+    const pool = unfound.length ? unfound : scope;
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    if (ehClueText) {
+      ehClueText.textContent = unfound.length
+        ? pick.clue
+        : `You found all ${scope.length}/${scope.length} eggs in ${activeEhTab.toUpperCase()}, ${who()}! 👑`;
+    }
+    playHudBlip(840, 0.045);
+  };
+
+  document.querySelectorAll("#eh-tab-bar .eh-tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activeEhTab = btn.dataset.ehTab || "all";
+      document.querySelectorAll("#eh-tab-bar .eh-tab-btn").forEach((b) => b.classList.toggle("is-active", b === btn));
+      renderEggBadge();
+      showRandomClue();
+    });
+  });
+
+  window.showYetoEggVault = () => {
+    recordEgg("vault");
+    renderEggBadge();
+    showRandomClue();
+    if (ehDialog && !ehDialog.open) ehDialog.showModal();
+  };
+  eggBtn?.addEventListener("click", window.showYetoEggVault);
+  document.getElementById("eh-close")?.addEventListener("click", () => ehDialog?.close());
+  ehDialog?.addEventListener("click", (e) => { if (e.target === ehDialog) ehDialog.close(); });
+  document.getElementById("eh-random-clue-btn")?.addEventListener("click", showRandomClue);
+  document.getElementById("eh-go-terminal-btn")?.addEventListener("click", () => {
+    ehDialog?.close();
+    window.navigateYetoView?.("home");
+    setTimeout(() => document.getElementById("dos-input")?.focus(), 200);
+  });
+
+  const toggleTempAttr = (attr, ms) => {
+    document.documentElement.setAttribute(attr, "true");
+    setTimeout(() => document.documentElement.removeAttribute(attr), ms);
+  };
+
+  // Matrix digital rain helper (#11)
+  const launchMatrixRain = (durationMs = 6000) => {
+    const c = document.createElement("canvas");
+    c.className = "easter-ember-canvas";
+    c.width = window.innerWidth;
+    c.height = window.innerHeight;
+    document.body.appendChild(c);
+    const ctx = c.getContext("2d");
+    if (!ctx) { c.remove(); return; }
+    const cols = Math.floor(c.width / 18);
+    const drops = Array(cols).fill(1);
+    const chars = "YETO77AKYAT01CEBU✦";
+    const start = performance.now();
+    const tick = (now) => {
+      ctx.fillStyle = "rgba(2, 6, 18, 0.14)";
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.fillStyle = "#34d399";
+      ctx.font = "700 14px monospace";
+      drops.forEach((y, i) => {
+        const ch = chars[Math.floor(Math.random() * chars.length)];
+        ctx.fillText(ch, i * 18, y * 18);
+        if (y * 18 > c.height && Math.random() > 0.96) drops[i] = 0;
+        drops[i]++;
+      });
+      if (now - start < durationMs) requestAnimationFrame(tick);
+      else c.remove();
+    };
+    requestAnimationFrame(tick);
+  };
+
+  // Emoji rain helper (#15 coffee)
+  const launchEmojiRain = (emoji, durationMs = 4800) => {
+    const c = document.createElement("canvas");
+    c.className = "easter-ember-canvas";
+    c.width = window.innerWidth;
+    c.height = window.innerHeight;
+    document.body.appendChild(c);
+    const ctx = c.getContext("2d");
+    if (!ctx) { c.remove(); return; }
+    const items = Array.from({ length: 34 }, () => ({
+      x: Math.random() * c.width,
+      y: -Math.random() * c.height,
+      vy: 3 + Math.random() * 4,
+      sz: 20 + Math.random() * 16,
+    }));
+    const start = performance.now();
+    const tick = (now) => {
+      ctx.clearRect(0, 0, c.width, c.height);
+      items.forEach((it) => {
+        it.y += it.vy;
+        if (it.y > c.height + 40) it.y = -30;
+        ctx.font = `${it.sz}px sans-serif`;
+        ctx.fillText(emoji, it.x, it.y);
+      });
+      if (now - start < durationMs) requestAnimationFrame(tick);
+      else c.remove();
+    };
+    requestAnimationFrame(tick);
+  };
+
+  // Unified dispatcher for Easter Eggs #6 – #20
+  let pianoActive = false;
+  const pianoNotes = { a: 261.6, s: 293.7, d: 329.6, f: 349.2, g: 392.0, h: 440.0, j: 493.9, k: 523.3 };
+  window.addEventListener("keydown", (e) => {
+    if (!pianoActive) return;
+    if (["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName)) return;
+    const freq = pianoNotes[e.key.toLowerCase()];
+    if (freq) playHudBlip(freq, 0.14, "triangle");
+  });
+
+  window.triggerYetoEggById = (id) => {
+    recordEgg(id);
+    if (id === "gravity") {
+      toggleTempAttr("data-egg-gravity", 7000);
+      playHudBlip(420, 0.12, "sine");
+      showHudToast(`🌌 ZERO-GRAVITY MODE ACTIVATED FOR ${who()} (7s)!`);
+    } else if (id === "crt1999") {
+      toggleTempAttr("data-egg-crt", 6000);
+      [980, 1420, 740, 1180].forEach((f, i) => setTimeout(() => playHudBlip(f, 0.06, "square"), i * 70));
+      showHudToast(`📺 FLASHBACK TO 1999 — YETO'S FIRST YEAR IN CRAFT!`);
+    } else if (id === "harvest") {
+      launchEmbers(["#facc15", "#fde047", "#34d399", "#bef264"], 5200);
+      window.triggerYetoOverdrive?.();
+      showHudToast(`🌱 GOLDEN SUPER-HARVEST UNLOCKED! MASTER AGRI-SCIENTIST, ${who()}!`);
+    } else if (id === "bless") {
+      const vText = document.getElementById("verse-text")?.textContent?.trim() || "Dum Spiro Spero — While I breathe, I hope.";
+      const shareStr = `✦ A verse for ${who()} today: ${vText} — via yetoaberasturi.com`;
+      navigator.clipboard?.writeText(shareStr).catch(() => {});
+      launchEmbers(["#fde047", "#ffffff", "#93c5fd"], 3800);
+      playHudBlip(880, 0.1, "sine");
+      showHudToast(`✦ BLESSING COPIED FOR ${who()}! "${vText.slice(0, 48)}..."`);
+    } else if (id === "matrix") {
+      launchMatrixRain(6000);
+      playHudBlip(640, 0.08, "sawtooth");
+      showHudToast(`🌧️ WELCOME TO THE YETO-OS MATRIX, ${who()}!`);
+    } else if (id === "disco") {
+      toggleTempAttr("data-egg-disco", 6000);
+      [523, 659, 784, 659, 880, 1046].forEach((f, i) => setTimeout(() => playHudBlip(f, 0.08, "square"), i * 90));
+      showHudToast(`🪩 DISCO SYNTH RAVE MODE ON, ${who()}!`);
+    } else if (id === "xray") {
+      toggleTempAttr("data-egg-xray", 6000);
+      playHudBlip(920, 0.06, "triangle");
+      showHudToast(`🩻 ARCHITECTURAL BLUEPRINT X-RAY ENGAGED (6s)!`);
+    } else if (id === "roll") {
+      toggleTempAttr("data-egg-roll", 1300);
+      playHudBlip(720, 0.09, "sine");
+      showHudToast(`🌪️ DO A BARREL ROLL, ${who()}!`);
+    } else if (id === "coffee") {
+      launchEmojiRain("☕", 4800);
+      playHudBlip(820, 0.07, "sine");
+      showHudToast(`☕ CEBU COFFEE OVERLOAD FOR ${who()} — LET'S SHIP!`);
+    } else if (id === "piano") {
+      pianoActive = true;
+      playHudBlip(523, 0.1, "triangle");
+      showHudToast(`🎵 SYNTH PIANO LIVE (12s)! Press keys A S D F G H J K to jam!`);
+      setTimeout(() => { pianoActive = false; }, 12000);
+    } else if (id === "hireme") {
+      playHudBlip(760, 0.08, "sine");
+      showHudToast(`🕵️ YOU ARE GETTING VERY READY TO COLLAB WITH YETO, ${who()}...`);
+      setTimeout(() => window.navigateYetoView?.("contact"), 900);
+    } else if (id === "fireworks") {
+      launchEmbers(["#f43f5e", "#facc15", "#34d399", "#60a5fa", "#c084fc", "#ffffff"], 5500);
+      window.triggerYetoOverdrive?.();
+      [600, 800, 1000].forEach((f, i) => setTimeout(() => playHudBlip(f, 0.09, "sine"), i * 240));
+      showHudToast(`🎆 FIREWORKS FINALE FOR ${who()} — THANKS FOR EXPLORING!`);
+    } else if (id === "ghost") {
+      toggleTempAttr("data-egg-ghost", 6000);
+      playHudBlip(360, 0.12, "sine");
+      showHudToast(`🕶️ STEALTH GHOST CLOAK ACTIVE (6s), AGENT ${who()}.`);
+    } else if (id === "yeto") {
+      launchEmbers(["#facc15", "#34d399", "#60a5fa", "#fb7185"], 5500);
+      window.triggerYetoOverdrive?.();
+      [523, 659, 784, 1046, 1318].forEach((f, i) => setTimeout(() => playHudBlip(f, 0.1, "triangle"), i * 85));
+      showHudToast(`👑 YETO INNER CIRCLE UNLOCKED FOR ${who()}! DUM SPIRO SPERO.`);
+    } else if (id === "neon") {
+      toggleTempAttr("data-egg-neon", 6000);
+      playHudBlip(980, 0.08, "sawtooth");
+      showHudToast(`⚡ CYBER NEON OVERDRIVE ENGAGED FOR ${who()} (6s)!`);
+    } else if (id === "flip") {
+      toggleTempAttr("data-egg-flip", 5000);
+      playHudBlip(380, 0.12, "sine");
+      showHudToast(`🙃 WELCOME TO THE UPSIDE DOWN, ${who()} (5s)!`);
+    } else if (id === "shake") {
+      toggleTempAttr("data-egg-shake", 2000);
+      [140, 110, 130, 95].forEach((f, i) => setTimeout(() => playHudBlip(f, 0.09, "sawtooth"), i * 120));
+      showHudToast(`🌋 CEBU QUAKE SHAKE! HANG ON, ${who()}!`);
+    } else if (id === "snow") {
+      launchEmojiRain("❄️", 5800);
+      playHudBlip(880, 0.09, "sine");
+      showHudToast(`❄️ FIRST SNOW IN CEBU CITY — JUST FOR ${who()}!`);
+    } else if (id === "stars") {
+      launchEmojiRain("🌠", 5200);
+      playHudBlip(1020, 0.09, "triangle");
+      showHudToast(`🌠 MAKE A WISH, ${who()} — METEOR SHOWER OVERHEAD!`);
+    } else if (id === "sepia") {
+      toggleTempAttr("data-egg-sepia", 6000);
+      playHudBlip(520, 0.08, "triangle");
+      showHudToast(`🎞️ 1970s VINTAGE CINEMA MODE ACTIVE (6s)!`);
+    } else if (id === "invert") {
+      toggleTempAttr("data-egg-invert", 5000);
+      playHudBlip(760, 0.07, "square");
+      showHudToast(`🌓 GRAPHIC EDITOR NEGATIVE DARKROOM MODE (5s)!`);
+    } else if (id === "zoom") {
+      toggleTempAttr("data-egg-zoom", 4200);
+      playHudBlip(680, 0.09, "sine");
+      showHudToast(`🔭 HYPER-ZOOM PULSE ENGAGED, ${who()}!`);
+    } else if (id === "hearts") {
+      launchEmojiRain("💖", 5000);
+      playHudBlip(920, 0.08, "sine");
+      showHudToast(`💖 SENDING GRATITUDE & GOOD VIBES TO ${who()}!`);
+    } else if (id === "confetti") {
+      window.triggerYetoOverdrive?.();
+      setTimeout(() => window.triggerYetoOverdrive?.(), 450);
+      showHudToast(`🎊 MEGA PARTY CONFETTI DROPPED FOR ${who()}!`);
+    } else if (id === "cebu") {
+      launchEmbers(["#38bdf8", "#facc15", "#34d399"], 4800);
+      playHudBlip(840, 0.08, "triangle");
+      showHudToast(`🏝️ MAAYONG ADLAW FROM THE QUEEN CITY OF THE SOUTH, ${who()}!`);
+    } else if (id === "lechon") {
+      launchEmojiRain("🍖", 4800);
+      playHudBlip(740, 0.08, "sine");
+      showHudToast(`🍖 CRISPY CEBU LECHON UNLOCKED FOR ${who()}! KAON TA!`);
+    } else if (id === "mango") {
+      launchEmojiRain("🥭", 4800);
+      playHudBlip(880, 0.07, "sine");
+      showHudToast(`🥭 SWEETEST CEBU DRIED MANGOES DELIVERED TO ${who()}!`);
+    } else if (id === "puso") {
+      launchEmojiRain("🍙", 4200);
+      playHudBlip(780, 0.07, "triangle");
+      showHudToast(`🍙 PUSO (HANGING RICE) ENERGY +100 FOR ${who()}!`);
+    } else if (id === "salamat") {
+      launchEmbers(["#fde047", "#34d399", "#ffffff"], 4200);
+      playHudBlip(860, 0.09, "sine");
+      showHudToast(`🙏 DAGHANG SALAMAT FOR VISITING YETO-OS, ${who()}!`);
+    } else if (id === "kape") {
+      launchEmojiRain("☕", 4200);
+      [523, 659, 784].forEach((f, i) => setTimeout(() => playHudBlip(f, 0.08, "sine"), i * 90));
+      showHudToast(`☕ KAPE TA, ${who()}! GREAT IDEAS START WITH GOOD COFFEE.`);
+    } else if (id === "lodi") {
+      launchEmojiRain("🔥", 4500);
+      playHudBlip(960, 0.08, "square");
+      showHudToast(`🔥 PETMALU! IKAW ANG TUNAY NA LODI, ${who()}!`);
+    } else if (id === "bisaya") {
+      playHudBlip(820, 0.08, "triangle");
+      showHudToast(`💬 KUMUSTA KA, ${who()}? MAAYONG PAG-ABOT SA YETO-OS!`);
+    } else if (id === "handyplay") {
+      launchEmbers(["#60a5fa", "#34d399", "#ffffff"], 4200);
+      window.navigateYetoView?.("work");
+      showHudToast(`📱 HANDYPLAY THERAPY — BUILT WITH JAVA, UX & HEART!`);
+    } else if (id === "hesreal") {
+      launchEmbers(["#60a5fa", "#f43f5e", "#facc15"], 4200);
+      showHudToast(`🏢 5-BRAND SALUTE: HESREAL · A-PLUS · ROCKMASTER · PUMP N' GO · SPACEDEPOT!`);
+    } else if (id === "sap" || id === "flight") {
+      recordEgg("sap");
+      launchEmojiRain("✈️", 4800);
+      playHudBlip(720, 0.09, "sine");
+      showHudToast(`✈️ MCIA CEBU AIRPORT SAP S/4HANA — CLEARED FOR TAKEOFF, ${who()}!`);
+    } else if (id === "photoshop" || id === "undo") {
+      recordEgg("photoshop");
+      playHudBlip(640, 0.07, "triangle");
+      showHudToast(`🎨 CTRL+Z PRESSED! NO MISTAKES, ${who()} — ONLY HAPPY LAYERS!`);
+    } else if (id === "css") {
+      playHudBlip(880, 0.07, "sine");
+      showHudToast(`💻 CENTERING DIVS SINCE 1999 — 100% ALIGNED FOR ${who()}!`);
+    } else if (id === "bug") {
+      launchEmojiRain("🐛", 3800);
+      playHudBlip(560, 0.07, "square");
+      showHudToast(`🐛 NOT A BUG, ${who()} — IT'S AN UNDOCUMENTED FEATURE!`);
+    } else if (id === "pixel") {
+      [523, 659, 784, 659, 880, 784, 1046, 1318].forEach((f, i) => setTimeout(() => playHudBlip(f, 0.08, "square"), i * 85));
+      showHudToast(`👾 8-BIT ARCADE CHIPTUNE PLAYING FOR ${who()}!`);
+    } else if (id === "hope") {
+      launchEmojiRain("🕊️", 5200);
+      playHudBlip(660, 0.12, "sine");
+      showHudToast(`🕊️ DUM SPIRO SPERO — WHILE I BREATHE, I HOPE. CARRY HOPE TODAY, ${who()}.`);
+    } else if (id === "amen") {
+      launchEmbers(["#fde047", "#ffffff", "#bfdbfe"], 4500);
+      [440, 554, 659, 880].forEach((f, i) => setTimeout(() => playHudBlip(f, 0.12, "sine"), i * 110));
+      showHudToast(`✨ GRACE, PEACE & FAVOR TO YOU TODAY, ${who()}!`);
+    } else if (id === "fortune") {
+      const fortunes = [
+        "Your next bold project will open unexpected doors.",
+        "Good design makes people pause; great design makes them trust.",
+        "A meaningful collaboration is closer than you think.",
+        "Keep climbing — the view from the summit is worth it. (AKYAT ↗)",
+        "Courage + Craft beats perfection every single time.",
+        "Someone is about to be seriously impressed by your work.",
+      ];
+      const f = fortunes[Math.floor(Math.random() * fortunes.length)];
+      playHudBlip(900, 0.07, "triangle");
+      showHudToast(`🥠 FORTUNE FOR ${who()}: "${f}"`);
+    } else if (id === "vip") {
+      document.getElementById("hvb-pass-btn")?.click();
+      showHudToast(`💎 VIP STUDIO PASS SUMMONED FOR ${who()}!`);
+    } else if (id === "legend") {
+      launchEmbers(["#facc15", "#f43f5e", "#34d399", "#60a5fa", "#c084fc"], 6000);
+      window.triggerYetoOverdrive?.();
+      [523, 659, 784, 1046, 1318, 1568].forEach((f, i) => setTimeout(() => playHudBlip(f, 0.1, "triangle"), i * 80));
+      showHudToast(`🏆 ALL HAIL ${who()} — YETO-OS LEGEND!`);
+    } else if (bonus50Map.has(id)) {
+      const spec = bonus50Map.get(id);
+      launchEmojiRain(spec.emoji, 4200);
+      playHudBlip(760 + (id.charCodeAt(0) % 12) * 28, 0.075, "triangle");
+      if (id === "century") window.triggerYetoOverdrive?.();
+      showHudToast(`${spec.emoji} ${spec.msg.replace(/\{W\}/g, who())}`);
+    }
+  };
+
+  // Secret UI Triggers for #6 – #20
+  // #6 Double-click DUM SPIRO SPERO marquee -> Zero-Gravity
+  document.querySelector(".motto-marquee-wrap")?.addEventListener("dblclick", () => window.triggerYetoEggById("gravity"));
+
+  // #7 Triple-click footer copyright year -> 1999 CRT Flashback
+  let yrClicks = 0; let yrT = null;
+  document.querySelector(".footer-copy")?.addEventListener("click", () => {
+    yrClicks++; clearTimeout(yrT); yrT = setTimeout(() => { yrClicks = 0; }, 1800);
+    if (yrClicks >= 3) { yrClicks = 0; window.triggerYetoEggById("crt1999"); }
+  });
+
+  // #8 10 clicks on Hosaku "+ Inoculate Soil" -> Golden Harvest
+  let inocClicks = 0;
+  document.getElementById("hosaku-inoculate-btn")?.addEventListener("click", () => {
+    inocClicks++;
+    if (inocClicks === 10) window.triggerYetoEggById("harvest");
+  });
+
+  // #9 Triple-click Bible verse pill -> Blessing Card Copy
+  let vClicks = 0; let vT = null;
+  document.querySelector(".nav-verse-pill")?.addEventListener("click", () => {
+    vClicks++; clearTimeout(vT); vT = setTimeout(() => { vClicks = 0; }, 1800);
+    if (vClicks >= 3) { vClicks = 0; window.triggerYetoEggById("bless"); }
+  });
+
+  // #12 5 clicks on SFX Audio toggle -> Disco Synth Rave
+  let sfxClicks = 0; let sfxT = null;
+  document.getElementById("sfx-toggle")?.addEventListener("click", () => {
+    sfxClicks++; clearTimeout(sfxT); sfxT = setTimeout(() => { sfxClicks = 0; }, 2200);
+    if (sfxClicks >= 5) { sfxClicks = 0; window.triggerYetoEggById("disco"); }
+  });
+
+  // #15 5 clicks on Coffee reaction -> Unlimited Cebu Coffee Rain
+  let cofClicks = 0; let cofT = null;
+  document.querySelector('.hvb-react-btn[data-react="coffee"]')?.addEventListener("click", () => {
+    cofClicks++; clearTimeout(cofT); cofT = setTimeout(() => { cofClicks = 0; }, 2600);
+    if (cofClicks >= 5) { cofClicks = 0; window.triggerYetoEggById("coffee"); }
+  });
+
+  // #18 5 clicks on navbar brand text -> Fireworks Finale
+  let navClicks = 0; let navT = null;
+  document.querySelector(".brand-wordmark")?.addEventListener("click", () => {
+    navClicks++; clearTimeout(navT); navT = setTimeout(() => { navClicks = 0; }, 2200);
+    if (navClicks >= 5) { navClicks = 0; window.triggerYetoEggById("fireworks"); }
+  });
+
+  // #11 Shift+M -> Matrix | #13 Shift+X -> X-Ray | #6 Shift+G -> Zero-G | #14 Shift+R -> Roll | #18 Shift+F -> Fireworks | #24 Shift+S -> Cebu Snow
+  window.addEventListener("keydown", (e) => {
+    if (["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName)) return;
+    if (!e.shiftKey) return;
+    const k = e.key.toLowerCase();
+    if (k === "m") window.triggerYetoEggById("matrix");
+    else if (k === "x") window.triggerYetoEggById("xray");
+    else if (k === "g") window.triggerYetoEggById("gravity");
+    else if (k === "r") window.triggerYetoEggById("roll");
+    else if (k === "f") window.triggerYetoEggById("fireworks");
+    else if (k === "s") window.triggerYetoEggById("snow");
+  });
+
+  // Per-Tab Interactive UI Triggers (10 clickable/discoverable eggs on EVERY tab!)
+  const bindMultiClick = (selector, count, eggId) => {
+    let n = 0; let t = null;
+    document.querySelector(selector)?.addEventListener("click", () => {
+      n++; clearTimeout(t); t = setTimeout(() => { n = 0; }, 2400);
+      if (n >= count) { n = 0; window.triggerYetoEggById(eggId); }
+    });
+  };
+  const bindDblClick = (selector, eggId) => {
+    document.querySelector(selector)?.addEventListener("dblclick", () => window.triggerYetoEggById(eggId));
+  };
+
+  // WORK Tab (10 Eggs)
+  bindMultiClick(".hp-showcase-title, .featured-title", 3, "handyplay");
+  bindMultiClick("#work-title", 5, "hesreal");
+  bindMultiClick(".color-lab-head, #brand-color-lab h3", 3, "photoshop");
+  bindMultiClick("#compare-raw-btn", 3, "invert");
+  bindMultiClick("#open-gallery-btn", 3, "sepia");
+  bindDblClick("#work .hud-eyebrow", "neon");
+  bindMultiClick("#facecard-grid", 5, "stars");
+  bindDblClick(".hp-ide-panel, .ide-code-window", "zoom");
+  bindMultiClick(".split-handle, .hp-split-divider", 3, "bug");
+  bindMultiClick('.filter-btn[data-filter="all"]', 5, "pixel");
+
+  // SKILLS Tab (10 Eggs)
+  bindMultiClick("#services-title", 5, "css");
+  bindDblClick("#services .hud-eyebrow", "matrix");
+  bindMultiClick(".skill-gauge-wrap, .mastery-gauge", 3, "xray");
+  bindMultiClick("#revolver-next", 5, "roll");
+  bindMultiClick('.chev-step[data-step="0"]', 5, "piano");
+  bindMultiClick('.chev-step[data-step="1"]', 5, "flip");
+  bindMultiClick('.chev-step[data-step="2"]', 5, "shake");
+  bindMultiClick('.chev-step[data-step="3"]', 5, "confetti");
+  bindDblClick("#loadout-dock", "ghost");
+  bindMultiClick("#lc-sab-progress", 3, "lodi");
+
+  // ABOUT Tab (10 Eggs: psych, godmode, harvest already bound above + 7 more!)
+  bindMultiClick("#cebu-clock", 5, "cebu");
+  bindDblClick(".panel-exp .panel-heading", "sap");
+  bindDblClick(".editorial-portrait-card", "hope");
+  bindMultiClick("#about-title", 5, "lechon");
+  bindMultiClick('.about-subtab[data-about-tab="profile"]', 5, "mango");
+  bindMultiClick('.about-subtab[data-about-tab="experience"]', 5, "puso");
+  bindMultiClick('.about-subtab[data-about-tab="hosaku"]', 5, "bisaya");
+
+  // CONTACT Tab (10 Eggs)
+  bindMultiClick("#contact-title", 5, "salamat");
+  bindMultiClick("#contact-globe-canvas", 5, "snow");
+  bindMultiClick(".vl-score-num", 3, "hearts");
+  bindMultiClick("#tz-overlap-card", 3, "kape");
+  bindDblClick(".vl-guestbook-col .vl-head", "hireme");
+  bindDblClick(".avail-slots-strip", "amen");
+  bindMultiClick(".uplink-hud-bar", 3, "fortune");
+  bindMultiClick("#vl-open-pass", 1, "vip");
+  bindMultiClick(".tel-box-wide", 3, "yeto");
+  bindMultiClick("#contact .hud-eyebrow", 5, "legend");
 }
