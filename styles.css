@@ -8956,6 +8956,97 @@ body {
   letter-spacing: 0.08em;
 }
 
+/* ==========================================================================
+   Real Brand Logo Badges, Drawer Visual Gallery & Compact Mobile AI Button
+   ========================================================================== */
+
+.facecard-logo-box.has-logo {
+  background: #ffffff;
+  padding: 5px;
+  border-color: rgba(255, 255, 255, 0.25);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+
+.facecard-logo-box.has-logo.is-fullbleed {
+  padding: 0;
+  background: #0092d6;
+}
+
+.facecard-logo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 6px;
+  display: block;
+}
+
+.facecard-logo-box.is-fullbleed .facecard-logo-img {
+  object-fit: cover;
+  border-radius: inherit;
+}
+
+.drawer-visual-banner {
+  position: relative;
+  height: 148px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(92, 141, 255, 0.28);
+  background: #070b14;
+  display: flex;
+  align-items: flex-end;
+  padding: 0.85rem;
+}
+
+.drawer-visual-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.52;
+}
+
+.drawer-visual-logo {
+  position: relative;
+  z-index: 2;
+  width: 62px;
+  height: 62px;
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 5px;
+  object-fit: contain;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65);
+}
+
+.drawer-visual-logo.is-fullbleed {
+  padding: 0;
+  object-fit: cover;
+}
+
+@media (max-width: 720px) {
+  .yeto-ai-fab {
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    justify-content: center;
+    border-radius: 50%;
+  }
+
+  .yeto-ai-fab .ai-fab-dot {
+    display: none;
+  }
+
+  .yeto-ai-fab span:last-child {
+    font-size: 0;
+  }
+
+  .yeto-ai-fab span:last-child::before {
+    content: "✦";
+    font-size: 1rem;
+    color: #93c5fd;
+  }
+}
+
 /* Promote 3D splash & keycaps to GPU layer on iOS WebKit */
 .opening-splash,
 .s-cap,

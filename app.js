@@ -33,8 +33,8 @@ const BRAND_FACECARDS = [
     monogram: "HE",
     accent: "#F59E0B",
     backdropImage: "assets/project-hesreal.jpg",
-    logoImage: "",
-    logoSlotHint: "assets/logos/hesreal.png",
+    logoImage: "assets/logos/hesreal.jpg",
+    logoSlotHint: "",
     shortSub: "Catalogs · Spec Sheets · Reels",
     summary:
       "Visual direction and social content system for heavy equipment rentals serving contractors and project logistics teams in Cebu.",
@@ -56,8 +56,8 @@ const BRAND_FACECARDS = [
     monogram: "A+",
     accent: "#FF2A3B",
     backdropImage: "assets/project-aplus.jpg",
-    logoImage: "",
-    logoSlotHint: "assets/logos/aplus.png",
+    logoImage: "assets/logos/aplus.jpg",
+    logoSlotHint: "",
     shortSub: "Hotline Posters · Meta Ads · Reels",
     summary:
       "High-contrast 24/7 hotline posters, rescue spotlights, and geotargeted Meta ads built for instant roadside response.",
@@ -79,8 +79,8 @@ const BRAND_FACECARDS = [
     monogram: "RM",
     accent: "#38BDF8",
     backdropImage: "assets/project-rockmaster.jpg",
-    logoImage: "",
-    logoSlotHint: "assets/logos/rockmaster.png",
+    logoImage: "assets/logos/rockmaster.jpg",
+    logoSlotHint: "",
     shortSub: "Price Charts · Infographics",
     summary:
       "Structured bulk aggregate promos, grade spec infographics, and convoy showcases for construction supply buyers.",
@@ -102,8 +102,8 @@ const BRAND_FACECARDS = [
     monogram: "PG",
     accent: "#06B6D4",
     backdropImage: "assets/project-pumpngo.jpg",
-    logoImage: "",
-    logoSlotHint: "assets/logos/pumpngo.png",
+    logoImage: "assets/logos/pumpngo.jpg",
+    logoSlotHint: "",
     shortSub: "Diesel Sheets · Delivery Banners",
     summary:
       "Direct B2B commercial diesel rate sheets, fleet fueling promos, and safety compliance visuals for transport clients.",
@@ -125,8 +125,9 @@ const BRAND_FACECARDS = [
     monogram: "SD",
     accent: "#818CF8",
     backdropImage: "assets/project-spacedepot.jpg",
-    logoImage: "",
-    logoSlotHint: "assets/logos/spacedepot.png",
+    logoImage: "assets/logos/spacedepot.jpg",
+    logoFullBleed: true,
+    logoSlotHint: "",
     shortSub: "Listings · Site Tours · Maps",
     summary:
       "Commercial warehouse leasing listings, property walkthrough videos, site maps, and tenant acquisition campaigns.",
@@ -729,10 +730,11 @@ function renderFacecards(filter) {
         <span class="facecard-logo-hint">${isSlot ? "ADD LOGO" : "LOGO SLOT"}</span>
       `;
 
+    const logoBoxCls = `facecard-logo-box${brand.logoImage ? " has-logo" : ""}${brand.logoFullBleed ? " is-fullbleed" : ""}`;
     card.innerHTML = `
       ${bgHtml}
       <span class="facecard-sheen" aria-hidden="true"></span>
-      <div class="facecard-logo-box">${logoHtml}</div>
+      <div class="${logoBoxCls}">${logoHtml}</div>
       <div class="facecard-info">
         <span class="facecard-cat">
           <span class="brand-led" aria-hidden="true"></span>
@@ -1462,6 +1464,21 @@ function initDialog() {
     document.getElementById("drawer-title").textContent = project.title;
     document.getElementById("drawer-role").textContent = project.role;
     document.getElementById("drawer-summary").textContent = project.summary;
+
+    // Render Visual Preview Banner (Backdrop + Real Logo) inside Drawer
+    const bannerEl = document.getElementById("drawer-visual-banner");
+    if (bannerEl) {
+      if (project.backdropImage || project.logoImage) {
+        bannerEl.hidden = false;
+        bannerEl.innerHTML = `
+          ${project.backdropImage ? `<img src="${project.backdropImage}" alt="" class="drawer-visual-bg" loading="lazy" />` : ""}
+          ${project.logoImage ? `<img src="${project.logoImage}" alt="${project.title} logo" class="drawer-visual-logo${project.logoFullBleed ? " is-fullbleed" : ""}" />` : ""}
+        `;
+      } else {
+        bannerEl.hidden = true;
+        bannerEl.innerHTML = "";
+      }
+    }
     document.getElementById("drawer-deliverables").innerHTML = project.deliverables
       .map((d) => `<li>${d}</li>`)
       .join("");
@@ -2155,6 +2172,10 @@ function initDosTerminal() {
     };
 
     const drawViz = () => {
+      if (document.documentElement.getAttribute("data-active-view") !== "home") {
+        requestAnimationFrame(drawViz);
+        return;
+      }
       const W = vizCanvas.clientWidth || 500;
       const H = vizCanvas.clientHeight || 126;
       const cx = W * 0.5;
@@ -2847,6 +2868,12 @@ function initHosakuMicrobeAnimation() {
   });
 
   const drawFrame = () => {
+    const view = document.documentElement.getAttribute("data-active-view");
+    const sub = document.documentElement.getAttribute("data-about-tab");
+    if (view !== "about" || sub !== "hosaku") {
+      if (!prefersReduced) requestAnimationFrame(drawFrame);
+      return;
+    }
     t += 0.028;
     growth += (targetGrowth - growth) * 0.055;
     const soilY = H * 0.48;
@@ -3646,6 +3673,10 @@ function initAboutLoadoutFeatures() {
     });
 
     const drawRadar = () => {
+      if (document.documentElement.getAttribute("data-active-view") !== "about") {
+        requestAnimationFrame(drawRadar);
+        return;
+      }
       const rect = radarCanvas.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const W = Math.max(240, rect.width || 300);
@@ -3819,6 +3850,10 @@ function initAboutLoadoutFeatures() {
     const ectx = eegCanvas.getContext("2d");
     let eegT = 0;
     const drawEeg = () => {
+      if (document.documentElement.getAttribute("data-active-view") !== "about") {
+        requestAnimationFrame(drawEeg);
+        return;
+      }
       const rect = eegCanvas.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const W = Math.max(180, rect.width || 260);
@@ -3861,11 +3896,21 @@ function initAboutLoadoutFeatures() {
 // Save a clean template of the 15-second splash so it can be replayed anytime
 let savedSplashHtml = "";
 
-// #1 Cinematic 15-Second YETO ABERASTURI Opening Screen (GSAP Timeline 4-Act Choreography)
-function initCrtPreloader() {
+// #1 Cinematic 15-Second YETO ABERASTURI Opening Screen (Smart First-Visit + On-Demand Replay)
+function initCrtPreloader(forceReplay = false) {
   const splash = document.getElementById("opening-splash");
   if (!splash) return;
   if (!savedSplashHtml) savedSplashHtml = splash.outerHTML;
+
+  if (!forceReplay) {
+    try {
+      if (sessionStorage.getItem("yeto-intro-seen")) {
+        splash.remove();
+        return;
+      }
+      sessionStorage.setItem("yeto-intro-seen", "1");
+    } catch { /* ignore storage errors */ }
+  }
 
   const canvas = document.getElementById("splash-canvas");
   const caps = Array.from(splash.querySelectorAll(".s-cap"));
@@ -4322,7 +4367,7 @@ function initFiveExtraFeatures() {
     document.getElementById("opening-splash")?.remove();
     document.body.insertAdjacentHTML("afterbegin", savedSplashHtml);
     playHudBlip(880, 0.06, "sine");
-    initCrtPreloader();
+    initCrtPreloader(true);
   };
 
   document.getElementById("replay-intro-btn")?.addEventListener("click", () => {
@@ -5708,6 +5753,10 @@ function initContactForm() {
     };
 
     const drawGlobe = () => {
+      if (document.documentElement.getAttribute("data-active-view") !== "contact") {
+        requestAnimationFrame(drawGlobe);
+        return;
+      }
       const rect = globeCanvas.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const W = Math.max(260, rect.width || 440);
