@@ -314,17 +314,23 @@ const EXPERIENCE = [
 
 let sfxEnabled = false;
 let audioCtx = null;
+let masterVolume = 0.75;
+try {
+  const sv = Number(localStorage.getItem("yeto-master-vol"));
+  if (!Number.isNaN(sv) && sv >= 0 && sv <= 1) masterVolume = sv;
+} catch { /* ignore */ }
 
 function playHudBlip(freq = 640, duration = 0.055, type = "triangle") {
-  if (!sfxEnabled) return;
+  if (!sfxEnabled || masterVolume <= 0.01) return;
   try {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
     osc.type = type;
     osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-    gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    gain.gain.setValueAtTime(0.055 * masterVolume, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + duration);
     osc.connect(gain);
     gain.connect(audioCtx.destination);
     osc.start();
@@ -383,6 +389,9 @@ document.addEventListener("DOMContentLoaded", () => {
   safeInit(initTenPrePushFeatures);
   safeInit(initVisitorPersonalizationAndCounter);
   safeInit(initSecretEasterEggs);
+  safeInit(initPerformanceAndPolish10);
+  safeInit(initAudioAndMusicEngine);
+  safeInit(initStudioExpansion10);
   safeInit(initGsapAnimations);
 });
 
@@ -493,6 +502,11 @@ function initGameOsRouter() {
     document.title = window._yetoActiveTitle;
 
     if (changed) {
+      window.playYetoTabWhoosh?.();
+      window.scrollTo(0, 0);
+      if (document.activeElement && document.activeElement !== document.body && !["INPUT", "TEXTAREA"].includes(document.activeElement.tagName)) {
+        document.activeElement.blur?.();
+      }
       fireCyberWipe(dir);
       const dock = document.getElementById("mobile-dock");
       if (dock) {
@@ -849,7 +863,7 @@ function renderServices() {
       const activeView = document.documentElement.getAttribute("data-active-view");
       if (activeView === "services") {
         const rect = reactorCanvas.getBoundingClientRect();
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
         const W = Math.max(300, rect.width || 600);
         const H = Math.max(300, rect.height || 468);
         if (reactorCanvas.width !== Math.floor(W * dpr) || reactorCanvas.height !== Math.floor(H * dpr)) {
@@ -2853,7 +2867,7 @@ function initDosTerminal() {
 
     const resizeViz = () => {
       const rect = vizCanvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       vizCanvas.width = Math.max(280, Math.floor((rect.width || 500) * dpr));
       vizCanvas.height = Math.max(92, Math.floor((rect.height || 126) * dpr));
       vctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -3522,7 +3536,7 @@ function initHosakuMicrobeAnimation() {
 
   const resize = () => {
     const rect = canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     W = Math.max(260, rect.width || 360);
     H = Math.max(210, rect.height || 245);
     canvas.width = Math.floor(W * dpr);
@@ -4525,7 +4539,7 @@ function initAboutLoadoutFeatures() {
         return;
       }
       const rect = radarCanvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       const W = Math.max(240, rect.width || 300);
       const H = Math.max(200, rect.height || 225);
       if (radarCanvas.width !== Math.floor(W * dpr) || radarCanvas.height !== Math.floor(H * dpr)) {
@@ -4702,7 +4716,7 @@ function initAboutLoadoutFeatures() {
         return;
       }
       const rect = eegCanvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       const W = Math.max(180, rect.width || 260);
       const H = Math.max(40, rect.height || 44);
       if (eegCanvas.width !== Math.floor(W * dpr) || eegCanvas.height !== Math.floor(H * dpr)) {
@@ -4794,7 +4808,7 @@ function initCrtPreloader(forceReplay = false) {
     let t = 0;
 
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       W = window.innerWidth;
       H = window.innerHeight;
       canvas.width = Math.floor(W * dpr);
@@ -6717,7 +6731,7 @@ function initVisitorPersonalizationAndCounter() {
   // #9 "Pick Your Vibe" 4-Preset Selector (Cobalt / Emerald / Crimson / Stealth Gold)
   const vibeDots = Array.from(document.querySelectorAll(".vibe-dot"));
   const applyVibeTheme = (themeName, announce = false) => {
-    const valid = ["blue", "emerald", "crimson", "gold"].includes(themeName) ? themeName : "blue";
+    const valid = ["blue", "emerald", "crimson", "gold", "light"].includes(themeName) ? themeName : "blue";
     document.documentElement.setAttribute("data-theme", valid);
     try { localStorage.setItem("yeto-theme", valid); } catch { /* ignore */ }
     vibeDots.forEach((d) => d.classList.toggle("is-active", d.dataset.vibe === valid));
@@ -7581,7 +7595,7 @@ function initContactForm() {
         return;
       }
       const rect = globeCanvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       const W = Math.max(260, rect.width || 440);
       const H = Math.max(160, rect.height || 196);
       if (globeCanvas.width !== Math.floor(W * dpr) || globeCanvas.height !== Math.floor(H * dpr)) {
@@ -8069,6 +8083,7 @@ function initSecretEasterEggs() {
           window.triggerYetoOverdrive?.();
           showHudToast(`🕹️ ${who()} BEAT 77 PTS (${score}) — LVL 77 ARCADE LEGEND!`);
         }
+        if (score > 0) window.submitYetoGlobalScore?.(who(), "pts", score);
       }
     };
     arcadeRaf = requestAnimationFrame(loop);
@@ -8836,4 +8851,626 @@ function initSecretEasterEggs() {
   bindMultiClick("#vl-open-pass", 1, "vip");
   bindMultiClick(".tel-box-wide", 3, "yeto");
   bindMultiClick("#contact .hud-eyebrow", 5, "legend");
+}
+
+
+/* ==========================================================================
+   PERFORMANCE & POLISH 10-PACK (ASYNC IMG, CMD HISTORY/TAB, FOCUS, SHARE, TURBO)
+   ========================================================================== */
+
+function initPerformanceAndPolish10() {
+  // #5 Async Image Decoding for all secondary images (prevents main-thread decode jank)
+  document.querySelectorAll("img").forEach((img) => {
+    if (!img.hasAttribute("decoding")) img.decoding = "async";
+  });
+
+  // #6 Real cmd.exe Command History (Up/Down Arrows) + Tab Autocomplete
+  const dosForm = document.getElementById("dos-form");
+  const dosInput = document.getElementById("dos-input");
+  const dosScreen = document.getElementById("dos-screen");
+
+  const cmdHistory = [];
+  let histIdx = -1;
+  const autoCompleteList = [
+    "cmds", "list100", "help", "clear", "work", "skills", "about", "contact", "home",
+    "battle", "hangman", "slots", "guess", "trivia", "rps rock", "rps paper", "rps scissors",
+    "8ball", "coin", "dice", "joke", "riddle", "answer", "fact", "story", "ascii", "music",
+    "hack", "countdown", "calc ", "timer 5", "pick ", "color", "password", "morse ", "binary ", "reverse ",
+    "eggs", "arcade", "akyat", "sinulog", "psych", "godmode", "matrix", "piano", "snow", "vip", "who are you?",
+  ];
+
+  dosForm?.addEventListener("submit", () => {
+    const val = (dosInput?.value || "").trim();
+    if (val && cmdHistory[cmdHistory.length - 1] !== val) {
+      cmdHistory.push(val);
+      if (cmdHistory.length > 40) cmdHistory.shift();
+    }
+    histIdx = cmdHistory.length;
+    setTimeout(() => {
+      if (dosScreen) dosScreen.scrollTop = dosScreen.scrollHeight;
+    }, 40);
+  });
+
+  dosInput?.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowUp") {
+      if (!cmdHistory.length) return;
+      e.preventDefault();
+      histIdx = Math.max(0, histIdx - 1);
+      dosInput.value = cmdHistory[histIdx] || "";
+    } else if (e.key === "ArrowDown") {
+      if (!cmdHistory.length) return;
+      e.preventDefault();
+      histIdx = Math.min(cmdHistory.length, histIdx + 1);
+      dosInput.value = cmdHistory[histIdx] || "";
+    } else if (e.key === "Tab") {
+      const prefix = dosInput.value.trim().toLowerCase();
+      if (!prefix) return;
+      const match = autoCompleteList.find((c) => c.startsWith(prefix) && c !== prefix);
+      if (match) {
+        e.preventDefault();
+        dosInput.value = match;
+        playHudBlip(840, 0.03);
+      }
+    }
+  });
+
+  // #7 Click-Anywhere-to-Focus inside the Black Windows Command Prompt Screen
+  dosScreen?.addEventListener("click", () => {
+    const sel = window.getSelection?.()?.toString();
+    if (sel && sel.length > 0) return;
+    dosInput?.focus();
+  });
+
+  // #8 1-Click Share My 100-Egg Score Viral Challenge Button
+  document.getElementById("eh-share-score-btn")?.addEventListener("click", async () => {
+    let found = 0;
+    try {
+      const saved = JSON.parse(localStorage.getItem("yeto-found-eggs") || "[]");
+      if (Array.isArray(saved)) found = saved.length;
+    } catch { /* ignore */ }
+    const shareText = `🥚 I found ${found}/100 hidden Easter eggs on Yeto Aberasturi's interactive Game-OS portfolio! Can you beat my score? https://yetoaberasturi.com`;
+    playHudBlip(900, 0.06, "sine");
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: "YETO-OS // 100 Easter Egg Hunt",
+          text: shareText,
+          url: "https://yetoaberasturi.com",
+        });
+        return;
+      } catch { /* user cancelled or unsupported -> fallback to clipboard */ }
+    }
+    navigator.clipboard?.writeText(shareText).catch(() => {});
+    showHudToast(`📤 CHALLENGE COPIED (${found}/100 EGGS) — SHARE IT WITH A FRIEND!`);
+  });
+
+  // #9 Turbo / Low-FX Performance Mode Toggle (persisted in localStorage)
+  const turboBtn = document.getElementById("settings-turbo-btn");
+  const applyTurbo = (enabled, announce = false) => {
+    if (enabled) document.documentElement.setAttribute("data-turbo", "true");
+    else document.documentElement.removeAttribute("data-turbo");
+    try { localStorage.setItem("yeto-turbo-mode", enabled ? "1" : "0"); } catch { /* ignore */ }
+    if (turboBtn) {
+      turboBtn.textContent = enabled ? "⚡ Turbo Mode: ON" : "⚡ Turbo Mode: OFF";
+      turboBtn.classList.toggle("is-active", enabled);
+    }
+    if (announce) {
+      playHudBlip(enabled ? 940 : 680, 0.05);
+      showHudToast(enabled ? "⚡ TURBO LOW-FX MODE ON — MAXIMUM 60FPS SPEED!" : "✨ FULL VISUAL FX RESTORED!");
+    }
+  };
+  let savedTurbo = false;
+  try { savedTurbo = localStorage.getItem("yeto-turbo-mode") === "1"; } catch { /* ignore */ }
+  applyTurbo(savedTurbo, false);
+  turboBtn?.addEventListener("click", () => {
+    const next = document.documentElement.getAttribute("data-turbo") !== "true";
+    applyTurbo(next, true);
+  });
+}
+
+
+/* ==========================================================================
+   WEB AUDIO SOUND & MUSIC ENGINE (4-ACT INTRO SCORE, 3-CH JUKEBOX, FOLEY SFX)
+   ========================================================================== */
+
+function initAudioAndMusicEngine() {
+  const ensureCtx = () => {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    return audioCtx;
+  };
+
+  // 1) Tactile Mechanical Keycap Click-Clack Synthesizer
+  const playMechKey = () => {
+    if (!sfxEnabled || masterVolume <= 0.01) return;
+    try {
+      const ctx = ensureCtx();
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(1150 + Math.random() * 260, now);
+      osc.frequency.exponentialRampToValueAtTime(190, now + 0.026);
+      gain.gain.setValueAtTime(0.055 * masterVolume, now);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.028);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.03);
+    } catch { /* ignore */ }
+  };
+
+  document.getElementById("dos-input")?.addEventListener("keydown", (e) => {
+    if (e.key.length === 1 || e.key === "Backspace" || e.key === "Enter") playMechKey();
+  });
+  document.querySelector(".brand-mark")?.addEventListener("click", playMechKey);
+  document.querySelector(".akyat-footer-lockup")?.addEventListener("click", playMechKey);
+
+  // 2) Game-OS Tab Switch Cyber-Whoosh Foley
+  window.playYetoTabWhoosh = () => {
+    if (!sfxEnabled || masterVolume <= 0.01) return;
+    try {
+      const ctx = ensureCtx();
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(240, now);
+      osc.frequency.exponentialRampToValueAtTime(620, now + 0.09);
+      gain.gain.setValueAtTime(0.035 * masterVolume, now);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.1);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.11);
+    } catch { /* ignore */ }
+  };
+
+  // 3) 4-Act Cinematic Opening Animation Synth Score
+  let introScorePlayed = false;
+  const playIntroScore = () => {
+    if (introScorePlayed) return;
+    introScorePlayed = true;
+    try {
+      const ctx = ensureCtx();
+      const now = ctx.currentTime;
+      const vol = Math.max(0.15, masterVolume);
+
+      // Act 1: Hyperspace Riser Sweep
+      const riser = ctx.createOscillator();
+      const rGain = ctx.createGain();
+      riser.type = "sawtooth";
+      riser.frequency.setValueAtTime(75, now);
+      riser.frequency.exponentialRampToValueAtTime(420, now + 2.8);
+      const rFilt = ctx.createBiquadFilter();
+      rFilt.type = "lowpass";
+      rFilt.frequency.setValueAtTime(220, now);
+      rFilt.frequency.exponentialRampToValueAtTime(1600, now + 2.8);
+      rGain.gain.setValueAtTime(0.001, now);
+      rGain.gain.linearRampToValueAtTime(0.05 * vol, now + 2.2);
+      rGain.gain.exponentialRampToValueAtTime(0.0008, now + 3.0);
+      riser.connect(rFilt);
+      rFilt.connect(rGain);
+      rGain.connect(ctx.destination);
+      riser.start(now);
+      riser.stop(now + 3.05);
+
+      // Act 2: 6 Mechanical Keycap Lock-In Clacks (Y-E-T-O-A-↗)
+      [3.1, 3.28, 3.46, 3.64, 3.82, 4.02].forEach((offset, idx) => {
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = "triangle";
+        o.frequency.setValueAtTime(900 + idx * 110, now + offset);
+        o.frequency.exponentialRampToValueAtTime(210, now + offset + 0.05);
+        g.gain.setValueAtTime(0.07 * vol, now + offset);
+        g.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.06);
+        o.connect(g);
+        g.connect(ctx.destination);
+        o.start(now + offset);
+        o.stop(now + offset + 0.07);
+      });
+
+      // Act 3: Warm Sub-Bass Drop + Shimmering Major-9th Chord (C-E-G-B-D)
+      const chord = [130.8, 261.6, 329.6, 392.0, 493.9, 587.3];
+      chord.forEach((f, i) => {
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = i === 0 ? "sine" : "triangle";
+        o.frequency.setValueAtTime(f, now + 4.35);
+        g.gain.setValueAtTime(0.001, now + 4.35);
+        g.gain.linearRampToValueAtTime((i === 0 ? 0.08 : 0.024) * vol, now + 4.9);
+        g.gain.exponentialRampToValueAtTime(0.0008, now + 9.2);
+        o.connect(g);
+        g.connect(ctx.destination);
+        o.start(now + 4.35);
+        o.stop(now + 9.3);
+      });
+
+      // Act 4: Uplifting Launch Arpeggio into Game-OS Deck
+      [523.3, 659.3, 784.0, 1046.5].forEach((f, i) => {
+        const t = now + 9.6 + i * 0.16;
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = "sine";
+        o.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(0.045 * vol, t);
+        g.gain.exponentialRampToValueAtTime(0.0008, t + 0.6);
+        o.connect(g);
+        g.connect(ctx.destination);
+        o.start(t);
+        o.stop(t + 0.65);
+      });
+    } catch { /* ignore */ }
+  };
+
+  const splashSoundBtn = document.getElementById("splash-sound-btn");
+  const splashSoundLabel = document.getElementById("splash-sound-label");
+  const splashEl = document.getElementById("opening-splash");
+
+  const activateSplashAudio = (ev) => {
+    if (ev && ev.target.closest("#splash-skip")) return;
+    sfxEnabled = true;
+    const sfxBtn = document.getElementById("sfx-toggle");
+    if (sfxBtn) {
+      sfxBtn.classList.add("is-on");
+      sfxBtn.setAttribute("aria-pressed", "true");
+    }
+    if (splashSoundBtn) splashSoundBtn.classList.add("is-playing");
+    if (splashSoundLabel) splashSoundLabel.textContent = "♪ INTRO SCORE LIVE";
+    playIntroScore();
+  };
+
+  splashSoundBtn?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    activateSplashAudio(e);
+  });
+  splashEl?.addEventListener("click", activateSplashAudio, { once: true });
+
+  // Auto-play intro score if user clicked Replay Intro (audio already unlocked!)
+  if (splashEl && audioCtx && audioCtx.state === "running") {
+    activateSplashAudio();
+  }
+
+  // 4) 3-Channel Generative Background Music Jukebox (0 KB — Pure Web Audio!)
+  let musicTimer = null;
+  let activeTrack = "off";
+  let musicStep = 0;
+
+  const stopMusic = () => {
+    if (musicTimer) {
+      clearInterval(musicTimer);
+      musicTimer = null;
+    }
+  };
+
+  const playChordNote = (freq, dur, type, amp, delay = 0) => {
+    if (masterVolume <= 0.01) return;
+    try {
+      const ctx = ensureCtx();
+      const t = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const filt = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t);
+      filt.type = "lowpass";
+      filt.frequency.setValueAtTime(type === "sawtooth" ? 680 : 1200, t);
+      gain.gain.setValueAtTime(0.0008, t);
+      gain.gain.linearRampToValueAtTime(amp * masterVolume, t + 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+      osc.connect(filt);
+      filt.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + dur + 0.05);
+    } catch { /* ignore */ }
+  };
+
+  const setMusicTrack = (track, announce = true) => {
+    stopMusic();
+    activeTrack = ["lofi", "synth", "zen"].includes(track) ? track : "off";
+    musicStep = 0;
+
+    document.querySelectorAll("#settings-music-pills .set-pill").forEach((b) => {
+      b.classList.toggle("is-active", b.dataset.music === activeTrack);
+    });
+
+    if (activeTrack === "off") {
+      if (announce) showHudToast("🔇 BACKGROUND MUSIC MUTED");
+      return;
+    }
+
+    sfxEnabled = true;
+    const playStep = () => {
+      if (document.hidden || activeTrack === "off") return;
+      if (activeTrack === "lofi") {
+        // Warm Cebu Lo-Fi Rhodes 7th Chords: Cmaj7 -> Am7 -> Fmaj7 -> G6
+        const prog = [
+          [261.6, 329.6, 392.0, 493.9],
+          [220.0, 261.6, 329.6, 392.0],
+          [174.6, 220.0, 261.6, 329.6],
+          [196.0, 246.9, 293.7, 329.6],
+        ];
+        const ch = prog[musicStep % prog.length];
+        ch.forEach((f, i) => playChordNote(f, 2.0, "sine", 0.018, i * 0.06));
+      } else if (activeTrack === "synth") {
+        // Cyber Synthwave Retro Bass + Arp Pulse
+        const bass = [110, 110, 130.8, 146.8, 98, 98, 130.8, 123.5];
+        const arp = [440, 523.3, 659.3, 523.3, 392, 493.9, 587.3, 493.9];
+        playChordNote(bass[musicStep % bass.length], 0.48, "sawtooth", 0.022, 0);
+        playChordNote(arp[musicStep % arp.length], 0.32, "triangle", 0.015, 0.14);
+      } else if (activeTrack === "zen") {
+        // Calm Bio-Lab Zen Ambient Pad
+        const pad = [
+          [196.0, 293.7, 392.0],
+          [220.0, 329.6, 440.0],
+          [174.6, 261.6, 349.2],
+        ];
+        const ch = pad[musicStep % pad.length];
+        ch.forEach((f) => playChordNote(f, 3.2, "sine", 0.016, 0));
+      }
+      musicStep++;
+    };
+
+    const intervalMs = activeTrack === "synth" ? 520 : activeTrack === "lofi" ? 2150 : 3300;
+    playStep();
+    musicTimer = setInterval(playStep, intervalMs);
+    if (announce) {
+      const names = { lofi: "🌙 CEBU LO-FI CHILL", synth: "⚡ CYBER SYNTHWAVE", zen: "🌿 BIO-LAB ZEN" };
+      showHudToast(`🎧 NOW PLAYING: ${names[activeTrack]}`);
+    }
+  };
+
+  document.querySelectorAll("#settings-music-pills .set-pill").forEach((btn) => {
+    btn.addEventListener("click", () => setMusicTrack(btn.dataset.music, true));
+  });
+
+  // 5) Master Volume Slider (0–100%)
+  const volSlider = document.getElementById("settings-vol-slider");
+  const volVal = document.getElementById("settings-vol-val");
+  if (volSlider) {
+    volSlider.value = String(Math.round(masterVolume * 100));
+    if (volVal) volVal.textContent = `${volSlider.value}%`;
+    volSlider.addEventListener("input", () => {
+      const pct = Number(volSlider.value) || 0;
+      masterVolume = pct / 100;
+      if (volVal) volVal.textContent = `${pct}%`;
+      try { localStorage.setItem("yeto-master-vol", String(masterVolume)); } catch { /* ignore */ }
+    });
+  }
+}
+
+
+/* ==========================================================================
+   FINAL 10-FEATURE STUDIO EXPANSION (LEADERBOARD, REACTIONS, PLAYGROUND,
+   BEFORE/AFTER, BUDGET TIER, PWA, REGION PING, VOICE TOUR, PDF RESUME, LIGHT)
+   ========================================================================== */
+
+function initStudioExpansion10() {
+  const isLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+
+  // #1 Global Leaderboard + #6 Real-Time Global Reaction Counters (Netlify Blobs!)
+  const lbListEl = document.getElementById("arcade-lb-list");
+  const renderStats = (data) => {
+    if (!data) return;
+    if (data.reactions) {
+      ["fire", "respect", "collab", "coffee"].forEach((k) => {
+        const el = document.getElementById(`react-cnt-${k}`);
+        const n = Number(data.reactions[k] || 0);
+        if (el) el.textContent = n > 0 ? String(n) : "";
+      });
+    }
+    if (lbListEl && Array.isArray(data.leaderboard)) {
+      if (!data.leaderboard.length) {
+        lbListEl.textContent = "Play & score to claim #1 on the live global board!";
+      } else {
+        lbListEl.innerHTML = data.leaderboard
+          .map((row, idx) => `<span class="lb-pill">#${idx + 1} ${row.name} · ${row.score} ${row.mode}</span>`)
+          .join("");
+      }
+    }
+  };
+
+  if (!isLocal) {
+    fetch("/.netlify/functions/community-stats", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (d && d.ok) renderStats(d); })
+      .catch(() => {});
+  }
+
+  document.querySelectorAll(".hvb-react-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const key = btn.dataset.react;
+      if (!key) return;
+      const cntEl = document.getElementById(`react-cnt-${key}`);
+      if (cntEl) cntEl.textContent = String((Number(cntEl.textContent) || 0) + 1);
+      if (!isLocal) {
+        fetch("/.netlify/functions/community-stats", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ type: "react", key }),
+        })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((d) => { if (d && d.ok) renderStats(d); })
+          .catch(() => {});
+      }
+    });
+  });
+
+  window.submitYetoGlobalScore = (name, mode, score) => {
+    if (isLocal) return;
+    fetch("/.netlify/functions/community-stats", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ type: "score", name, mode, score }),
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (d && d.ok) renderStats(d); })
+      .catch(() => {});
+  };
+
+  // #2 Live "Your Brand" Playground (Work)
+  const pgIn = document.getElementById("pg-brand-input");
+  const pgSel = document.getElementById("pg-style-select");
+  const pgPrev = document.getElementById("pg-preview");
+  const pgWord = document.getElementById("pg-word");
+  const pgSub = document.getElementById("pg-sub");
+  const styleSubs = {
+    cyber: "High-Tech Identity · Dark UI · Kinetic Motion",
+    luxury: "Executive Editorial · Gold Accents · Timeless Type",
+    eco: "Science-Led Agri-Biotech · Organic Trust · Clean Visuals",
+    kinetic: "AKYAT Coral Energy · Bold Campaigns · Multi-Sector",
+  };
+  const syncPg = () => {
+    const style = pgSel?.value || "cyber";
+    const name = (pgIn?.value || "").trim().toUpperCase() || "YOUR BRAND";
+    if (pgWord) pgWord.textContent = name;
+    if (pgSub) pgSub.textContent = styleSubs[style] || styleSubs.cyber;
+    if (pgPrev) pgPrev.className = `pg-preview is-${style}`;
+  };
+  pgIn?.addEventListener("input", syncPg);
+  pgSel?.addEventListener("change", () => { syncPg(); playHudBlip(840, 0.04); });
+
+  // #10 Draggable Before vs After Makeover Slider (Work)
+  const mkSlider = document.getElementById("mk-slider");
+  const mkBefore = document.getElementById("mk-before");
+  const mkBadge = document.getElementById("mk-pct-badge");
+  mkSlider?.addEventListener("input", () => {
+    const v = Number(mkSlider.value) || 50;
+    if (mkBefore) mkBefore.style.width = `${v}%`;
+    if (mkBadge) mkBadge.textContent = `${100 - v}% YETO POLISH`;
+  });
+
+  // #3 Instant Budget Tier Sync on Skills Scope Estimator
+  const budgetEl = document.getElementById("scope-budget-tier");
+  const syncBudget = () => {
+    if (!budgetEl) return;
+    const picked = Array.from(document.querySelectorAll(".scope-chip.is-selected"));
+    let days = 0;
+    picked.forEach((c) => { days += Number(c.dataset.days || 0); });
+    days = Math.max(2, days);
+    if (days <= 5) budgetEl.textContent = "EST. INVESTMENT: STARTER · ₱15K–₱30K ($280–$550)";
+    else if (days <= 10) budgetEl.textContent = "EST. INVESTMENT: GROWTH · ₱35K–₱65K ($650–$1.2K)";
+    else budgetEl.textContent = "EST. INVESTMENT: FLAGSHIP · ₱70K+ ($1.3K+)";
+  };
+  document.querySelectorAll(".scope-chip").forEach((c) => {
+    c.addEventListener("click", () => setTimeout(syncBudget, 20));
+  });
+  syncBudget();
+
+  // #4 PWA Install App Prompt
+  let deferredPwaPrompt = null;
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredPwaPrompt = e;
+  });
+  document.getElementById("settings-pwa-btn")?.addEventListener("click", async () => {
+    playHudBlip(860, 0.05);
+    if (deferredPwaPrompt) {
+      deferredPwaPrompt.prompt();
+      await deferredPwaPrompt.userChoice;
+      deferredPwaPrompt = null;
+    } else {
+      showHudToast("📲 TIP: Tap your browser's Share → 'Add to Home Screen' to install YETO-OS!");
+    }
+  });
+
+  // #5 Interactive Global Region Ping Bar (Contact)
+  const rpbOut = document.getElementById("rpb-readout");
+  document.querySelectorAll(".rpb-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".rpb-btn").forEach((b) => b.classList.remove("is-pinged"));
+      btn.classList.add("is-pinged");
+      playHudBlip(920, 0.06, "sine");
+      if (rpbOut) {
+        rpbOut.textContent = `✓ SIGNAL LOCKED: ${btn.dataset.region.toUpperCase()} → CEBU CITY (${btn.dataset.km} · ~${btn.dataset.ms} edge ping)`;
+      }
+      showHudToast(`📡 PING RECEIVED FROM ${btn.dataset.region.toUpperCase()} → CEBU CITY!`);
+    });
+  });
+
+  // #7 Voice-Guided 20s Audio Tour (Web Speech API — 0 KB!)
+  const voiceBtn = document.getElementById("about-voice-tour-btn");
+  let speaking = false;
+  voiceBtn?.addEventListener("click", () => {
+    if (!("speechSynthesis" in window)) {
+      showHudToast("Voice synthesis is not supported on this browser.");
+      return;
+    }
+    if (speaking) {
+      window.speechSynthesis.cancel();
+      speaking = false;
+      voiceBtn.textContent = "🎙️ Listen to Yeto's 20s Intro";
+      return;
+    }
+    const who = window._yetoVisitorName ? `Hey ${window._yetoVisitorName}! ` : "Hello! ";
+    const script = `${who}Welcome to Yeto O S. I'm Jacinto Yeto Aberasturi Junior, a Creative Director, Graphic Editor, and Web and App Developer based in Cebu City, Philippines. With over 25 years across brand identity, digital marketing, agri-biotech with Hosaku, and custom app development like HandyPlay Therapy, I help ambitious teams stand out. Dum Spiro Spero — together, we rise!`;
+    const utter = new SpeechSynthesisUtterance(script);
+    utter.rate = 1.02;
+    utter.onend = () => {
+      speaking = false;
+      voiceBtn.textContent = "🎙️ Listen to Yeto's 20s Intro";
+    };
+    speaking = true;
+    voiceBtn.textContent = "⏹ Stop Audio Tour";
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(utter);
+  });
+
+  // #8 1-Click Branded Resume PDF Print / Save (About)
+  document.getElementById("about-print-resume-btn")?.addEventListener("click", () => {
+    playHudBlip(880, 0.05);
+    const w = window.open("", "_blank", "width=820,height=980");
+    if (!w) {
+      window.print();
+      return;
+    }
+    w.document.write(`<!DOCTYPE html><html><head><title>Jacinto "Yeto" Aberasturi Jr. — Executive Resume</title>
+      <style>
+        body{font-family:system-ui,-apple-system,sans-serif;color:#0f172a;max-width:740px;margin:32px auto;padding:0 24px;line-height:1.5}
+        .top{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0f172a;padding-bottom:14px;margin-bottom:18px}
+        h1{margin:0;font-size:24px} .sub{color:#475569;font-size:13px;margin:4px 0 0}
+        h2{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#1d4ed8;border-bottom:1px solid #cbd5e1;padding-bottom:4px;margin:18px 0 8px}
+        ul{margin:6px 0;padding-left:18px;font-size:13px} li{margin-bottom:5px}
+        .qr{width:76px;height:76px;border-radius:8px;border:1px solid #cbd5e1}
+        @media print{.no-print{display:none}}
+      </style></head><body>
+      <div class="top">
+        <div>
+          <h1>JACINTO “YETO” ABERASTURI JR.</h1>
+          <p class="sub">Creative Director · Graphic Editor · Web &amp; App Developer · AKYAT GROUP</p>
+          <p class="sub">Cebu City, Philippines · yeto.aberasturi@gmail.com · 0926-22-33333 · yetoaberasturi.com</p>
+        </div>
+        <img class="qr" src="assets/yeto-qr.png" alt="yetoaberasturi.com QR" />
+      </div>
+      <h2>Executive Profile</h2>
+      <p style="font-size:13px">Multidisciplinary Creative Director, Graphic Editor, Digital Marketer, and Web/App Developer with 25+ years of experience uniting visual craft, buyer psychology (BS Psychology, USC Cebu), and clean engineering across 5 active brands, enterprise migrations, and agri-biotech entrepreneurship.</p>
+      <h2>Selected Leadership &amp; Experience</h2>
+      <ul>
+        <li><strong>Marketing Manager / Graphic Editor &amp; Developer (2025–Present)</strong> — HESREAL Development Corp. &amp; 5-Brand Group (HESREAL, A-Plus Towing, Rockmaster, Pump n' Go, SpaceDepot.ph) + HandyPlay Therapy App.</li>
+        <li><strong>SAP S/4HANA Migration Support (2024)</strong> — Mactan-Cebu International Airport (MCIA).</li>
+        <li><strong>Co-Founder / Sales &amp; Marketing Head (2015–2023)</strong> — Applied Bio-Solutions Philippines Inc. (Hosaku Microbial Inoculant).</li>
+        <li><strong>Business Development Manager (2011–2014)</strong> — PHILAM Life (AIA Group).</li>
+        <li><strong>Earlier Career (1999–2008)</strong> — HR, VECO, Arn Builders &amp; Coca-Cola Bottlers Philippines.</li>
+      </ul>
+      <h2>Core Capabilities</h2>
+      <p style="font-size:13px">Brand Identity &amp; Logo Systems · Graphic Design &amp; Print/Digital Collateral · Web &amp; App Development (HTML/CSS/JS/GSAP/Java/Serverless) · Meta Business Suite Campaigns · Short-Form Video &amp; AI Visuals · Buyer Psychology &amp; Sales Enablement.</p>
+      <h2>Education</h2>
+      <p style="font-size:13px"><strong>BS in Psychology</strong> — University of San Carlos, Cebu City (1994–1999).</p>
+      <p class="no-print" style="margin-top:20px"><button onclick="window.print()" style="padding:8px 16px;font-weight:700;cursor:pointer">🖨 Print / Save as PDF</button></p>
+      </body></html>`);
+    w.document.close();
+  });
+
+  // #9 Gallery White Theme Pill inside Settings
+  document.querySelectorAll("#settings-theme-pills .set-pill").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const t = btn.dataset.setTheme || "blue";
+      document.documentElement.setAttribute("data-theme", t);
+      try { localStorage.setItem("yeto-theme", t); } catch { /* ignore */ }
+      document.querySelectorAll("#settings-theme-pills .set-pill").forEach((b) => b.classList.toggle("is-active", b === btn));
+      playHudBlip(840, 0.045);
+      showHudToast(`🎨 THEME SET TO ${t.toUpperCase()}`);
+    });
+  });
 }

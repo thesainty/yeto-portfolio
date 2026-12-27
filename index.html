@@ -116,7 +116,7 @@
     href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,700;0,900;1,800;1,900&family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css?v=20261227-31" />
+  <link rel="stylesheet" href="styles.css?v=20261227-36" />
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -135,6 +135,10 @@
 
     <!-- 4 Corner HUD Reticles -->
     <div class="splash-hud-corner is-tl" aria-hidden="true"><span>YETO-OS // v2.6</span></div>
+    <button type="button" class="splash-sound-btn" id="splash-sound-btn" aria-label="Enable cinematic intro score">
+      <span class="ssb-dot" aria-hidden="true"></span>
+      <span id="splash-sound-label">🔊 TAP FOR SOUND</span>
+    </button>
     <div class="splash-hud-corner is-tr" aria-hidden="true"><span id="splash-timecode">00.0s / 15.0s</span></div>
     <div class="splash-hud-corner is-bl" aria-hidden="true"><span>10.3157° N · 123.8854° E</span></div>
     <div class="splash-hud-corner is-br" aria-hidden="true"><span>CEBU CITY · PH</span></div>
@@ -379,10 +383,10 @@
 
             <div class="hvb-action-row">
               <div class="hvb-reactions" role="group" aria-label="Send a live reaction">
-                <button type="button" class="hvb-react-btn" data-react="fire" title="Drop Fire">🔥<span>Fire</span></button>
-                <button type="button" class="hvb-react-btn" data-react="respect" title="Show Respect">👏<span>Respect</span></button>
-                <button type="button" class="hvb-react-btn" data-react="collab" title="Let's Collab">🤝<span>Collab</span></button>
-                <button type="button" class="hvb-react-btn" data-react="coffee" title="Cebu Coffee">☕<span>Coffee</span></button>
+                <button type="button" class="hvb-react-btn" data-react="fire" title="Drop Fire">🔥<span>Fire</span><em class="react-cnt" id="react-cnt-fire"></em></button>
+                <button type="button" class="hvb-react-btn" data-react="respect" title="Show Respect">👏<span>Respect</span><em class="react-cnt" id="react-cnt-respect"></em></button>
+                <button type="button" class="hvb-react-btn" data-react="collab" title="Let's Collab">🤝<span>Collab</span><em class="react-cnt" id="react-cnt-collab"></em></button>
+                <button type="button" class="hvb-react-btn" data-react="coffee" title="Cebu Coffee">☕<span>Coffee</span><em class="react-cnt" id="react-cnt-coffee"></em></button>
               </div>
 
               <div class="hvb-tools">
@@ -456,19 +460,19 @@
             I'm <strong>Jacinto "Yeto" Aberasturi Jr.</strong> — blending bold graphic direction, five-brand digital marketing, and full-stack web &amp; app development from Cebu City.
           </p>
 
-          <div class="hero-cta-row gsap-hero">
-            <a class="btn-hud btn-red btn-lg" href="#work">
-              <span>Explore Quests</span>
-              <span class="btn-arrow" aria-hidden="true">→</span>
-            </a>
-            <a
-              class="btn-hud btn-blue-outline btn-lg"
-              href="https://handyplaytherapy.com"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <span>HandyPlay App ↗</span>
-            </a>
+          <div class="hero-about-card gsap-hero" aria-label="About Yeto summary">
+            <div class="hac-head">
+              <span class="hac-eyebrow">ABOUT ME // CEBU CITY, PH · AKYAT GROUP</span>
+              <a class="hac-link" href="#about">Full Story →</a>
+            </div>
+            <p class="hac-bio">
+              <strong>BS Psychology (USC)</strong> turned Creative Director, Graphic Editor &amp; Web/App Developer — uniting <strong>25+ years</strong> of visual storytelling, buyer psychology, and clean code across multi-sector ventures.
+            </p>
+            <div class="hac-pills">
+              <span>◆ Brand &amp; Graphic Craft</span>
+              <span>⚡ Web &amp; App Builds</span>
+              <span>📈 Strategy &amp; Psych</span>
+            </div>
           </div>
 
           <div class="hero-hud-stats gsap-hero" aria-label="Quick telemetry">
@@ -527,14 +531,18 @@
               </form>
             </div>
 
-            <div class="dos-quickbar" aria-label="Quick interactive terminal commands">
+            <div class="dos-quickbar is-full-grid" aria-label="Quick interactive terminal commands">
               <button type="button" class="dos-chip" data-cmd="cmds">✦ cmds</button>
-              <button type="button" class="dos-chip" data-cmd="who are you?">who are you?</button>
+              <button type="button" class="dos-chip" data-cmd="who are you?">who am i?</button>
               <button type="button" class="dos-chip" data-cmd="battle">🐉 battle</button>
               <button type="button" class="dos-chip" data-cmd="slots">🎰 slots</button>
               <button type="button" class="dos-chip" data-cmd="guess">🎯 guess</button>
               <button type="button" class="dos-chip" data-cmd="eggs">🥚 eggs</button>
+              <button type="button" class="dos-chip" data-cmd="trivia">❓ trivia</button>
+              <button type="button" class="dos-chip" data-cmd="hangman">🪢 word</button>
+              <button type="button" class="dos-chip" data-cmd="joke">😄 joke</button>
               <button type="button" class="dos-chip" data-cmd="work">work →</button>
+              <button type="button" class="dos-chip" data-cmd="about">about →</button>
               <button type="button" class="dos-chip" data-cmd="contact">contact →</button>
             </div>
 
@@ -762,6 +770,50 @@
             </button>
           </div>
         </div>
+
+        <!-- #2 Live "Your Brand" Playground + #10 Interactive Before/After Makeover Slider -->
+        <div class="work-studio-duo">
+          <div class="hud-panel ws-card">
+            <div class="vl-head">
+              <span class="mono-blue">LIVE PLAYGROUND // TEST YOUR BRAND</span>
+              <span class="vl-badge is-live">INTERACTIVE</span>
+            </div>
+            <div class="pg-controls">
+              <input type="text" id="pg-brand-input" class="gb-input" maxlength="22" placeholder="Type your brand name (e.g. NOVA)..." aria-label="Your brand name" />
+              <select id="pg-style-select" class="pg-select" aria-label="Choose brand style">
+                <option value="cyber">Cyber Bold</option>
+                <option value="luxury">Editorial Gold</option>
+                <option value="eco">Bio-Tech Green</option>
+                <option value="kinetic">AKYAT Coral</option>
+              </select>
+            </div>
+            <div class="pg-preview is-cyber" id="pg-preview">
+              <span class="pg-tag" id="pg-tag">EST. 2026 · BRAND CONCEPT BY YETO</span>
+              <strong class="pg-word" id="pg-word">YOUR BRAND</strong>
+              <span class="pg-sub" id="pg-sub">Bold Identity · Clean Web · High Conversion</span>
+            </div>
+          </div>
+
+          <div class="hud-panel ws-card">
+            <div class="vl-head">
+              <span class="mono-blue">MAKEOVER // DRAG BEFORE ↔ AFTER</span>
+              <span class="vl-badge" id="mk-pct-badge">50% SPLIT</span>
+            </div>
+            <div class="mk-stage" id="mk-stage">
+              <div class="mk-layer mk-after">
+                <span class="mk-label is-after">AFTER · YETO DIRECTION</span>
+                <strong>HIGH-CONVERTING BRAND OS</strong>
+                <span>Sharp hierarchy · Kinetic motion · Clear CTA</span>
+              </div>
+              <div class="mk-layer mk-before" id="mk-before" style="width: 50%;">
+                <span class="mk-label is-before">BEFORE · GENERIC TEMPLATE</span>
+                <strong>Plain Default Website</strong>
+                <span>Flat text · Low trust · No visual hook</span>
+              </div>
+              <input type="range" id="mk-slider" class="mk-range" min="10" max="90" value="50" aria-label="Compare before and after design makeover" />
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -920,6 +972,7 @@
             <details class="scope-mobile-details" open>
               <summary class="scope-details-toggle">Included Deliverables</summary>
               <p class="scope-est-summary" id="scope-est-summary">Included: Logo System &amp; Brand Guidelines</p>
+              <span class="scope-budget-pill" id="scope-budget-tier">EST. INVESTMENT: STARTER · ₱15K–₱30K ($280–$550)</span>
             </details>
             <button type="button" class="btn-hud btn-blue" id="scope-attach-btn">
               <span>Attach Scope to Contact Brief →</span>
@@ -992,6 +1045,12 @@
                   <em>LVL</em>
                   <strong id="gyro-lvl-val">77</strong>
                 </span>
+              </div>
+
+              <!-- #7 Voice-Guided Audio Tour + #8 Branded Printable PDF Resume Bar -->
+              <div class="about-quick-strip">
+                <button type="button" class="btn-hud btn-sm btn-ghost" id="about-voice-tour-btn">🎙️ Listen to Yeto's 20s Intro</button>
+                <button type="button" class="btn-hud btn-sm btn-blue" id="about-print-resume-btn">📄 Save Branded Resume PDF</button>
               </div>
 
               <!-- Interactive Player Stance Switcher -->
@@ -1279,6 +1338,20 @@
               <span class="sonar-state" id="sonar-state">SIGNAL STANDBY · 0% LOCKED</span>
               <span class="orbital-freq">RELAY // GMAIL DIRECT</span>
             </div>
+          </div>
+
+          <!-- #5 Interactive Global Region Ping Bar -> Fires Signal to Cebu City -->
+          <div class="region-ping-bar" aria-label="Ping Cebu City from your region">
+            <span class="rpb-label">PING CEBU FROM:</span>
+            <div class="rpb-btns">
+              <button type="button" class="rpb-btn" data-region="Philippines" data-km="0 km" data-ms="8ms">🇵🇭 PH</button>
+              <button type="button" class="rpb-btn" data-region="Singapore" data-km="2,420 km" data-ms="38ms">🇸🇬 SG</button>
+              <button type="button" class="rpb-btn" data-region="Japan" data-km="3,080 km" data-ms="52ms">🇯🇵 JP</button>
+              <button type="button" class="rpb-btn" data-region="Australia" data-km="5,920 km" data-ms="96ms">🇦🇺 AU</button>
+              <button type="button" class="rpb-btn" data-region="Europe" data-km="11,100 km" data-ms="164ms">🇪🇺 EU</button>
+              <button type="button" class="rpb-btn" data-region="USA" data-km="13,700 km" data-ms="178ms">🇺🇸 US</button>
+            </div>
+            <span class="rpb-readout" id="rpb-readout">Tap your region to test live signal distance to Cebu City!</span>
           </div>
 
           <!-- #4 Live Interactive Cebu Timezone Overlap Bar -->
@@ -1995,13 +2068,30 @@
             <button type="button" class="set-pill" data-set-theme="blue">Cyber Blue</button>
             <button type="button" class="set-pill" data-set-theme="emerald">Emerald</button>
             <button type="button" class="set-pill" data-set-theme="crimson">Crimson</button>
+            <button type="button" class="set-pill" data-set-theme="gold">Stealth Gold</button>
+            <button type="button" class="set-pill" data-set-theme="light">☀ Gallery White</button>
           </div>
+        </div>
+        <div class="set-row">
+          <span class="mono-blue">BACKGROUND MUSIC JUKEBOX</span>
+          <div class="set-pills" id="settings-music-pills">
+            <button type="button" class="set-pill is-active" data-music="off">Mute</button>
+            <button type="button" class="set-pill" data-music="lofi">🌙 Cebu Lo-Fi</button>
+            <button type="button" class="set-pill" data-music="synth">⚡ Synthwave</button>
+            <button type="button" class="set-pill" data-music="zen">🌿 Bio-Lab Zen</button>
+          </div>
+        </div>
+        <div class="set-row">
+          <span class="mono-blue">MASTER VOLUME (<strong id="settings-vol-val">75%</strong>)</span>
+          <input type="range" id="settings-vol-slider" class="set-vol-slider" min="0" max="100" value="75" aria-label="Master audio volume" />
         </div>
         <div class="set-row">
           <span class="mono-blue">QUICK ACTIONS</span>
           <div class="set-pills">
             <button type="button" class="set-pill" id="settings-replay-btn">▶ Replay 15s Intro</button>
             <button type="button" class="set-pill" id="settings-sfx-btn">🔊 Cycle Audio</button>
+            <button type="button" class="set-pill" id="settings-turbo-btn">⚡ Turbo Mode: OFF</button>
+            <button type="button" class="set-pill" id="settings-pwa-btn">📲 Install App</button>
           </div>
         </div>
       </div>
@@ -2126,6 +2216,10 @@
           <span class="arcade-tip">Move mouse, touch, or ← → keys to catch microbes (+11) &amp; gold stars (+22)</span>
           <button type="button" class="btn-hud btn-blue btn-sm" id="arcade-start-btn">▶ Play Again</button>
         </div>
+        <div class="arcade-lb" id="arcade-lb">
+          <span class="arcade-lb-title">🏆 GLOBAL TOP 5 HIGH SCORES</span>
+          <div class="arcade-lb-list" id="arcade-lb-list">Play &amp; score to claim #1 on the live global board!</div>
+        </div>
       </div>
     </div>
   </dialog>
@@ -2155,8 +2249,9 @@
         </div>
         <div class="eh-grid" id="eh-grid"></div>
         <div class="eh-actions">
-          <button type="button" class="btn-hud btn-blue btn-sm" id="eh-random-clue-btn">🎲 Reveal Another Clue</button>
-          <button type="button" class="btn-hud btn-ghost btn-sm" id="eh-go-terminal-btn">⌨ Jump to Terminal</button>
+          <button type="button" class="btn-hud btn-blue btn-sm" id="eh-random-clue-btn">🎲 Another Clue</button>
+          <button type="button" class="btn-hud btn-ghost btn-sm" id="eh-share-score-btn">📤 Share Score</button>
+          <button type="button" class="btn-hud btn-ghost btn-sm" id="eh-go-terminal-btn">⌨ Terminal</button>
         </div>
       </div>
     </div>
@@ -2182,7 +2277,7 @@
 
   <!-- Bundled Local GSAP 3 for instant zero-CDN iOS Safari animations -->
   <script src="assets/gsap.min.js?v=20261227-13" defer></script>
-  <script src="app.js?v=20261227-31" defer></script>
+  <script src="app.js?v=20261227-36" defer></script>
   <noscript>
     <section style="max-width:760px;margin:2rem auto;padding:1.5rem;font-family:sans-serif;color:#e2e8f0;background:#0b1020;border-radius:12px;">
       <h1>Jacinto "Yeto" Aberasturi Jr. — Creative Director, Graphic Designer &amp; Web/App Developer (Cebu City, Philippines)</h1>
