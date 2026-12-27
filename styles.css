@@ -9047,6 +9047,123 @@ body {
   }
 }
 
+/* ==========================================================================
+   3D Holographic Atomic Gyroscope Studio Core (Replaces flat 2D text ring)
+   ========================================================================== */
+
+.studio-seal.is-gyro {
+  width: 82px;
+  height: 82px;
+  perspective: 420px;
+  -webkit-perspective: 420px;
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  cursor: pointer;
+}
+
+.gyro-ring {
+  position: absolute;
+  inset: 4px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(92, 141, 255, 0.55);
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.gyro-ring i {
+  position: absolute;
+  top: -3.5px;
+  left: 50%;
+  width: 6.5px;
+  height: 6.5px;
+  margin-left: -3.25px;
+  border-radius: 50%;
+  background: #5c8dff;
+  box-shadow: 0 0 10px currentColor;
+}
+
+.gyro-ring.r1 {
+  border-color: rgba(92, 141, 255, 0.65);
+  animation: gyroOrbit1 4.2s linear infinite;
+}
+
+.gyro-ring.r2 {
+  border-color: rgba(74, 222, 128, 0.6);
+  animation: gyroOrbit2 5.4s linear infinite;
+}
+
+.gyro-ring.r2 i {
+  background: #4ade80;
+  color: #4ade80;
+}
+
+.gyro-ring.r3 {
+  border-color: rgba(255, 42, 59, 0.58);
+  animation: gyroOrbit3 3.6s linear infinite;
+}
+
+.gyro-ring.r3 i {
+  background: #ff2a3b;
+  color: #ff2a3b;
+}
+
+.studio-seal.is-gyro:hover .gyro-ring {
+  animation-duration: 1.4s !important;
+}
+
+.studio-seal.is-gyro:hover .gyro-core {
+  transform: scale(1.12);
+  box-shadow: 0 0 26px rgba(255, 42, 59, 0.65), 0 0 14px rgba(92, 141, 255, 0.55);
+}
+
+@keyframes gyroOrbit1 {
+  from { transform: rotateX(68deg) rotateY(18deg) rotateZ(0deg); }
+  to { transform: rotateX(68deg) rotateY(18deg) rotateZ(360deg); }
+}
+
+@keyframes gyroOrbit2 {
+  from { transform: rotateX(68deg) rotateY(-42deg) rotateZ(360deg); }
+  to { transform: rotateX(68deg) rotateY(-42deg) rotateZ(0deg); }
+}
+
+@keyframes gyroOrbit3 {
+  from { transform: rotateX(68deg) rotateY(78deg) rotateZ(0deg); }
+  to { transform: rotateX(68deg) rotateY(78deg) rotateZ(360deg); }
+}
+
+.gyro-core {
+  position: relative;
+  z-index: 2;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #1e293b 0%, #090d18 78%);
+  border: 1.5px solid rgba(255, 42, 59, 0.72);
+  box-shadow: 0 0 18px rgba(255, 42, 59, 0.35);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 0.9;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.gyro-core em {
+  font-style: normal;
+  font-family: var(--font-mono);
+  font-size: 0.44rem;
+  letter-spacing: 0.14em;
+  color: #93c5fd;
+}
+
+.gyro-core strong {
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  font-weight: 900;
+  color: #ff4d5d;
+  text-shadow: 0 0 10px rgba(255, 42, 59, 0.65);
+}
+
 /* Promote 3D splash & keycaps to GPU layer on iOS WebKit */
 .opening-splash,
 .s-cap,
