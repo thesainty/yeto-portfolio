@@ -116,7 +116,9 @@
     href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,700;0,900;1,800;1,900&family=Chakra+Petch:ital,wght@0,500;0,600;0,700;1,700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="styles.css?v=20261227-36" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="stylesheet" href="styles.css?v=20261229-global30" />
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -364,129 +366,424 @@
 
       <div class="container hero-stage">
         <div class="hero-copy">
-          <!-- Interactive Visitor Command Hub (Time-of-Day Greeting, Role, Reactions, Vibe, XP, Match-Maker, VIP Pass, WPM) -->
-          <div class="hero-visitor-banner gsap-hero" id="hero-visitor-banner">
-            <div class="hvb-top-row">
-              <div class="hvb-id-group">
+          <h1 class="sr-only" id="hero-title">Yeto Aberasturi — Player 02 Interactive Visitor Command Deck</h1>
+
+          <!-- PLAYER 02 BENTO COCKPIT V3 (20 NEW STYLE DESIGNS & FEATURES) -->
+          <div class="p2-deck is-visual-v2 is-cockpit-v3 gsap-hero" id="hero-visitor-banner" data-p2-skin="obsidian" data-p2-class="builder" aria-label="Player 2 Visitor Command Cockpit">
+            <span class="p2-corner tl" aria-hidden="true"></span>
+            <span class="p2-corner tr" aria-hidden="true"></span>
+            <span class="p2-corner bl" aria-hidden="true"></span>
+            <span class="p2-corner br" aria-hidden="true"></span>
+
+            <!-- #1 Neon Telemetry Header Rail -->
+            <div class="p2-telemetry-bar">
+              <div class="p2-tel-left">
                 <span class="hvb-dot" aria-hidden="true"></span>
-                <span class="hvb-text" id="hero-visitor-text">GOOD DAY, <strong>GUEST</strong></span>
-                <span class="hvb-role-tag" id="hvb-role-tag" hidden>👋 EXPLORING</span>
+                <span class="p2-online-tag">P2 COCKPIT</span>
+                <span class="p2-heartbeat-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                <span class="hvb-text" id="hero-visitor-text">GOOD DAY, <strong>VISITOR</strong></span>
+              </div>
+              <div class="p2-tel-right">
+                <button type="button" class="p2-chest-btn" id="p2-chest-btn" title="Open your Mystery Lucky Drop Chest!">🎁 CHEST</button>
+                <span class="p2-session-pill" id="p2-session-timer" title="Your live session time & visit count">⏱ 00:00 · #1</span>
                 <span class="hvb-delta-tag" id="hvb-delta-tag" title="Time difference between you and Yeto in Cebu">CEBU · LIVE</span>
                 <span class="hvb-wpm-tag" id="hvb-wpm-tag" hidden title="Your Terminal Typing Challenge best score">⚡ 0 WPM</span>
-              </div>
-              <div class="hvb-util-group">
-                <button type="button" class="hvb-egg-btn" id="hvb-egg-btn" title="100 Hidden Easter Eggs! Click for clues & tracker">🥚 <span id="hvb-egg-count">0/100</span> EGGS</button>
-                <button type="button" class="hvb-xp-btn" id="hvb-xp-btn" aria-expanded="false" title="View your Visitor Achievements & XP">🏆 <span id="hvb-xp-count">0/6</span> XP</button>
-                <button type="button" class="hvb-edit-btn" id="hero-edit-name-btn" title="Edit your callsign & role" aria-label="Edit your callsign and role">✎</button>
+                <button type="button" class="p2-compact-btn" id="p2-compact-btn" title="Toggle Compact Zen Cockpit View" aria-pressed="false">▣</button>
               </div>
             </div>
 
-            <div class="hvb-action-row">
-              <div class="hvb-reactions" role="group" aria-label="Send a live reaction">
-                <button type="button" class="hvb-react-btn" data-react="fire" title="Drop Fire">🔥<span>Fire</span><em class="react-cnt" id="react-cnt-fire"></em></button>
-                <button type="button" class="hvb-react-btn" data-react="respect" title="Show Respect">👏<span>Respect</span><em class="react-cnt" id="react-cnt-respect"></em></button>
-                <button type="button" class="hvb-react-btn" data-react="collab" title="Let's Collab">🤝<span>Collab</span><em class="react-cnt" id="react-cnt-collab"></em></button>
-                <button type="button" class="hvb-react-btn" data-react="coffee" title="Cebu Coffee">☕<span>Coffee</span><em class="react-cnt" id="react-cnt-coffee"></em></button>
-              </div>
+            <!-- #2 Holographic Player 2 Identity Banner (Conic Avatar Ring + Class + Custom Bio + Segmented XP + Hype) -->
+            <div class="p2-identity-card is-holo-v3">
+              <button type="button" class="p2-avatar-btn is-conic-ring" id="p2-avatar-btn" title="Click to change your Player 2 avatar" aria-label="Cycle Player 2 avatar">
+                <span id="p2-avatar-icon">⚡</span>
+                <em class="p2-avatar-hint">SWAP</em>
+              </button>
 
-              <div class="hvb-tools">
-                <button type="button" class="hvb-tool-btn is-accent" id="hvb-matchmaker-btn" title="3-click interactive mission blueprint">✦ Match-Maker</button>
-                <button type="button" class="hvb-tool-btn" id="hvb-pass-btn" title="View & download your custom VIP Pass PNG">◈ My Pass</button>
-                <div class="hvb-vibe-dots" role="group" aria-label="Pick your session vibe">
-                  <button type="button" class="vibe-dot is-blue" data-vibe="blue" title="Neon Cobalt" aria-label="Neon Cobalt theme"></button>
-                  <button type="button" class="vibe-dot is-emerald" data-vibe="emerald" title="Bio-Lab Emerald" aria-label="Bio-Lab Emerald theme"></button>
-                  <button type="button" class="vibe-dot is-crimson" data-vibe="crimson" title="Crimson Arcade" aria-label="Crimson Arcade theme"></button>
-                  <button type="button" class="vibe-dot is-gold" data-vibe="gold" title="Stealth Gold" aria-label="Stealth Gold theme"></button>
+              <div class="p2-id-main">
+                <div class="p2-name-row">
+                  <button type="button" class="p2-emblem-btn" id="p2-emblem-btn" title="Click to change your Player 2 Emblem">🛡️</button>
+                  <strong class="p2-big-name" id="p2-big-name">VISITOR</strong>
+                  <span class="hvb-role-tag" id="hvb-role-tag">👋 EXPLORING</span>
+                  <button type="button" class="p2-class-pill" id="p2-class-btn" title="Click to switch your Player 2 RPG Class">⚔️ Builder</button>
+                  <button type="button" class="p2-pet-pill" id="p2-pet-btn" title="Click to pet your Companion & raise Bond Level! (Shift+Click to swap pet)">🦊 Lv.1</button>
+                  <button type="button" class="p2-mood-pill" id="p2-mood-btn" title="Tap to set your visitor mood">👀 Browsing</button>
+                  <button type="button" class="hvb-edit-btn" id="hero-edit-name-btn" title="Edit your callsign & role" aria-label="Edit your callsign and role">✎</button>
+                </div>
+
+                <!-- Custom Player 2 Status Bio -->
+                <div class="p2-bio-row">
+                  <button type="button" class="p2-bio-btn" id="p2-bio-btn" title="Click to write your own Player 2 tagline">
+                    <span class="p2-bio-dot" aria-hidden="true">▸</span>
+                    <span id="p2-bio-text">Exploring Yeto's Game-OS — tap to set your status</span>
+                  </button>
+                  <button type="button" class="p2-hype-btn" id="p2-hype-btn" title="Tap rapidly to charge your Player 2 Hype Meter to 100%!">⚡ HYPE <em id="p2-hype-val">20%</em></button>
+                </div>
+
+                <!-- Segmented Cyber-XP Gauge -->
+                <div class="p2-lvl-wrap">
+                  <div class="p2-lvl-meta">
+                    <span class="p2-lvl-badge" id="p2-lvl-badge">LVL 01/77</span>
+                    <span class="p2-lvl-rank" id="p2-lvl-rank">ROOKIE VISITOR</span>
+                    <span class="p2-lvl-pct" id="p2-lvl-pct">10%</span>
+                    <button type="button" class="hvb-xp-btn" id="hvb-xp-btn" aria-expanded="false" title="Expand your 6 XP Achievements">🏆 <span id="hvb-xp-count">0/6</span> XP</button>
+                  </div>
+                  <div class="p2-lvl-track is-segmented" aria-hidden="true">
+                    <div class="p2-lvl-fill" id="p2-lvl-fill" style="width: 10%"></div>
+                  </div>
                 </div>
               </div>
             </div>
 
             <div class="hvb-role-tip" id="hvb-role-tip" hidden></div>
 
-            <!-- Expandable Visitor XP Achievement Drawer -->
-            <div class="hvb-xp-drawer" id="hvb-xp-drawer" hidden>
-              <div class="hvb-xp-bar-wrap">
-                <span class="hvb-xp-rank" id="hvb-xp-rank">RANK: ROOKIE VISITOR</span>
-                <div class="hvb-xp-track"><div class="hvb-xp-fill" id="hvb-xp-fill" style="width: 0%"></div></div>
+            <!-- #3 4-Mode Bento Cockpit Tab Switcher -->
+            <div class="p2-cockpit-tabs" id="p2-cockpit-tabs" role="tablist" aria-label="Player 2 Dashboard Modes">
+              <button type="button" class="p2-ctab is-active" data-cockpit-tab="hub" role="tab" aria-selected="true">⚡ HUB</button>
+              <button type="button" class="p2-ctab" data-cockpit-tab="quests" role="tab" aria-selected="false">🏆 QUESTS</button>
+              <button type="button" class="p2-ctab" data-cockpit-tab="play" role="tab" aria-selected="false">🎮 PLAY</button>
+              <button type="button" class="p2-ctab" data-cockpit-tab="loadout" role="tab" aria-selected="false">⚙ LOADOUT</button>
+            </div>
+
+            <!-- PANEL 1: ⚡ HUB (Always crisp, balanced & flush with CMD) -->
+            <div class="p2-cpanel is-active" data-cockpit-panel="hub">
+              <!-- Bento 2x2 Stat Metric Matrix -->
+              <div class="hero-hud-stats p2-scoreboard p2-bento-stats" aria-label="Your Player 2 live scoreboard">
+                <div class="hud-stat is-bento-card" data-accent="violet">
+                  <span class="hud-stat-val" id="p2-stat-eggs">0 / 100</span>
+                  <span class="hud-stat-key">🥚 EGGS FOUND</span>
+                </div>
+                <div class="hud-stat is-bento-card" data-accent="gold">
+                  <span class="hud-stat-val" id="p2-stat-best">0 PTS</span>
+                  <span class="hud-stat-key">🕹️ BEST SCORE</span>
+                </div>
+                <div class="hud-stat is-bento-card" data-accent="emerald">
+                  <span class="hud-stat-val" id="p2-stat-tabs">0 / 4</span>
+                  <span class="hud-stat-key">🧭 TABS UNLOCKED</span>
+                </div>
+                <div class="hud-stat is-bento-card" data-accent="cyan">
+                  <span class="hud-stat-val" id="p2-stat-streak">×1 LIVE</span>
+                  <span class="hud-stat-key">🔥 ACTION STREAK</span>
+                </div>
+                <div class="hud-stat is-bento-card" data-accent="rose">
+                  <span class="hud-stat-val" id="p2-stat-medals">0 / 77</span>
+                  <span class="hud-stat-key">🏅 MEDALS WON</span>
+                </div>
               </div>
-              <div class="hvb-xp-grid" id="hvb-xp-grid">
-                <span class="xp-chip" data-xp="react">🔥 Dropped Reaction</span>
-                <span class="xp-chip" data-xp="work">🎨 Inspected Work</span>
-                <span class="xp-chip" data-xp="hosaku">🧪 Inoculated Soil</span>
-                <span class="xp-chip" data-xp="typing">🎮 Speed Typed</span>
-                <span class="xp-chip" data-xp="match">✦ Ran Match-Maker</span>
-                <span class="xp-chip" data-xp="guestbook">✍ Signed Wall</span>
+
+              <!-- Live Player 2 Activity Mini-Feed -->
+              <div class="p2-activity-card" aria-label="Your recent Player 2 activity">
+                <div class="p2-act-head">
+                  <span>📡 YOUR LIVE ACTIVITY</span>
+                  <div class="p2-act-actions">
+                    <button type="button" class="p2-wave-btn" id="p2-boost-btn" title="Get a personal Player 2 hype compliment!">💖 Boost</button>
+                    <button type="button" class="p2-wave-btn" id="p2-wave-btn" title="Send an instant friendly wave to Yeto!">👋 Wave</button>
+                    <button type="button" class="p2-act-cta" id="p2-celebrate-btn" title="Celebrate your Player 2 rank & open VIP Pass">🎉 Celebrate Me</button>
+                  </div>
+                </div>
+                <ul class="p2-activity-log" id="p2-activity-log">
+                  <li><em>NOW</em><span>Welcome aboard, Player 02! Cockpit V3 online.</span></li>
+                </ul>
+              </div>
+
+              <!-- #5 Interactive Quick Poll (Vote on Yeto's Next Build) -->
+              <div class="p2-poll-card" id="p2-poll-card" aria-label="Player 2 Quick Poll">
+                <div class="p2-poll-head">
+                  <span>🗳️ VOTE: YETO'S NEXT BUILD?</span>
+                  <em id="p2-poll-status">PICK 1</em>
+                </div>
+                <div class="p2-poll-opts">
+                  <button type="button" class="p2-poll-btn" data-poll="ai">🤖 AI App <b id="poll-pct-ai">44%</b></button>
+                  <button type="button" class="p2-poll-btn" data-poll="game">🎮 3D Game <b id="poll-pct-game">34%</b></button>
+                  <button type="button" class="p2-poll-btn" data-poll="brand">🎨 Brand Kit <b id="poll-pct-brand">22%</b></button>
+                </div>
+              </div>
+
+              <!-- Sculpted Global Reaction Tiles -->
+              <div class="p2-reactions-row hvb-reactions" role="group" aria-label="Send a live global reaction">
+                <button type="button" class="hvb-react-btn p2-react-tile" data-react="fire" title="Drop Fire">🔥<span>Fire</span><em class="react-cnt" id="react-cnt-fire"></em></button>
+                <button type="button" class="hvb-react-btn p2-react-tile" data-react="respect" title="Show Respect">👏<span>Respect</span><em class="react-cnt" id="react-cnt-respect"></em></button>
+                <button type="button" class="hvb-react-btn p2-react-tile" data-react="collab" title="Let's Collab">🤝<span>Collab</span><em class="react-cnt" id="react-cnt-collab"></em></button>
+                <button type="button" class="hvb-react-btn p2-react-tile" data-react="coffee" title="Cebu Coffee">☕<span>Coffee</span><em class="react-cnt" id="react-cnt-coffee"></em></button>
+              </div>
+
+              <!-- Real-Time IP-Geolocated Live News Ticker -->
+              <div class="p2-news-strip" id="p2-news-strip" aria-label="Real-time local news for your IP location">
+                <div class="p2-news-head">
+                  <span class="p2-news-live"><i aria-hidden="true"></i>LIVE · <strong id="p2-news-loc">DETECTING AREA...</strong></span>
+                  <div class="p2-news-tabs" role="tablist" aria-label="Switch live news feed">
+                    <button type="button" class="p2-ntab is-active" data-news-topic="local">📍 Local</button>
+                    <button type="button" class="p2-ntab" data-news-topic="tech">💻 Tech</button>
+                    <button type="button" class="p2-ntab" data-news-topic="world">🌍 World</button>
+                    <button type="button" class="p2-ntab" id="p2-news-next" title="Next headline">▶</button>
+                  </div>
+                </div>
+                <a class="p2-news-link" id="p2-news-link" href="https://news.google.com" target="_blank" rel="noopener noreferrer">
+                  <span class="p2-news-headline" id="p2-news-headline">Syncing real-time headlines for your location...</span>
+                  <em class="p2-news-src" id="p2-news-src">LIVE</em>
+                </a>
+              </div>
+
+              <!-- Smart Dynamic "Next Recommended Move" Bar -->
+              <button type="button" class="p2-next-move" id="p2-next-move">
+                <span class="p2-nm-tag">NEXT MOVE</span>
+                <span class="p2-nm-text" id="p2-nm-text">Visit 01 WORK to inspect 5 live brands &amp; unlock +1 XP →</span>
+              </button>
+            </div>
+
+            <!-- PANEL 2: 🏆 QUESTS (12-Tier Medals + Milestone Roadmap + 4-Tab Quest + Egg Radar) -->
+            <div class="p2-cpanel" data-cockpit-panel="quests" hidden>
+              <!-- Personal Milestone Roadmap Box -->
+              <div class="p2-milestone-box" id="p2-milestone-box">
+                <div class="p2-ms-top">
+                  <span class="p2-ms-label">🎯 NEXT MILESTONE</span>
+                  <div class="p2-act-actions">
+                    <button type="button" class="p2-wave-btn" id="p2-buff-btn" title="Activate 60s 2× Bonus XP Buff!">⚡ 2× XP</button>
+                    <span class="p2-ms-badge" id="p2-ms-next">UNLOCK LVL 02 MEDAL</span>
+                  </div>
+                </div>
+                <p class="p2-ms-desc" id="p2-ms-desc">Drop a reaction or explore 01 WORK to earn your first Bronze Medal!</p>
+              </div>
+
+              <!-- 12-Tier RPG Leveling Medal Progression Strip -->
+              <div class="p2-medals-strip is-rpg-12" id="p2-medals-strip" aria-label="12-tier Player 2 RPG leveling medals">
+                <button type="button" class="p2-medal tier-bronze" data-medal="react" data-tip="LVL 01 · First Spark — Drop any live reaction"><span>🔥</span><i>1</i></button>
+                <button type="button" class="p2-medal tier-bronze" data-medal="egg" data-tip="LVL 02 · Egg Seeker — Find 1+ hidden Easter egg"><span>🥚</span><i>2</i></button>
+                <button type="button" class="p2-medal tier-bronze" data-medal="work" data-tip="LVL 03 · Art Critic — Inspect Yeto's Work tab"><span>🎨</span><i>3</i></button>
+                <button type="button" class="p2-medal tier-silver" data-medal="hosaku" data-tip="LVL 04 · Bio-Scientist — Inoculate Hosaku soil"><span>🌱</span><i>4</i></button>
+                <button type="button" class="p2-medal tier-silver" data-medal="typing" data-tip="LVL 05 · Speed Coder — Complete Terminal typing 'game'"><span>⚡</span><i>5</i></button>
+                <button type="button" class="p2-medal tier-silver" data-medal="match" data-tip="LVL 06 · Strategist — Build a Match-Maker blueprint"><span>✦</span><i>6</i></button>
+                <button type="button" class="p2-medal tier-gold" data-medal="explorer" data-tip="LVL 07 · World Walker — Explore all 4 Portfolio Tabs"><span>🧭</span><i>7</i></button>
+                <button type="button" class="p2-medal tier-gold" data-medal="guestbook" data-tip="LVL 08 · Wall Signer — Sign the Live Visitor Wall"><span>✍</span><i>8</i></button>
+                <button type="button" class="p2-medal tier-gold" data-medal="arcade" data-tip="LVL 09 · Arcade Ace — Score 77+ in Secret Arcade"><span>🕹️</span><i>9</i></button>
+                <button type="button" class="p2-medal tier-diamond" data-medal="eggs10" data-tip="LVL 10 · Relic Hunter — Discover 10+ Easter eggs"><span>🔎</span><i>10</i></button>
+                <button type="button" class="p2-medal tier-diamond" data-medal="eggs25" data-tip="LVL 11 · Vault Master — Discover 25+ Easter eggs"><span>💎</span><i>11</i></button>
+                <button type="button" class="p2-medal tier-mythic" data-medal="mythic" data-tip="LVL 12 · YETO-OS Mythic — Complete 6/6 XP + 4/4 Tabs or 50+ Eggs!"><span>👑</span><i>12</i></button>
+              </div>
+
+              <!-- Expandable 6-Achievement XP Drawer -->
+              <div class="hvb-xp-drawer" id="hvb-xp-drawer" hidden>
+                <div class="hvb-xp-bar-wrap">
+                  <span class="hvb-xp-rank" id="hvb-xp-rank">RANK: ROOKIE VISITOR</span>
+                  <div class="hvb-xp-track"><div class="hvb-xp-fill" id="hvb-xp-fill" style="width: 0%"></div></div>
+                </div>
+                <div class="hvb-xp-grid" id="hvb-xp-grid">
+                  <span class="xp-chip" data-xp="react">🔥 Dropped Reaction</span>
+                  <span class="xp-chip" data-xp="work">🎨 Inspected Work</span>
+                  <span class="xp-chip" data-xp="hosaku">🧪 Inoculated Soil</span>
+                  <span class="xp-chip" data-xp="typing">🎮 Speed Typed</span>
+                  <span class="xp-chip" data-xp="match">✦ Ran Match-Maker</span>
+                  <span class="xp-chip" data-xp="guestbook">✍ Signed Wall</span>
+                </div>
+              </div>
+
+              <!-- Interactive 4-Tab Portfolio Quest Checklist -->
+              <div class="p2-quest-section">
+                <div class="p2-sec-head">
+                  <span class="p2-sec-label">YOUR 4-TAB PORTFOLIO QUEST</span>
+                  <div class="p2-sec-right">
+                    <span class="p2-energy-pill" id="p2-cmd-energy" title="Remaining free Command Prompt plays before 4-tab unlock">🔋 3/3 FREE CMD</span>
+                    <span class="p2-sec-status" id="p2-quest-status">0 / 4 EXPLORED</span>
+                  </div>
+                </div>
+                <div class="p2-quest-grid" id="p2-quest-grid">
+                  <button type="button" class="p2-quest-tile" data-p2-tab="work"><i class="p2-q-mark">○</i><strong>01 WORK</strong><span>5 Brands + App</span></button>
+                  <button type="button" class="p2-quest-tile" data-p2-tab="services"><i class="p2-q-mark">○</i><strong>02 SKILLS</strong><span>3D Revolver</span></button>
+                  <button type="button" class="p2-quest-tile" data-p2-tab="about"><i class="p2-q-mark">○</i><strong>03 ABOUT</strong><span>25 Yrs + Bio-Lab</span></button>
+                  <button type="button" class="p2-quest-tile" data-p2-tab="contact"><i class="p2-q-mark">○</i><strong>04 CONTACT</strong><span>Wall + Brief</span></button>
+                </div>
+                <button type="button" class="p2-daily-quest" id="p2-daily-quest">
+                  <span class="p2-dq-badge">⚡ DAILY QUEST</span>
+                  <span class="p2-dq-text" id="p2-dq-text">Loading today's side-quest...</span>
+                  <span class="p2-dq-state" id="p2-dq-state">GO →</span>
+                </button>
+              </div>
+
+              <!-- Built-In 100-Easter-Egg Radar & Live Clue Strip -->
+              <div class="p2-egg-radar">
+                <div class="p2-egg-left">
+                  <span class="p2-egg-pill-label">🥚 EGG RADAR</span>
+                  <span class="p2-clue-ticker" id="p2-clue-ticker">100 hidden Easter eggs live across all 5 tabs — tap Vault for clues!</span>
+                </div>
+                <button type="button" class="hvb-egg-btn" id="hvb-egg-btn" title="100 Hidden Easter Eggs! Click for clues & tracker">🥚 <span id="hvb-egg-count">0/100</span> EGGS</button>
+              </div>
+
+              <!-- #7 Secret Cheat-Code Input + #9 My Journey Summary Pill -->
+              <div class="p2-quest-extras">
+                <form class="p2-cheat-form" id="p2-cheat-form" autocomplete="off">
+                  <span class="p2-cheat-lbl">🔑 CODE</span>
+                  <input type="text" id="p2-cheat-input" class="p2-cheat-input" maxlength="12" placeholder="Try 777, CEBU, VIP..." aria-label="Enter secret cheat code" />
+                  <button type="submit" class="p2-cheat-go">RUN</button>
+                </form>
+                <div class="p2-journey-pill" id="p2-journey-pill" title="Your live Player 2 RPG character snapshot">🗺️ 0 CLICKS · 🦊 BOND 1</div>
               </div>
             </div>
-          </div>
 
-          <div class="hero-kicker gsap-hero">
-            <span class="mono-tag">PLAYER 01</span>
-            <span class="kicker-sep">//</span>
-            <span>CREATIVE DIRECTOR &amp; DEVELOPER</span>
-            <span class="kicker-line" aria-hidden="true"></span>
-          </div>
-
-          <div class="motto-marquee-wrap gsap-hero" aria-label="Dum Spiro Spero">
-            <h1 class="sr-only" id="hero-title">Dum Spiro Spero — Yeto Aberasturi Portfolio</h1>
-            <div class="motto-track" aria-hidden="true">
-              <div class="motto-group">
-                <span class="motto-solid">DUM SPIRO SPERO</span>
-                <span class="motto-sep">×</span>
-                <span class="motto-outline">DUM SPIRO SPERO</span>
-                <span class="motto-sep">×</span>
+            <!-- PANEL 3: 🎮 PLAY (1-Click Game Launcher + Action Dock + Psych Insight) -->
+            <div class="p2-cpanel" data-cockpit-panel="play" hidden>
+              <div class="p2-launcher-head">
+                <span>🎮 1-CLICK PLAYER 2 ARCADE &amp; CMD LAUNCHER</span>
+                <em>INSTANT PLAY</em>
               </div>
-              <div class="motto-group">
-                <span class="motto-solid">DUM SPIRO SPERO</span>
-                <span class="motto-sep">×</span>
-                <span class="motto-outline">DUM SPIRO SPERO</span>
-                <span class="motto-sep">×</span>
+              <div class="p2-game-launcher" id="p2-game-launcher">
+                <button type="button" class="p2-gcard is-hot" data-launch="arcade"><strong>🕹️ Arcade 77</strong><span>Combo ×5 · +3s Orbs</span></button>
+                <button type="button" class="p2-gcard" data-launch="cmd:battle"><strong>🐉 Boss Battle</strong><span>3-Tier RPG + Crits</span></button>
+                <button type="button" class="p2-gcard" data-launch="cmd:memory"><strong>🧠 Memory Flash</strong><span>Code Sequence Test</span></button>
+                <button type="button" class="p2-gcard" data-launch="cmd:21"><strong>🃏 Blackjack 21</strong><span>Beat the House</span></button>
+                <button type="button" class="p2-gcard" data-launch="cmd:slots"><strong>🎰 Neon Slots</strong><span>Lucky 77 Jackpot</span></button>
+                <button type="button" class="p2-gcard" data-launch="cmd:game"><strong>⌨️ Typing Race</strong><span>Live WPM Test</span></button>
+                <button type="button" class="p2-gcard is-hot" data-launch="magic8"><strong>🎱 Magic 8-Ball</strong><span>Ask Your Fate</span></button>
+                <button type="button" class="p2-gcard" data-p2extra="rps"><strong>✊ RPS Arena</strong><span>Beat YETO-OS</span></button>
+                <button type="button" class="p2-gcard" data-p2extra="math"><strong>🧮 Math Blitz</strong><span>Fast +12 XP</span></button>
+                <button type="button" class="p2-gcard" data-p2extra="color"><strong>🎯 Color Rush</strong><span>Quick Reflex</span></button>
+                <button type="button" class="p2-gcard" data-p2extra="horoscope"><strong>🔮 Vibe Oracle</strong><span>Daily Fortune</span></button>
+                <button type="button" class="p2-gcard" data-p2grand="emojislot"><strong>🎰 Emoji Slot</strong><span>3-Reel Spin</span></button>
+                <button type="button" class="p2-gcard" data-p2grand="hilow"><strong>🃏 High-Low</strong><span>Card Streak</span></button>
+                <button type="button" class="p2-gcard" data-p2grand="dice"><strong>🎲 Twin Dice</strong><span>Doubles Bonus</span></button>
+                <button type="button" class="p2-gcard" data-p2grand="dare"><strong>🧭 Site Dare</strong><span>Fun Mission</span></button>
+                <button type="button" class="p2-gcard" data-p2grand="cps"><strong>⚡ 5s Speed Tap</strong><span>CPS Record</span></button>
               </div>
-            </div>
-          </div>
-          <p class="motto-translation gsap-hero">“While I breathe, I hope.”</p>
 
-          <p class="hero-disciplines gsap-hero">
-            <span>Design</span>
-            <span class="red-x" aria-hidden="true">×</span>
-            <span>Brand</span>
-            <span class="red-x" aria-hidden="true">×</span>
-            <span>Digital</span>
-            <span class="red-x" aria-hidden="true">×</span>
-            <span class="blue-text">Code</span>
-          </p>
+              <!-- #5 Mini 4-Pad Web-Audio Synth Drum Kit -->
+              <div class="p2-drumpad" id="p2-drumpad" aria-label="Player 2 4-Pad Synth Drum Kit">
+                <span class="p2-loadout-lbl">🥁 BEAT PAD</span>
+                <button type="button" class="p2-drum-btn" data-drum="kick">KICK</button>
+                <button type="button" class="p2-drum-btn" data-drum="snare">SNARE</button>
+                <button type="button" class="p2-drum-btn" data-drum="hat">HI-HAT</button>
+                <button type="button" class="p2-drum-btn" data-drum="bass">808</button>
+              </div>
 
-          <p class="hero-intro gsap-hero">
-            I'm <strong>Jacinto "Yeto" Aberasturi Jr.</strong> — blending bold graphic direction, five-brand digital marketing, and full-stack web &amp; app development from Cebu City.
-          </p>
+              <!-- #2 Lucky Loot Spin + #6 Speed Reflex Test -->
+              <div class="p2-mini-games-row">
+                <button type="button" class="p2-spin-btn" id="p2-spin-btn" title="Spin for a random Player 2 reward!">
+                  <span class="p2-mg-tag">🎡 LUCKY SPIN</span>
+                  <strong id="p2-spin-result">Tap to roll loot!</strong>
+                </button>
+                <button type="button" class="p2-reflex-btn" id="p2-reflex-btn" title="Test your millisecond reaction speed!">
+                  <span class="p2-mg-tag">⚡ REFLEX TEST</span>
+                  <strong id="p2-reflex-status">Tap to start (ms)</strong>
+                </button>
+              </div>
 
-          <div class="hero-about-card gsap-hero" aria-label="About Yeto summary">
-            <div class="hac-head">
-              <span class="hac-eyebrow">ABOUT ME // CEBU CITY, PH · AKYAT GROUP</span>
-              <a class="hac-link" href="#about">Full Story →</a>
-            </div>
-            <p class="hac-bio">
-              <strong>BS Psychology (USC)</strong> turned Creative Director, Graphic Editor &amp; Web/App Developer — uniting <strong>25+ years</strong> of visual storytelling, buyer psychology, and clean code across multi-sector ventures.
-            </p>
-            <div class="hac-pills">
-              <span>◆ Brand &amp; Graphic Craft</span>
-              <span>⚡ Web &amp; App Builds</span>
-              <span>📈 Strategy &amp; Psych</span>
-            </div>
-          </div>
+              <!-- 8-Tool Player 2 Interactive Mini-Belt (Pack 32) -->
+              <div class="p2-minibelt" id="p2-minibelt" aria-label="Player 2 8-Tool Quick Mini-Belt">
+                <button type="button" class="p2-tool-pill" data-p2tool="d20" title="Roll a 20-sided RPG die">🎲 d20</button>
+                <button type="button" class="p2-tool-pill" data-p2tool="coin" title="Flip a lucky coin">🪙 Coin</button>
+                <button type="button" class="p2-tool-pill" data-p2tool="accent" title="Randomize HUD vibe">🎨 Vibe</button>
+                <button type="button" class="p2-tool-pill" data-p2tool="quote" title="Get a fresh builder quote">💬 Quote</button>
+                <button type="button" class="p2-tool-pill" data-p2tool="lucky" title="Generate 3 lucky numbers">🎯 Lucky</button>
+                <button type="button" class="p2-tool-pill" data-p2tool="spark" title="Fire a neon spark burst">✨ Spark</button>
+                <button type="button" class="p2-tool-pill" data-p2tool="tap" title="Personal clicker counter">🔢 <em id="p2-tap-cnt">0</em></button>
+                <button type="button" class="p2-tool-pill" data-p2tool="chord" title="Play a warm crystal synth chord">🎵 Chord</button>
+              </div>
 
-          <div class="hero-hud-stats gsap-hero" aria-label="Quick telemetry">
-            <div class="hud-stat">
-              <span class="hud-stat-val"><span class="counter" data-target="5">5</span></span>
-              <span class="hud-stat-key">ACTIVE BRANDS</span>
+              <!-- 4-Button Visitor Action Dock -->
+              <div class="p2-action-dock is-quad">
+                <button type="button" class="p2-dock-btn is-primary" id="hvb-matchmaker-btn" title="3-click interactive mission blueprint">✦ Match-Maker</button>
+                <button type="button" class="p2-dock-btn" id="hvb-pass-btn" title="View & download your custom VIP Pass PNG">◈ VIP Pass</button>
+                <button type="button" class="p2-dock-btn" id="p2-surprise-btn" title="Teleport to a random interactive highlight">🎲 Surprise</button>
+                <button type="button" class="p2-dock-btn" id="p2-flex-btn" title="Copy your formatted Player 2 flex stats">📋 Flex</button>
+              </div>
+
+              <!-- Rotating Buyer Psychology Insight Micro-Line -->
+              <div class="p2-psych-line" id="p2-psych-tip">🧠 Psych Insight: Interactive micro-rewards boost brand recall by 3×.</div>
             </div>
-            <div class="hud-stat">
-              <span class="hud-stat-val"><span class="counter" data-target="25">25</span>+</span>
-              <span class="hud-stat-key">YRS EXPERIENCE</span>
-            </div>
-            <div class="hud-stat">
-              <span class="hud-stat-val">LVL 77</span>
-              <span class="hud-stat-key">META + CODE</span>
+
+            <!-- PANEL 4: ⚙ LOADOUT (4 Cockpit Skins + Controls + Scratchpad + Bookmarks) -->
+            <div class="p2-cpanel" data-cockpit-panel="loadout" hidden>
+              <!-- 4 Cockpit Skins Switcher -->
+              <div class="p2-skin-bar">
+                <span class="p2-loadout-lbl">COCKPIT SKIN</span>
+                <div class="p2-skin-pills" id="p2-skin-pills">
+                  <button type="button" class="p2-skin-btn is-active" data-skin="obsidian">Obsidian</button>
+                  <button type="button" class="p2-skin-btn" data-skin="midnight">Midnight</button>
+                  <button type="button" class="p2-skin-btn" data-skin="cybergrid">Cyber Grid</button>
+                  <button type="button" class="p2-skin-btn" data-skin="gold">Stealth Gold</button>
+                  <button type="button" class="p2-skin-btn" data-skin="vapor">Vapor</button>
+                  <button type="button" class="p2-skin-btn" data-skin="frost">Frost</button>
+                  <button type="button" class="p2-skin-btn" data-skin="crimson">Crimson</button>
+                  <button type="button" class="p2-skin-btn" data-skin="emerald">Emerald</button>
+                </div>
+              </div>
+
+              <!-- Session Loadout Row -->
+              <div class="p2-loadout-row">
+                <div class="p2-loadout-group">
+                  <span class="p2-loadout-lbl">VIBE</span>
+                  <div class="hvb-vibe-dots" role="group" aria-label="Pick your session vibe">
+                    <button type="button" class="vibe-dot is-blue" data-vibe="blue" title="Neon Cobalt" aria-label="Neon Cobalt theme"></button>
+                    <button type="button" class="vibe-dot is-emerald" data-vibe="emerald" title="Bio-Lab Emerald" aria-label="Bio-Lab Emerald theme"></button>
+                    <button type="button" class="vibe-dot is-crimson" data-vibe="crimson" title="Crimson Arcade" aria-label="Crimson Arcade theme"></button>
+                    <button type="button" class="vibe-dot is-gold" data-vibe="gold" title="Stealth Gold" aria-label="Stealth Gold theme"></button>
+                  </div>
+                </div>
+                <div class="p2-loadout-btns">
+                  <button type="button" class="p2-mini-ctrl" id="p2-aura-btn" title="Switch Player 2 Deck border aura">✨ Aura</button>
+                  <button type="button" class="p2-mini-ctrl" id="p2-pin-btn" title="Pin your favorite tab for 1-click return">★ Pin: Work</button>
+                  <button type="button" class="p2-mini-ctrl" id="p2-music-btn" title="Cycle background music">🎧 OFF</button>
+                  <button type="button" class="p2-mini-ctrl" id="p2-turbo-btn" title="Toggle 60fps Turbo Low-FX mode">⚡ Turbo</button>
+                </div>
+              </div>
+
+              <!-- Player 2 Personal Scratchpad -->
+              <div class="p2-notes-box">
+                <div class="p2-notes-head">
+                  <span>📝 YOUR PERSONAL SCRATCHPAD</span>
+                  <button type="button" class="p2-notes-send" id="p2-notes-send" title="Send your notes straight into Yeto's Contact Brief">Send to Brief ↗</button>
+                </div>
+                <textarea id="p2-notes-input" class="p2-notes-input" rows="2" placeholder="Jot down project ideas or notes while exploring... (auto-saved)"></textarea>
+              </div>
+
+              <!-- #3 Custom Callsign Color Picker + #4 Focus Timer + #8 Ambient Soundscape -->
+              <div class="p2-loadout-extras">
+                <div class="p2-color-row">
+                  <span class="p2-loadout-lbl">NAME COLOR</span>
+                  <div class="p2-name-colors" id="p2-name-colors" role="group" aria-label="Pick your callsign color">
+                    <button type="button" class="p2-ncol is-active" data-ncol="#ffffff" style="background:#ffffff" title="Pure White"></button>
+                    <button type="button" class="p2-ncol" data-ncol="#38bdf8" style="background:#38bdf8" title="Cyber Cyan"></button>
+                    <button type="button" class="p2-ncol" data-ncol="#facc15" style="background:#facc15" title="Neon Gold"></button>
+                    <button type="button" class="p2-ncol" data-ncol="#34d399" style="background:#34d399" title="Bio Emerald"></button>
+                    <button type="button" class="p2-ncol" data-ncol="#f472b6" style="background:#f472b6" title="Hot Pink"></button>
+                    <button type="button" class="p2-ncol is-holo" data-ncol="holo" title="Rainbow Holo"></button>
+                  </div>
+                </div>
+                <div class="p2-pomo-sound-row">
+                  <div class="p2-pomo-box">
+                    <span class="p2-loadout-lbl">⏱ FOCUS</span>
+                    <strong id="p2-pomo-time">25:00</strong>
+                    <button type="button" class="p2-mini-ctrl" id="p2-pomo-toggle">▶</button>
+                    <button type="button" class="p2-mini-ctrl" id="p2-pomo-reset" title="Reset 25:00">↻</button>
+                  </div>
+                  <div class="p2-sound-box" id="p2-sound-box">
+                    <button type="button" class="p2-mini-ctrl" data-amb="rain" title="Soft procedural rain">🌧️ Rain</button>
+                    <button type="button" class="p2-mini-ctrl" data-amb="space" title="Deep space hum">🌌 Space</button>
+                  </div>
+                </div>
+                <!-- #7 Glow, #8 Font Style, #9 Export Stats, #10 Reset Run -->
+                <div class="p2-pomo-sound-row">
+                  <div class="p2-pomo-box">
+                    <button type="button" class="p2-mini-ctrl" id="p2-glow-btn" title="Cycle Cockpit Neon Glow Intensity">✨ Glow: MED</button>
+                    <button type="button" class="p2-mini-ctrl" id="p2-font-btn" title="Cycle Cockpit Typography Style">Aa Font: TECH</button>
+                    <button type="button" class="p2-mini-ctrl" id="p2-crt-btn" title="Toggle Retro CRT Scanlines">📺 CRT</button>
+                  </div>
+                  <div class="p2-sound-box">
+                    <button type="button" class="p2-mini-ctrl" id="p2-remix-btn" title="Randomize Skin, Emblem & Name Color!">🎲 Remix</button>
+                    <button type="button" class="p2-mini-ctrl" id="p2-shareurl-btn" title="Copy your personal invite link">🔗 Invite</button>
+                    <button type="button" class="p2-mini-ctrl" id="p2-export-btn" title="Download your Player 2 RPG Stats card (.txt)">⬇ Export</button>
+                    <button type="button" class="p2-mini-ctrl" id="p2-reset-btn" title="Start a fresh Speedrun to LVL 77">↺ Reset</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Instant Quick Bookmarks Shelf -->
+              <div class="p2-bookmarks-bar" id="p2-bookmarks">
+                <span class="p2-loadout-lbl">★ BOOKMARKS</span>
+                <div class="p2-bm-chips">
+                  <button type="button" class="p2-bm-chip" data-bm-tab="work">🎨 5 Brands</button>
+                  <button type="button" class="p2-bm-chip" data-bm-tab="services">⚡ 3D Skills</button>
+                  <button type="button" class="p2-bm-chip" data-bm-tab="about">🌱 Bio-Lab</button>
+                  <button type="button" class="p2-bm-chip" data-bm-tab="contact">✍ Visitor Wall</button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -1985,6 +2282,7 @@
             <span class="vip-holder-eyebrow">ISSUED TO PLAYER 2</span>
             <strong class="vip-holder-name" id="vip-pass-holder">VIP GUEST</strong>
             <span class="vip-holder-sub" id="vip-pass-meta">👋 EXPLORING · XP 0/6 · ROOKIE VISITOR</span>
+            <div class="vip-medals-row" id="vip-pass-medals" aria-label="Earned VIP Pass medals"></div>
           </div>
           <div class="vip-foot vip-issuer-foot">
             <div class="vip-issuer">
@@ -2107,6 +2405,10 @@
         <button class="cmd-esc" type="button" id="visitor-skip-x">SKIP</button>
       </div>
       <div class="visitor-body">
+        <div class="visitor-num-banner" id="visitor-num-banner" aria-live="polite">
+          <span class="vnb-dot" aria-hidden="true"></span>
+          <span id="visitor-num-text">YOU ARE VISITOR <strong>#1</strong> · WELCOME TO YETO-OS!</span>
+        </div>
         <p class="visitor-lead">What should I call you while you explore Yeto's portfolio?</p>
         <input
           type="text"
@@ -2208,8 +2510,14 @@
       <div class="arcade-body">
         <div class="arcade-hud">
           <span>SCORE: <strong id="arcade-score">0</strong> / 77</span>
+          <span>COMBO: <strong id="arcade-combo">×1</strong></span>
           <span>TIME: <strong id="arcade-time">20.0s</strong></span>
           <span>BEST: <strong id="arcade-best">0</strong></span>
+        </div>
+        <div class="arcade-diff-row" id="arcade-diff-row" role="group" aria-label="Arcade difficulty">
+          <button type="button" class="p2-ntab" data-diff="chill">CHILL</button>
+          <button type="button" class="p2-ntab is-active" data-diff="pro">PRO</button>
+          <button type="button" class="p2-ntab" data-diff="insane">INSANE 🔥</button>
         </div>
         <canvas id="arcade-canvas" width="460" height="270" class="arcade-canvas" aria-label="Catch falling microbes and AKYAT keycaps"></canvas>
         <div class="arcade-foot">
@@ -2257,6 +2565,29 @@
     </div>
   </dialog>
 
+  <!-- Personal Thank-You Keepsake Modal from Yeto (Unlocks when Player 2 explores all 4 tabs!) -->
+  <dialog class="cmd-dialog thankyou-dialog" id="thankyou-dialog" aria-label="A Personal Thank-You Note from Yeto">
+    <div class="cmd-shell">
+      <div class="cmd-input-wrap">
+        <span class="cmd-prefix">💌</span>
+        <strong class="modal-head-title">A PERSONAL NOTE FOR YOU FROM YETO</strong>
+        <button class="cmd-esc" type="button" id="ty-close">ESC</button>
+      </div>
+      <div class="ty-body">
+        <span class="ty-badge">🏆 4 / 4 FULL PORTFOLIO EXPLORER · VIP GUEST</span>
+        <h3 class="ty-title">Daghang salamat, <span id="ty-guest-name">friend</span>!</h3>
+        <p class="ty-copy">
+          Thank you for taking the time to explore my work, skills, 25-year journey, and Hosaku story. Every detail in <strong>YETO-OS</strong> was crafted so you’d feel welcome — not just as a visitor, but as <strong>Player 2</strong>.
+        </p>
+        <p class="ty-sign">— Jacinto “Yeto” Aberasturi Jr. · Cebu City, PH · <em>Dum Spiro Spero</em></p>
+        <div class="ty-actions">
+          <button type="button" class="btn-hud btn-blue btn-sm" id="ty-pass-btn">◈ Save My VIP Pass PNG</button>
+          <button type="button" class="btn-hud btn-ghost btn-sm" id="ty-wall-btn">✍ Sign Visitor Wall</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
   <!-- Easter Egg #4: BS Psychology Mind-Reader Trick -->
   <dialog class="cmd-dialog psych-dialog" id="psych-egg-dialog" aria-label="BS Psychology Mind-Reader Easter Egg">
     <div class="cmd-shell">
@@ -2277,7 +2608,52 @@
 
   <!-- Bundled Local GSAP 3 for instant zero-CDN iOS Safari animations -->
   <script src="assets/gsap.min.js?v=20261227-13" defer></script>
-  <script src="app.js?v=20261227-36" defer></script>
+  <!-- Interactive Magic 8-Ball Game Modal -->
+  <dialog class="cmd-dialog magic8-dialog" id="magic8-dialog" aria-label="Magic 8-Ball Oracle">
+    <div class="cmd-shell magic8-shell">
+      <div class="cmd-input-wrap">
+        <span class="cmd-prefix">🎱</span>
+        <strong class="modal-head-title">PLAYER 02 // MAGIC 8-BALL ORACLE</strong>
+        <button class="cmd-esc" type="button" id="magic8-close-btn">ESC</button>
+      </div>
+      <div class="magic8-body">
+        <div class="magic8-ball" id="magic8-ball" role="button" tabindex="0" title="Click or Shake the Magic 8-Ball!">
+          <div class="magic8-window">
+            <div class="magic8-triangle" id="magic8-triangle">
+              <span id="magic8-answer">ASK ME</span>
+            </div>
+          </div>
+        </div>
+        <form class="magic8-form" id="magic8-form" autocomplete="off">
+          <input type="text" id="magic8-input" class="magic8-input" maxlength="90" placeholder="Type a yes/no question & hit Shake..." aria-label="Ask the Magic 8-Ball a question" />
+          <button type="submit" class="btn-hud btn-blue magic8-shake-btn">🎱 Shake</button>
+        </form>
+        <div class="magic8-presets" id="magic8-presets">
+          <button type="button" class="p2-tool-pill" data-q="Should I hire Yeto?">Should I hire Yeto?</button>
+          <button type="button" class="p2-tool-pill" data-q="Will I reach LVL 77?">Will I reach LVL 77?</button>
+          <button type="button" class="p2-tool-pill" data-q="Is today my lucky day?">Is today my lucky day?</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Global Floating Quick-Dock (Accessible on All 5 Screens) -->
+  <div class="global-quick-dock" id="global-quick-dock" aria-label="Global quick actions">
+    <button type="button" class="gqd-btn" data-gqd="top" title="Scroll to Top">↑</button>
+    <button type="button" class="gqd-btn" data-gqd="8ball" title="Magic 8-Ball (Alt+8)">🎱</button>
+    <button type="button" class="gqd-btn" data-gqd="vault" title="100-Egg Vault">🥚</button>
+    <button type="button" class="gqd-btn" data-gqd="cmd" title="Command Palette (Ctrl+K)">⌘K</button>
+    <button type="button" class="gqd-btn" data-gqd="focus" title="Focus Dim Mode (Alt+D)">🌙</button>
+    <button type="button" class="gqd-btn" data-gqd="font" title="Text Size A+">A+</button>
+    <button type="button" class="gqd-btn" data-gqd="full" title="Fullscreen Mode (Alt+F)">⛶</button>
+    <button type="button" class="gqd-btn" data-gqd="contrast" title="Toggle High Contrast (Alt+H)">◐</button>
+    <button type="button" class="gqd-btn" data-gqd="print" title="Print / Save PDF">🖨️</button>
+  </div>
+
+  <!-- Global Screen Transition Bar -->
+  <div class="global-nav-flash" id="global-nav-flash" aria-hidden="true"></div>
+
+  <script src="app.js?v=20261229-global30" defer></script>
   <noscript>
     <section style="max-width:760px;margin:2rem auto;padding:1.5rem;font-family:sans-serif;color:#e2e8f0;background:#0b1020;border-radius:12px;">
       <h1>Jacinto "Yeto" Aberasturi Jr. — Creative Director, Graphic Designer &amp; Web/App Developer (Cebu City, Philippines)</h1>

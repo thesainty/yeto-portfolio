@@ -320,21 +320,47 @@ try {
   if (!Number.isNaN(sv) && sv >= 0 && sv <= 1) masterVolume = sv;
 } catch { /* ignore */ }
 
-function playHudBlip(freq = 640, duration = 0.055, type = "triangle") {
+function playHudBlip(freq = 640, duration = 0.075, type = "sine") {
   if (!sfxEnabled || masterVolume <= 0.01) return;
   try {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     if (audioCtx.state === "suspended") audioCtx.resume();
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-    gain.gain.setValueAtTime(0.055 * masterVolume, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + duration);
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start();
-    osc.stop(audioCtx.currentTime + duration);
+    const now = audioCtx.currentTime;
+    const dur = Math.max(0.05, duration);
+
+    // Studio-grade dual-harmonic glassy crystal UI pluck (warm + zero harshness)
+    const filt = audioCtx.createBiquadFilter();
+    filt.type = "lowpass";
+    filt.frequency.setValueAtTime(2400, now);
+    filt.frequency.exponentialRampToValueAtTime(680, now + dur);
+
+    const master = audioCtx.createGain();
+    master.gain.setValueAtTime(0.0008, now);
+    master.gain.linearRampToValueAtTime(0.052 * masterVolume, now + 0.008);
+    master.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+
+    const osc1 = audioCtx.createOscillator();
+    osc1.type = type === "sawtooth" || type === "square" ? "triangle" : "sine";
+    osc1.frequency.setValueAtTime(freq, now);
+    osc1.frequency.exponentialRampToValueAtTime(freq * 1.03, now + dur);
+
+    const osc2 = audioCtx.createOscillator();
+    osc2.type = "sine";
+    osc2.frequency.setValueAtTime(freq * 1.5, now); // warm harmonic fifth shimmer
+
+    const g2 = audioCtx.createGain();
+    g2.gain.setValueAtTime(0.28, now);
+
+    osc1.connect(filt);
+    osc2.connect(g2);
+    g2.connect(filt);
+    filt.connect(master);
+    master.connect(audioCtx.destination);
+
+    osc1.start(now);
+    osc2.start(now);
+    osc1.stop(now + dur + 0.01);
+    osc2.stop(now + dur + 0.01);
   } catch {
     // Ignore audio context restrictions
   }
@@ -392,6 +418,11 @@ document.addEventListener("DOMContentLoaded", () => {
   safeInit(initPerformanceAndPolish10);
   safeInit(initAudioAndMusicEngine);
   safeInit(initStudioExpansion10);
+  safeInit(initPlayer2CommandDeck);
+  safeInit(initPlayer2ExpansionPack10);
+  safeInit(initLiveIpNewsTicker);
+  safeInit(initPlayer2SpecialMoments);
+  safeInit(initGameplay10Pack);
   safeInit(initGsapAnimations);
 });
 
@@ -1492,28 +1523,22 @@ function initSfxToggle() {
   const label = document.getElementById("sfx-label");
   if (!btn || !label) return;
 
-  let mode = 0; // 0 = OFF, 1 = SFX ON, 2 = SYNTH+SFX
+  let mode = 0; // 0 = OFF, 1 = SFX ON (background synth drone removed)
   btn.addEventListener("click", () => {
-    mode = (mode + 1) % 3;
-    sfxEnabled = mode >= 1;
-    synthMode = mode === 2;
+    mode = (mode + 1) % 2;
+    sfxEnabled = mode === 1;
+    synthMode = false;
+    stopAmbientSynth();
     btn.setAttribute("aria-pressed", String(sfxEnabled));
-    btn.classList.toggle("is-synth", synthMode);
+    btn.classList.remove("is-synth");
 
     if (mode === 0) {
       label.textContent = "SFX OFF";
-      stopAmbientSynth();
       showHudToast("AUDIO MUTED");
-    } else if (mode === 1) {
+    } else {
       label.textContent = "SFX ON";
-      stopAmbientSynth();
       playHudBlip(880, 0.08, "sine");
       showHudToast("✓ HUD SFX ARMED");
-    } else {
-      label.textContent = "SYNTH+SFX";
-      startAmbientSynth();
-      playHudBlip(980, 0.08, "sine");
-      showHudToast("♪ AMBIENT SYNTH + SFX LIVE");
     }
   });
 }
@@ -2386,37 +2411,117 @@ function initDosTerminal() {
         return;
       }
 
-      // Active Turn-Based RPG Boss Battle
-      if (window._dosBattle && ["attack", "heal", "special"].includes(q)) {
+      // Active Turn-Based RPG Boss Battle (with Critical Hits, Defend Shield & 3 Boss Tiers!)
+      if (window._dosBattle && ["attack", "heal", "special", "defend"].includes(q)) {
         const b = window._dosBattle;
         let log = "";
+        let dmgReduction = 1;
+        const isCrit = Math.random() < 0.25;
         if (q === "attack") {
-          const dmg = 14 + Math.floor(Math.random() * 12);
+          const base = 15 + Math.floor(Math.random() * 12);
+          const dmg = isCrit ? base * 2 : base;
           b.bossHp = Math.max(0, b.bossHp - dmg);
-          log = `⚔️ ${visitor.toUpperCase()} slashes BUG DRAGON for -${dmg} HP!`;
+          log = `⚔️ ${visitor.toUpperCase()} slashes ${b.boss} for -${dmg} HP${isCrit ? " 💥 CRITICAL HIT!" : ""}!`;
         } else if (q === "special") {
-          const dmg = 22 + Math.floor(Math.random() * 16);
+          const base = 24 + Math.floor(Math.random() * 16);
+          const dmg = isCrit ? Math.round(base * 1.6) : base;
           b.bossHp = Math.max(0, b.bossHp - dmg);
-          log = `⚡ ${visitor.toUpperCase()} casts AKYAT NOVA for -${dmg} HP!`;
+          log = `⚡ ${visitor.toUpperCase()} unleashes AKYAT NOVA for -${dmg} HP${isCrit ? " 💥 SUPER CRIT!" : ""}!`;
+        } else if (q === "defend") {
+          dmgReduction = 0.25;
+          const counter = 10 + Math.floor(Math.random() * 8);
+          b.bossHp = Math.max(0, b.bossHp - counter);
+          log = `🛡️ ${visitor.toUpperCase()} raises Aegis Shield (75% block) & counters for -${counter} HP!`;
         } else {
-          const heal = 18 + Math.floor(Math.random() * 10);
+          const heal = 22 + Math.floor(Math.random() * 10);
           b.hp = Math.min(100, b.hp + heal);
           log = `💚 ${visitor.toUpperCase()} drinks Cebu Coffee (+${heal} HP)!`;
         }
         if (b.bossHp <= 0) {
           window._dosBattle = null;
-          reply([log, `🏆 VICTORY!! BUG DRAGON DEFEATED BY ${visitor.toUpperCase()}!`]);
+          reply([log, `🏆 VICTORY!! ${b.boss} DEFEATED BY ${visitor.toUpperCase()}! (+25 XP)`]);
+          window.spawnYetoXpFloat?.("+25 XP");
           window.triggerYetoOverdrive?.();
           return;
         }
-        const bossDmg = 10 + Math.floor(Math.random() * 12);
+        const bossDmg = Math.max(2, Math.round((10 + Math.floor(Math.random() * 12)) * dmgReduction));
         b.hp = Math.max(0, b.hp - bossDmg);
         if (b.hp <= 0) {
           window._dosBattle = null;
-          reply([log, `🐉 BUG DRAGON hits for -${bossDmg} HP... YOU FELL! Type 'battle' to rematch!`], "warn");
+          reply([log, `🐉 ${b.boss} hits for -${bossDmg} HP... YOU FELL! Type 'battle' to rematch!`], "warn");
         } else {
-          reply([log, `🐉 BUG DRAGON strikes back (-${bossDmg} HP)!`, `HP: YOU ${b.hp}/100  vs  BOSS ${b.bossHp}/100  → type: attack | special | heal`], "sys");
+          reply([log, `🐉 ${b.boss} strikes back (-${bossDmg} HP)!`, `HP: YOU ${b.hp}/100  vs  ${b.boss} ${b.bossHp}/100  → attack | special | defend | heal`], "sys");
         }
+        return;
+      }
+
+      // Active Memory Sequence Mini-Game ("memory")
+      if (window._dosMemory) {
+        const expected = window._dosMemory;
+        window._dosMemory = null;
+        if (q.replace(/\s+/g, "") === expected) {
+          reply(`🧠 PERFECT MEMORY, ${visitor.toUpperCase()}! (+20 XP)`);
+          window.spawnYetoXpFloat?.("+20 XP");
+          window.triggerYetoOverdrive?.();
+        } else {
+          reply(`✗ Close! The sequence was ${expected.toUpperCase()}. Type 'memory' to try again!`, "warn");
+        }
+        return;
+      }
+
+      // Active Blackjack 21 Mini-Game ("21" / "blackjack")
+      if (window._dos21 && ["hit", "stand"].includes(q)) {
+        const draw = () => Math.min(10, 1 + Math.floor(Math.random() * 11));
+        const g = window._dos21;
+        if (q === "hit") {
+          const card = draw();
+          g.player += card;
+          if (g.player > 21) {
+            window._dos21 = null;
+            reply(`🃏 Drew +${card} → TOTAL ${g.player} (BUST!). Dealer wins — type '21' to replay!`, "warn");
+          } else if (g.player === 21) {
+            window._dos21 = null;
+            reply(`🃏 Drew +${card} → 21 BLACKJACK!! YOU WIN, ${visitor.toUpperCase()}! (+20 XP)`);
+            window.spawnYetoXpFloat?.("+20 XP");
+            window.triggerYetoOverdrive?.();
+          } else {
+            reply(`🃏 Drew +${card} → YOUR TOTAL: ${g.player} (Dealer shows ${g.dealerShow}) → type: hit | stand`, "sys");
+          }
+        } else {
+          let dealer = g.dealerShow + draw();
+          while (dealer < 17) dealer += draw();
+          window._dos21 = null;
+          const win = dealer > 21 || g.player > dealer;
+          const tie = dealer === g.player;
+          reply(
+            `🃏 YOU: ${g.player} vs DEALER: ${dealer} → ${tie ? "PUSH (TIE)!" : win ? `YOU WIN, ${visitor.toUpperCase()}! 🏆` : "DEALER WINS!"}`,
+            win ? "ok" : "warn"
+          );
+          if (win) { window.spawnYetoXpFloat?.("+15 XP"); window.triggerYetoOverdrive?.(); }
+        }
+        return;
+      }
+
+      if (q === "memory") {
+        const pool = ["a", "b", "c", "d", "7", "9", "x", "z"];
+        const seq = Array.from({ length: 4 }, () => pool[Math.floor(Math.random() * pool.length)]).join("");
+        window._dosMemory = seq;
+        const flashLine = document.createElement("div");
+        flashLine.className = "dos-line ok";
+        flashLine.textContent = `🧠 MEMORIZE THIS CODE (2.5s):  ${seq.toUpperCase().split("").join(" ")}`;
+        outputEl.appendChild(flashLine);
+        screenEl.scrollTop = screenEl.scrollHeight;
+        setTimeout(() => {
+          flashLine.textContent = "🧠 [HIDDEN] Type the 4-character code from memory now!";
+          flashLine.className = "dos-line sys";
+        }, 2500);
+        return;
+      } else if (q === "21" || q === "blackjack") {
+        const draw = () => Math.min(10, 2 + Math.floor(Math.random() * 10));
+        const p = draw() + draw();
+        const d = draw();
+        window._dos21 = { player: p, dealerShow: d };
+        reply([`🃏 BLACKJACK 21 DEALT! YOUR HAND: ${p}  |  DEALER SHOWS: ${d}`, "Type 'hit' to draw or 'stand' to hold!"], "sys");
         return;
       }
 
@@ -2430,10 +2535,12 @@ function initDosTerminal() {
           `WORD: ${"_ ".repeat(word.length).trim()}   |   LIVES: ♥♥♥♥♥♥`,
         ], "sys");
       } else if (q === "battle" || q === "fight") {
-        window._dosBattle = { hp: 100, bossHp: 100 };
+        const bosses = ["BUG DRAGON", "SCOPE HYDRA", "DEADLINE TITAN"];
+        const boss = bosses[Math.floor(Math.random() * bosses.length)];
+        window._dosBattle = { hp: 100, bossHp: 100, boss };
         reply([
-          "🐉 WILD BUG DRAGON APPEARED! (BOSS HP: 100 | YOUR HP: 100)",
-          "Choose your move → type: attack | special | heal",
+          `🐉 WILD ${boss} APPEARED! (BOSS HP: 100 | YOUR HP: 100)`,
+          "Choose your move → type: attack | special | defend | heal",
         ], "warn");
       } else if (q.startsWith("morse ")) {
         const map = { a:".-",b:"-...",c:"-.-.",d:"-..",e:".",f:"..-.",g:"--.",h:"....",i:"..",j:".---",k:"-.-",l:".-..",m:"--",n:"-.",o:"---",p:".--.",q:"--.-",r:".-.",s:"...",t:"-",u:"..-",v:"...-",w:".--",x:"-..-",y:"-.--",z:"--..","0":"-----","1":".----","2":"..---","3":"...--","4":"....-","5":".....","6":"-....","7":"--...","8":"---..","9":"----."," ":"/" };
@@ -6865,6 +6972,7 @@ function initVisitorPersonalizationAndCounter() {
   const vipDialog = document.getElementById("vip-pass-dialog");
   const openVipPass = () => {
     syncWpmBadge();
+    window.syncVipPassMedals?.();
     if (vipDialog && !vipDialog.open) {
       vipDialog.showModal();
       playHudBlip(860, 0.05);
@@ -6933,11 +7041,19 @@ function initVisitorPersonalizationAndCounter() {
     ctx.font = "800 68px system-ui, -apple-system, sans-serif";
     ctx.fillText(who, 64, 258);
 
-    // Badges row
+    // Badges row + Earned RPG Medals Stamp
     ctx.fillStyle = "#93c5fd";
     ctx.font = "700 22px monospace";
     const metaLine = `ROLE: ${roleStr}   ·   RANK: ${rankStr} (${xpSet.size}/6 XP)` + (bestWpm > 0 ? `   ·   ${bestWpm} WPM` : "");
-    ctx.fillText(metaLine, 64, 326);
+    ctx.fillText(metaLine, 64, 316);
+
+    const earnedMedals = window.getEarnedYetoMedals?.() || [];
+    ctx.fillStyle = "#fde047";
+    ctx.font = "700 22px system-ui, -apple-system, sans-serif";
+    const medalLine = earnedMedals.length
+      ? `MEDALS (${earnedMedals.length}/12):  ${earnedMedals.join("  ")}`
+      : "MEDALS (0/12):  EXPLORE YETO-OS TO UNLOCK RANK MEDALS";
+    ctx.fillText(medalLine, 64, 360);
 
     // Divider
     ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
@@ -7248,8 +7364,12 @@ function initVisitorPersonalizationAndCounter() {
   }
 
   // Real Unique-IP Visitor Counter (Netlify Function + Netlify Blobs)
+  const visitorNumText = document.getElementById("visitor-num-text");
   if (isLocal) {
     if (visitorPill) visitorPill.textContent = "👁 LOCAL";
+    if (visitorNumText) {
+      visitorNumText.innerHTML = `YOU ARE VISITOR <strong>#1</strong> · LOCAL PREVIEW (LIVE IP COUNT ON SITE)`;
+    }
   } else {
     fetch("/.netlify/functions/visitor-counter", { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
@@ -7260,6 +7380,11 @@ function initVisitorPersonalizationAndCounter() {
         if (visitorPill) {
           visitorPill.textContent = `👁 ${formatted}`;
           visitorPill.title = `${formatted} Unique IP Visitors · You are #${visitorNumber}`;
+        }
+        if (visitorNumText && visitorNumber) {
+          visitorNumText.innerHTML = visitorNumber === 77
+            ? `🏆 JACKPOT! YOU ARE UNIQUE VISITOR <strong>#77</strong> · LEGENDARY ARRIVAL!`
+            : `YOU ARE UNIQUE VISITOR <strong>#${Number(visitorNumber).toLocaleString()}</strong> · WELCOME TO YETO-OS!`;
         }
         if (vipSerial && visitorNumber) {
           vipSerial.textContent = `PASS // #${String(visitorNumber).padStart(4, "0")} · CEBU PH`;
@@ -7952,6 +8077,7 @@ function initSecretEasterEggs() {
   const arcadeDialog = document.getElementById("arcade-dialog");
   const arcadeCanvas = document.getElementById("arcade-canvas");
   const arcadeScoreEl = document.getElementById("arcade-score");
+  const arcadeComboEl = document.getElementById("arcade-combo");
   const arcadeTimeEl = document.getElementById("arcade-time");
   const arcadeBestEl = document.getElementById("arcade-best");
   const arcadeStartBtn = document.getElementById("arcade-start-btn");
@@ -7966,17 +8092,29 @@ function initSecretEasterEggs() {
     if (!ctx) return;
     if (arcadeRaf) cancelAnimationFrame(arcadeRaf);
 
+    const diffKey = window._yetoArcadeDiff || "pro";
+    const diffCfg = diffKey === "chill"
+      ? { spawn: 0.56, speed: 0.78, scoreMult: 1, paddleW: 102, label: "CHILL" }
+      : diffKey === "insane"
+        ? { spawn: 0.28, speed: 1.45, scoreMult: 1.5, paddleW: 76, label: "INSANE" }
+        : { spawn: 0.42, speed: 1.0, scoreMult: 1, paddleW: 88, label: "PRO" };
+
     const W = arcadeCanvas.width;
     const H = arcadeCanvas.height;
-    let paddleX = W / 2 - 44;
-    const paddleW = 88;
+    const paddleW = diffCfg.paddleW;
+    let paddleX = W / 2 - paddleW / 2;
     const paddleH = 12;
     let score = 0;
+    let combo = 0;
+    let mult = 1;
+    let maxMult = 1;
     let timeLeft = 20.0;
     let items = [];
+    let pops = [];
     let lastTs = performance.now();
     let spawnAcc = 0;
     let keys = { left: false, right: false };
+    if (arcadeComboEl) arcadeComboEl.textContent = "×1";
 
     const onKeyDown = (e) => {
       if (e.key === "ArrowLeft") keys.left = true;
@@ -8011,27 +8149,30 @@ function initSecretEasterEggs() {
       lastTs = now;
       timeLeft = Math.max(0, timeLeft - dt);
 
-      if (keys.left) paddleX = Math.max(0, paddleX - 360 * dt);
-      if (keys.right) paddleX = Math.min(W - paddleW, paddleX + 360 * dt);
+      if (keys.left) paddleX = Math.max(0, paddleX - 380 * dt);
+      if (keys.right) paddleX = Math.min(W - paddleW, paddleX + 380 * dt);
 
       spawnAcc += dt;
-      if (spawnAcc >= 0.42) {
+      if (spawnAcc >= diffCfg.spawn) {
         spawnAcc = 0;
-        const isStar = Math.random() < 0.28;
+        const roll = Math.random();
+        const isTime = roll < 0.11;
+        const isStar = !isTime && roll < 0.38;
         items.push({
           x: 20 + Math.random() * (W - 40),
           y: -14,
-          vy: 125 + Math.random() * 115,
-          r: isStar ? 10 : 8,
-          pts: isStar ? 22 : 11,
-          col: isStar ? "#facc15" : "#34d399",
-          label: isStar ? "★" : "✦",
+          vy: (125 + Math.random() * 115) * diffCfg.speed,
+          r: isTime ? 11 : isStar ? 10 : 8,
+          pts: isTime ? 15 : isStar ? 22 : 11,
+          col: isTime ? "#38bdf8" : isStar ? "#facc15" : "#34d399",
+          label: isTime ? "+3s" : isStar ? "★" : "✦",
+          isTime,
         });
       }
 
       ctx.clearRect(0, 0, W, H);
-      // Paddle
-      ctx.fillStyle = "#60a5fa";
+      // Paddle (glows hotter at high multiplier)
+      ctx.fillStyle = mult >= 4 ? "#facc15" : mult >= 2 ? "#a855f7" : "#60a5fa";
       ctx.fillRect(paddleX, H - 24, paddleW, paddleH);
       ctx.fillStyle = "#ffffff";
       ctx.fillRect(paddleX + 6, H - 22, paddleW - 12, 3);
@@ -8044,21 +8185,54 @@ function initSecretEasterEggs() {
         ctx.arc(it.x, it.y, it.r, 0, Math.PI * 2);
         ctx.fill();
         ctx.fillStyle = "#040814";
-        ctx.font = "bold 11px monospace";
+        ctx.font = it.isTime ? "bold 8px monospace" : "bold 11px monospace";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText(it.label, it.x, it.y + 0.5);
 
         const caught = it.y + it.r >= H - 24 && it.y - it.r <= H - 10 && it.x >= paddleX - 8 && it.x <= paddleX + paddleW + 8;
         if (caught) {
-          score += it.pts;
-          playHudBlip(it.pts > 15 ? 1040 : 820, 0.04, "sine");
+          combo += 1;
+          mult = Math.min(5, 1 + Math.floor(combo / 3));
+          if (mult > maxMult) maxMult = mult;
+          const gained = Math.round(it.pts * mult * diffCfg.scoreMult);
+          score += gained;
+          if (it.isTime) {
+            timeLeft = Math.min(35, timeLeft + 3.0);
+            pops.push({ x: it.x, y: H - 34, txt: "+3s! ⏱", col: "#38bdf8", life: 0.9 });
+            playHudBlip(1240, 0.06, "sine");
+          } else {
+            pops.push({ x: it.x, y: H - 34, txt: `+${gained}${mult > 1 ? ` ×${mult}` : ""}`, col: it.col, life: 0.75 });
+            playHudBlip(it.pts > 15 ? 1040 + mult * 40 : 820 + mult * 30, 0.04, "sine");
+          }
           return false;
         }
-        return it.y < H + 20;
+        if (it.y >= H + 18) {
+          if (!it.isTime) {
+            combo = 0;
+            mult = 1;
+          }
+          return false;
+        }
+        return true;
+      });
+
+      // Floating canvas pops
+      pops = pops.filter((p) => {
+        p.y -= 34 * dt;
+        p.life -= dt;
+        if (p.life <= 0) return false;
+        ctx.globalAlpha = Math.max(0, Math.min(1, p.life * 1.4));
+        ctx.fillStyle = p.col;
+        ctx.font = "bold 12px monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(p.txt, p.x, p.y);
+        ctx.globalAlpha = 1;
+        return true;
       });
 
       if (arcadeScoreEl) arcadeScoreEl.textContent = String(score);
+      if (arcadeComboEl) arcadeComboEl.textContent = `×${mult}`;
       if (arcadeTimeEl) arcadeTimeEl.textContent = `${timeLeft.toFixed(1)}s`;
 
       if (timeLeft > 0 && arcadeDialog?.open) {
@@ -8075,10 +8249,13 @@ function initSecretEasterEggs() {
         ctx.fillStyle = score >= 77 ? "#fde047" : "#93c5fd";
         ctx.font = "800 22px system-ui, sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText(score >= 77 ? `🏆 LVL 77 LEGEND! (${score} PTS)` : `GAME OVER · ${score} PTS`, W / 2, H / 2 - 8);
+        ctx.fillText(score >= 77 ? `🏆 LVL 77 LEGEND! (${score} PTS)` : `GAME OVER · ${score} PTS`, W / 2, H / 2 - 16);
+        ctx.fillStyle = "#38bdf8";
+        ctx.font = "700 11px monospace";
+        ctx.fillText(`MODE: ${diffCfg.label} · PEAK COMBO: ×${maxMult}`, W / 2, H / 2 + 8);
         ctx.fillStyle = "#e2e8f0";
-        ctx.font = "600 13px monospace";
-        ctx.fillText(score >= 77 ? `NICE CATCHES, ${who()}!` : "REACH 77 PTS TO UNLOCK LVL 77 LEGEND!", W / 2, H / 2 + 20);
+        ctx.font = "600 12px monospace";
+        ctx.fillText(score >= 77 ? `NICE CATCHES, ${who()}!` : "REACH 77 PTS TO UNLOCK LVL 77 LEGEND!", W / 2, H / 2 + 30);
         if (score >= 77) {
           window.triggerYetoOverdrive?.();
           showHudToast(`🕹️ ${who()} BEAT 77 PTS (${score}) — LVL 77 ARCADE LEGEND!`);
@@ -8980,23 +9157,59 @@ function initAudioAndMusicEngine() {
     return audioCtx;
   };
 
-  // 1) Tactile Mechanical Keycap Click-Clack Synthesizer
+  // Pointer-tracking glass sheen on Player 2 Identity Card
+  const idCard = document.querySelector(".p2-identity-card");
+  idCard?.addEventListener("pointermove", (e) => {
+    const r = idCard.getBoundingClientRect();
+    idCard.style.setProperty("--p2-mx", `${((e.clientX - r.left) / r.width) * 100}%`);
+    idCard.style.setProperty("--p2-my", `${((e.clientY - r.top) / r.height) * 100}%`);
+  }, { passive: true });
+
+  // Short white-noise buffer for realistic mechanical switch clicks & soft hi-hats
+  let noiseBuf = null;
+  const getNoiseBuf = (ctx) => {
+    if (noiseBuf) return noiseBuf;
+    const len = Math.floor(ctx.sampleRate * 0.045);
+    noiseBuf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = noiseBuf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.25));
+    return noiseBuf;
+  };
+
+  // 1) Studio Mechanical "Thock" Keycap Synthesizer (noise transient + body thock)
   const playMechKey = () => {
     if (!sfxEnabled || masterVolume <= 0.01) return;
     try {
       const ctx = ensureCtx();
       const now = ctx.currentTime;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(1150 + Math.random() * 260, now);
-      osc.frequency.exponentialRampToValueAtTime(190, now + 0.026);
-      gain.gain.setValueAtTime(0.055 * masterVolume, now);
-      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.028);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + 0.03);
+      const vol = masterVolume;
+
+      // Crisp switch transient
+      const noise = ctx.createBufferSource();
+      noise.buffer = getNoiseBuf(ctx);
+      const bp = ctx.createBiquadFilter();
+      bp.type = "bandpass";
+      bp.frequency.setValueAtTime(1900 + Math.random() * 500, now);
+      const ng = ctx.createGain();
+      ng.gain.setValueAtTime(0.06 * vol, now);
+      ng.gain.exponentialRampToValueAtTime(0.0008, now + 0.022);
+      noise.connect(bp);
+      bp.connect(ng);
+      ng.connect(ctx.destination);
+      noise.start(now);
+
+      // Deep PBT keycap body thock
+      const body = ctx.createOscillator();
+      const bg = ctx.createGain();
+      body.type = "sine";
+      body.frequency.setValueAtTime(220 + Math.random() * 45, now);
+      body.frequency.exponentialRampToValueAtTime(95, now + 0.032);
+      bg.gain.setValueAtTime(0.065 * vol, now);
+      bg.gain.exponentialRampToValueAtTime(0.0008, now + 0.035);
+      body.connect(bg);
+      bg.connect(ctx.destination);
+      body.start(now);
+      body.stop(now + 0.04);
     } catch { /* ignore */ }
   };
 
@@ -9006,27 +9219,32 @@ function initAudioAndMusicEngine() {
   document.querySelector(".brand-mark")?.addEventListener("click", playMechKey);
   document.querySelector(".akyat-footer-lockup")?.addEventListener("click", playMechKey);
 
-  // 2) Game-OS Tab Switch Cyber-Whoosh Foley
+  // 2) Silky Glass-Air Tab-Switch Whoosh Foley
   window.playYetoTabWhoosh = () => {
     if (!sfxEnabled || masterVolume <= 0.01) return;
     try {
       const ctx = ensureCtx();
       const now = ctx.currentTime;
       const osc = ctx.createOscillator();
+      const filt = ctx.createBiquadFilter();
       const gain = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(240, now);
-      osc.frequency.exponentialRampToValueAtTime(620, now + 0.09);
-      gain.gain.setValueAtTime(0.035 * masterVolume, now);
-      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.1);
-      osc.connect(gain);
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(320, now);
+      osc.frequency.exponentialRampToValueAtTime(740, now + 0.11);
+      filt.type = "lowpass";
+      filt.frequency.setValueAtTime(950, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.032 * masterVolume, now + 0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.13);
+      osc.connect(filt);
+      filt.connect(gain);
       gain.connect(ctx.destination);
       osc.start(now);
-      osc.stop(now + 0.11);
+      osc.stop(now + 0.14);
     } catch { /* ignore */ }
   };
 
-  // 3) 4-Act Cinematic Opening Animation Synth Score
+  // 3) Overhauled 4-Act Cinematic Opening Score (Warm Pad Swell + Keycap Thocks + Major-9 Bloom)
   let introScorePlayed = false;
   const playIntroScore = () => {
     if (introScorePlayed) return;
@@ -9034,71 +9252,64 @@ function initAudioAndMusicEngine() {
     try {
       const ctx = ensureCtx();
       const now = ctx.currentTime;
-      const vol = Math.max(0.15, masterVolume);
+      const vol = Math.max(0.18, masterVolume);
 
-      // Act 1: Hyperspace Riser Sweep
-      const riser = ctx.createOscillator();
-      const rGain = ctx.createGain();
-      riser.type = "sawtooth";
-      riser.frequency.setValueAtTime(75, now);
-      riser.frequency.exponentialRampToValueAtTime(420, now + 2.8);
-      const rFilt = ctx.createBiquadFilter();
-      rFilt.type = "lowpass";
-      rFilt.frequency.setValueAtTime(220, now);
-      rFilt.frequency.exponentialRampToValueAtTime(1600, now + 2.8);
-      rGain.gain.setValueAtTime(0.001, now);
-      rGain.gain.linearRampToValueAtTime(0.05 * vol, now + 2.2);
-      rGain.gain.exponentialRampToValueAtTime(0.0008, now + 3.0);
-      riser.connect(rFilt);
-      rFilt.connect(rGain);
-      rGain.connect(ctx.destination);
-      riser.start(now);
-      riser.stop(now + 3.05);
-
-      // Act 2: 6 Mechanical Keycap Lock-In Clacks (Y-E-T-O-A-↗)
-      [3.1, 3.28, 3.46, 3.64, 3.82, 4.02].forEach((offset, idx) => {
+      // Act 1: Lush Filtered Warm Pad Swell
+      [146.8, 220.0, 293.7].forEach((f) => {
         const o = ctx.createOscillator();
+        const fl = ctx.createBiquadFilter();
         const g = ctx.createGain();
         o.type = "triangle";
-        o.frequency.setValueAtTime(900 + idx * 110, now + offset);
-        o.frequency.exponentialRampToValueAtTime(210, now + offset + 0.05);
-        g.gain.setValueAtTime(0.07 * vol, now + offset);
-        g.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.06);
-        o.connect(g);
-        g.connect(ctx.destination);
-        o.start(now + offset);
-        o.stop(now + offset + 0.07);
+        o.frequency.setValueAtTime(f * 0.96, now);
+        o.frequency.exponentialRampToValueAtTime(f, now + 2.6);
+        fl.type = "lowpass";
+        fl.frequency.setValueAtTime(280, now);
+        fl.frequency.exponentialRampToValueAtTime(1400, now + 2.6);
+        g.gain.setValueAtTime(0.0008, now);
+        g.gain.linearRampToValueAtTime(0.032 * vol, now + 2.2);
+        g.gain.exponentialRampToValueAtTime(0.0008, now + 3.2);
+        o.connect(fl); fl.connect(g); g.connect(ctx.destination);
+        o.start(now); o.stop(now + 3.25);
       });
 
-      // Act 3: Warm Sub-Bass Drop + Shimmering Major-9th Chord (C-E-G-B-D)
-      const chord = [130.8, 261.6, 329.6, 392.0, 493.9, 587.3];
+      // Act 2: 6 Glass-Mechanical Keycap Lock-In Impacts
+      [3.05, 3.22, 3.39, 3.56, 3.74, 3.94].forEach((off, idx) => {
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = "sine";
+        o.frequency.setValueAtTime(520 + idx * 90, now + off);
+        o.frequency.exponentialRampToValueAtTime(180, now + off + 0.06);
+        g.gain.setValueAtTime(0.07 * vol, now + off);
+        g.gain.exponentialRampToValueAtTime(0.0008, now + off + 0.07);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(now + off); o.stop(now + off + 0.08);
+      });
+
+      // Act 3: Deep Warm Sub-Drop + Lush Dmaj9 Harmonic Bloom
+      const chord = [73.4, 146.8, 220.0, 277.2, 329.6, 370.0];
       chord.forEach((f, i) => {
         const o = ctx.createOscillator();
         const g = ctx.createGain();
-        o.type = i === 0 ? "sine" : "triangle";
-        o.frequency.setValueAtTime(f, now + 4.35);
-        g.gain.setValueAtTime(0.001, now + 4.35);
-        g.gain.linearRampToValueAtTime((i === 0 ? 0.08 : 0.024) * vol, now + 4.9);
-        g.gain.exponentialRampToValueAtTime(0.0008, now + 9.2);
-        o.connect(g);
-        g.connect(ctx.destination);
-        o.start(now + 4.35);
-        o.stop(now + 9.3);
+        o.type = i < 2 ? "sine" : "triangle";
+        o.frequency.setValueAtTime(f, now + 4.25);
+        g.gain.setValueAtTime(0.0008, now + 4.25);
+        g.gain.linearRampToValueAtTime((i === 0 ? 0.075 : 0.022) * vol, now + 4.9);
+        g.gain.exponentialRampToValueAtTime(0.0008, now + 9.4);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(now + 4.25); o.stop(now + 9.5);
       });
 
-      // Act 4: Uplifting Launch Arpeggio into Game-OS Deck
-      [523.3, 659.3, 784.0, 1046.5].forEach((f, i) => {
-        const t = now + 9.6 + i * 0.16;
+      // Act 4: Pentatonic Crystal Harp Flourish into Deck
+      [587.3, 659.3, 740.0, 880.0, 1174.7].forEach((f, i) => {
+        const t = now + 9.55 + i * 0.14;
         const o = ctx.createOscillator();
         const g = ctx.createGain();
         o.type = "sine";
         o.frequency.setValueAtTime(f, t);
-        g.gain.setValueAtTime(0.045 * vol, t);
-        g.gain.exponentialRampToValueAtTime(0.0008, t + 0.6);
-        o.connect(g);
-        g.connect(ctx.destination);
-        o.start(t);
-        o.stop(t + 0.65);
+        g.gain.setValueAtTime(0.04 * vol, t);
+        g.gain.exponentialRampToValueAtTime(0.0008, t + 0.7);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(t); o.stop(t + 0.75);
       });
     } catch { /* ignore */ }
   };
@@ -9126,12 +9337,11 @@ function initAudioAndMusicEngine() {
   });
   splashEl?.addEventListener("click", activateSplashAudio, { once: true });
 
-  // Auto-play intro score if user clicked Replay Intro (audio already unlocked!)
   if (splashEl && audioCtx && audioCtx.state === "running") {
     activateSplashAudio();
   }
 
-  // 4) 3-Channel Generative Background Music Jukebox (0 KB — Pure Web Audio!)
+  // 4) Overhauled 3-Channel Multi-Layered Music Jukebox
   let musicTimer = null;
   let activeTrack = "off";
   let musicStep = 0;
@@ -9143,7 +9353,7 @@ function initAudioAndMusicEngine() {
     }
   };
 
-  const playChordNote = (freq, dur, type, amp, delay = 0) => {
+  const playVoice = (freq, dur, type, amp, cutoff = 1100, delay = 0) => {
     if (masterVolume <= 0.01) return;
     try {
       const ctx = ensureCtx();
@@ -9154,15 +9364,30 @@ function initAudioAndMusicEngine() {
       osc.type = type;
       osc.frequency.setValueAtTime(freq, t);
       filt.type = "lowpass";
-      filt.frequency.setValueAtTime(type === "sawtooth" ? 680 : 1200, t);
+      filt.frequency.setValueAtTime(cutoff, t);
       gain.gain.setValueAtTime(0.0008, t);
-      gain.gain.linearRampToValueAtTime(amp * masterVolume, t + 0.08);
+      gain.gain.linearRampToValueAtTime(amp * masterVolume, t + 0.05);
       gain.gain.exponentialRampToValueAtTime(0.0008, t + dur);
-      osc.connect(filt);
-      filt.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(t);
-      osc.stop(t + dur + 0.05);
+      osc.connect(filt); filt.connect(gain); gain.connect(ctx.destination);
+      osc.start(t); osc.stop(t + dur + 0.06);
+    } catch { /* ignore */ }
+  };
+
+  const playSoftHat = (delay = 0) => {
+    if (masterVolume <= 0.01) return;
+    try {
+      const ctx = ensureCtx();
+      const t = ctx.currentTime + delay;
+      const n = ctx.createBufferSource();
+      n.buffer = getNoiseBuf(ctx);
+      const hp = ctx.createBiquadFilter();
+      hp.type = "highpass";
+      hp.frequency.setValueAtTime(6500, t);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.018 * masterVolume, t);
+      g.gain.exponentialRampToValueAtTime(0.0008, t + 0.03);
+      n.connect(hp); hp.connect(g); g.connect(ctx.destination);
+      n.start(t);
     } catch { /* ignore */ }
   };
 
@@ -9184,39 +9409,49 @@ function initAudioAndMusicEngine() {
     const playStep = () => {
       if (document.hidden || activeTrack === "off") return;
       if (activeTrack === "lofi") {
-        // Warm Cebu Lo-Fi Rhodes 7th Chords: Cmaj7 -> Am7 -> Fmaj7 -> G6
-        const prog = [
-          [261.6, 329.6, 392.0, 493.9],
-          [220.0, 261.6, 329.6, 392.0],
-          [174.6, 220.0, 261.6, 329.6],
-          [196.0, 246.9, 293.7, 329.6],
+        // Midnight Cebu Lo-Fi: Fmaj9 -> Em7 -> Dm9 -> Cmaj9 + walking bass + soft melody pluck
+        const chords = [
+          { bass: 87.3, notes: [174.6, 220.0, 261.6, 329.6, 392.0], top: 523.3 },
+          { bass: 82.4, notes: [164.8, 196.0, 246.9, 293.7, 392.0], top: 493.9 },
+          { bass: 73.4, notes: [146.8, 174.6, 220.0, 261.6, 329.6], top: 440.0 },
+          { bass: 65.4, notes: [130.8, 164.8, 196.0, 246.9, 293.7], top: 392.0 },
         ];
-        const ch = prog[musicStep % prog.length];
-        ch.forEach((f, i) => playChordNote(f, 2.0, "sine", 0.018, i * 0.06));
+        const bar = chords[musicStep % chords.length];
+        playVoice(bar.bass, 1.9, "sine", 0.042, 320, 0);
+        bar.notes.forEach((f, i) => playVoice(f, 1.85, "sine", 0.015, 900, i * 0.05));
+        playVoice(bar.top, 0.7, "triangle", 0.016, 1300, 0.75);
+        playSoftHat(0.5);
+        playSoftHat(1.5);
       } else if (activeTrack === "synth") {
-        // Cyber Synthwave Retro Bass + Arp Pulse
-        const bass = [110, 110, 130.8, 146.8, 98, 98, 130.8, 123.5];
-        const arp = [440, 523.3, 659.3, 523.3, 392, 493.9, 587.3, 493.9];
-        playChordNote(bass[musicStep % bass.length], 0.48, "sawtooth", 0.022, 0);
-        playChordNote(arp[musicStep % arp.length], 0.32, "triangle", 0.015, 0.14);
+        // Neon Tokyo Synthwave: driving octave bass + lush lead + crisp pulse
+        const roots = [110, 110, 87.3, 87.3, 98, 98, 130.8, 123.5];
+        const leads = [440, 523.3, 659.3, 523.3, 392, 493.9, 587.3, 659.3];
+        const r = roots[musicStep % roots.length];
+        playVoice(r, 0.42, "sawtooth", 0.02, 520, 0);
+        playVoice(r * 2, 0.22, "triangle", 0.014, 780, 0.22);
+        playVoice(leads[musicStep % leads.length], 0.36, "triangle", 0.015, 1600, 0.1);
+        playSoftHat(0.22);
       } else if (activeTrack === "zen") {
-        // Calm Bio-Lab Zen Ambient Pad
-        const pad = [
-          [196.0, 293.7, 392.0],
-          [220.0, 329.6, 440.0],
-          [174.6, 261.6, 349.2],
+        // Ambient Ethereal: deep cosmic pad + pentatonic crystal wind-chime
+        const pads = [
+          [146.8, 220.0, 293.7, 370.0],
+          [164.8, 246.9, 329.6, 392.0],
+          [130.8, 196.0, 261.6, 329.6],
         ];
-        const ch = pad[musicStep % pad.length];
-        ch.forEach((f) => playChordNote(f, 3.2, "sine", 0.016, 0));
+        const bells = [587.3, 740.0, 880.0, 1174.7, 1318.5];
+        const p = pads[musicStep % pads.length];
+        p.forEach((f) => playVoice(f, 3.1, "sine", 0.015, 760, 0));
+        const bell = bells[Math.floor(Math.random() * bells.length)];
+        playVoice(bell, 1.4, "sine", 0.014, 2400, 1.1);
       }
       musicStep++;
     };
 
-    const intervalMs = activeTrack === "synth" ? 520 : activeTrack === "lofi" ? 2150 : 3300;
+    const intervalMs = activeTrack === "synth" ? 460 : activeTrack === "lofi" ? 2100 : 3200;
     playStep();
     musicTimer = setInterval(playStep, intervalMs);
     if (announce) {
-      const names = { lofi: "🌙 CEBU LO-FI CHILL", synth: "⚡ CYBER SYNTHWAVE", zen: "🌿 BIO-LAB ZEN" };
+      const names = { lofi: "🌙 MIDNIGHT CEBU LO-FI", synth: "⚡ NEON TOKYO SYNTHWAVE", zen: "🌿 AMBIENT ETHEREAL" };
       showHudToast(`🎧 NOW PLAYING: ${names[activeTrack]}`);
     }
   };
@@ -9473,4 +9708,2509 @@ function initStudioExpansion10() {
       showHudToast(`🎨 THEME SET TO ${t.toUpperCase()}`);
     });
   });
+}
+
+
+/* ==========================================================================
+   100% PLAYER 02 COMMAND DECK ENGINE (AVATAR, LEVEL, QUEST TILES, SCOREBOARD)
+   ========================================================================== */
+
+function initPlayer2CommandDeck() {
+  // #1 Selectable Player 2 Avatar Cycler
+  const avatars = ["⚡", "🚀", "🎨", "🧠", "🦊", "👑"];
+  const avatarBtn = document.getElementById("p2-avatar-btn");
+  const avatarIcon = document.getElementById("p2-avatar-icon");
+  let avIdx = 0;
+  try {
+    const saved = Number(localStorage.getItem("yeto-p2-avatar") || 0);
+    if (!Number.isNaN(saved)) avIdx = saved % avatars.length;
+  } catch { /* ignore */ }
+  if (avatarIcon) avatarIcon.textContent = avatars[avIdx];
+
+  avatarBtn?.addEventListener("click", () => {
+    avIdx = (avIdx + 1) % avatars.length;
+    if (avatarIcon) avatarIcon.textContent = avatars[avIdx];
+    try { localStorage.setItem("yeto-p2-avatar", String(avIdx)); } catch { /* ignore */ }
+    playHudBlip(860, 0.045, "triangle");
+    showHudToast(`${avatars[avIdx]} PLAYER 02 AVATAR UPDATED!`);
+  });
+
+  // #3 Interactive 4-Tab Portfolio Quest Tiles
+  const questTiles = Array.from(document.querySelectorAll("#p2-quest-grid .p2-quest-tile"));
+  questTiles.forEach((tile) => {
+    tile.addEventListener("click", () => {
+      const target = tile.dataset.p2Tab;
+      if (target) {
+        playHudBlip(840, 0.05);
+        window.navigateYetoView?.(target);
+      }
+    });
+  });
+
+  // #7 Quick Session Loadout Controls (Music Cycler + Turbo Sync)
+  const p2MusicBtn = document.getElementById("p2-music-btn");
+  const p2TurboBtn = document.getElementById("p2-turbo-btn");
+  const musicOrder = ["off", "lofi", "synth", "zen"];
+  const musicLabels = { off: "🎧 Music: OFF", lofi: "🌙 Lo-Fi", synth: "⚡ Synth", zen: "🌿 Zen" };
+  let mIdx = 0;
+
+  p2MusicBtn?.addEventListener("click", () => {
+    mIdx = (mIdx + 1) % musicOrder.length;
+    const key = musicOrder[mIdx];
+    const targetPill = document.querySelector(`#settings-music-pills .set-pill[data-music="${key}"]`);
+    targetPill?.click();
+    p2MusicBtn.textContent = musicLabels[key];
+    p2MusicBtn.classList.toggle("is-on", key !== "off");
+  });
+
+  const syncP2Turbo = () => {
+    const isOn = document.documentElement.getAttribute("data-turbo") === "true";
+    if (p2TurboBtn) {
+      p2TurboBtn.classList.toggle("is-on", isOn);
+      p2TurboBtn.textContent = isOn ? "⚡ Turbo: ON" : "⚡ Turbo";
+    }
+  };
+  p2TurboBtn?.addEventListener("click", () => {
+    document.getElementById("settings-turbo-btn")?.click();
+    setTimeout(syncP2Turbo, 20);
+  });
+  syncP2Turbo();
+
+  // #8 Share Score Button in Action Dock
+  document.getElementById("p2-share-btn")?.addEventListener("click", () => {
+    document.getElementById("eh-share-score-btn")?.click();
+  });
+
+  // #6 Rotating Live Egg Clue Ticker
+  const clues = [
+    "Click AKYAT GROUP in the footer 5× for Summit Mode…",
+    "Try typing 'battle', 'slots', or 'arcade' in the Command Prompt →",
+    "Press Shift+M for Matrix Rain or Shift+S for Snow in Cebu!",
+    "Click 'BS in Psychology' on About 3× for a mind-reading trick…",
+    "Tap CEBU · LIVE in the navbar 7× for Sinulog Party Mode!",
+    "20 hidden Easter eggs live on EVERY tab — click 🥚 EGGS for clues!",
+  ];
+  const tickerEl = document.getElementById("p2-clue-ticker");
+  let cIdx = 0;
+  setInterval(() => {
+    if (!tickerEl || document.hidden) return;
+    cIdx = (cIdx + 1) % clues.length;
+    tickerEl.textContent = clues[cIdx];
+  }, 6000);
+
+  // Live Sync Engine: Callsign, Level/XP Bar, 4-Tab Quest Tiles, Next Move & Scoreboard
+  const bigNameEl = document.getElementById("p2-big-name");
+  const lvlBadgeEl = document.getElementById("p2-lvl-badge");
+  const lvlRankEl = document.getElementById("p2-lvl-rank");
+  const lvlFillEl = document.getElementById("p2-lvl-fill");
+  const qStatusEl = document.getElementById("p2-quest-status");
+  const statEggsEl = document.getElementById("p2-stat-eggs");
+  const statBestEl = document.getElementById("p2-stat-best");
+  const statTabsEl = document.getElementById("p2-stat-tabs");
+  const nextMoveBtn = document.getElementById("p2-next-move");
+  const nextMoveText = document.getElementById("p2-nm-text");
+  let nextMoveAction = () => window.navigateYetoView?.("work");
+
+  const syncPlayer2Deck = () => {
+    const cleanName = (window._yetoVisitorName || "").trim();
+    if (bigNameEl) bigNameEl.textContent = cleanName ? cleanName.toUpperCase() : "VISITOR";
+
+    // Read live progress
+    let eggs = 0, xp = 0, wpm = 0, arcade = 0;
+    let visited = new Set();
+    try {
+      const eArr = JSON.parse(localStorage.getItem("yeto-found-eggs") || "[]");
+      if (Array.isArray(eArr)) eggs = eArr.length;
+      const xArr = JSON.parse(localStorage.getItem("yeto-visitor-xp") || "[]");
+      if (Array.isArray(xArr)) xp = xArr.length;
+      wpm = Number(localStorage.getItem("yeto-visitor-wpm") || 0) || 0;
+      arcade = Number(localStorage.getItem("yeto-arcade-best") || 0) || 0;
+      const vArr = JSON.parse(sessionStorage.getItem("yeto-visited-views") || "[]");
+      if (Array.isArray(vArr)) vArr.forEach((v) => visited.add(v));
+    } catch { /* ignore */ }
+
+    // #2 Compute Player 2 Level (ROAD TO LVL 77!)
+    let bonusXp = 0;
+    let petBond = 0;
+    try {
+      bonusXp = Number(localStorage.getItem("yeto-p2-bonus-xp") || 0) || 0;
+      petBond = Math.max(0, (Number(localStorage.getItem("yeto-p2-pet-bond") || 1) || 1) - 1);
+    } catch { /* ignore */ }
+
+    const totalXp77 =
+      xp * 40 +
+      visited.size * 30 +
+      eggs * 6 +
+      Math.min(80, Math.floor(arcade / 3)) +
+      Math.min(60, Math.floor(wpm / 2)) +
+      Math.min(80, petBond * 4) +
+      Math.min(260, bonusXp);
+
+    const lvl = Math.min(77, Math.max(1, 1 + Math.floor(totalXp77 / 10)));
+    const pct = lvl >= 77 ? 100 : Math.min(99, Math.max(3, Math.round((lvl / 77) * 100)));
+    const rank =
+      lvl >= 77 ? "★ LVL 77 LEGEND ★"
+      : lvl >= 60 ? "MYTHIC CHALLENGER"
+      : lvl >= 50 ? "GRANDMASTER VIP"
+      : lvl >= 40 ? "MASTER ARCHITECT"
+      : lvl >= 30 ? "BRAND STRATEGIST"
+      : lvl >= 20 ? "CYBER EXPLORER"
+      : lvl >= 10 ? "ACTIVE SCOUT"
+      : "ROOKIE VISITOR";
+
+    if (lvlBadgeEl) {
+      lvlBadgeEl.textContent = lvl >= 77 ? "LVL 77 ★" : `LVL ${String(lvl).padStart(2, "0")}/77`;
+      lvlBadgeEl.classList.toggle("is-prestige", lvl >= 77);
+    }
+    if (lvlRankEl) lvlRankEl.textContent = rank;
+    if (lvlFillEl) lvlFillEl.style.width = `${pct}%`;
+    const lvlPctEl = document.getElementById("p2-lvl-pct");
+    if (lvlPctEl) lvlPctEl.textContent = lvl >= 77 ? "MAX 77!" : `${pct}%`;
+
+    // Celebrate first time hitting LVL 77!
+    if (lvl >= 77 && !window._yetoHitLvl77) {
+      window._yetoHitLvl77 = true;
+      window.triggerYetoOverdrive?.();
+      if (typeof showHudToast === "function") {
+        showHudToast(`👑 MAX LEVEL 77 UNLOCKED! WELCOME TO THE LVL 77 HALL OF LEGENDS!`);
+      }
+      window.logP2Activity?.("👑 Reached MAX LVL 77 LEGEND!");
+    }
+
+    // #3 Update 4-Tab Quest Tiles
+    questTiles.forEach((tile) => {
+      const isDone = visited.has(tile.dataset.p2Tab);
+      tile.classList.toggle("is-visited", isDone);
+      const mark = tile.querySelector(".p2-q-mark");
+      if (mark) mark.textContent = isDone ? "✓" : "○";
+    });
+    if (qStatusEl) {
+      qStatusEl.textContent = visited.size >= 4
+        ? "✓ 4 / 4 COMPLETE · UNLIMITED CMD UNLOCKED!"
+        : `${visited.size} / 4 EXPLORED · UNLOCKS UNLIMITED CMD`;
+    }
+
+    // #4 Update Personal 3-Stat Scoreboard
+    if (statEggsEl) statEggsEl.textContent = `${eggs} / 100`;
+    if (statBestEl) {
+      statBestEl.textContent = wpm > 0 ? `${wpm} WPM` : `${arcade} PTS`;
+    }
+    if (statTabsEl) {
+      statTabsEl.textContent = visited.size >= 4 ? "4 / 4 ✓" : `${visited.size} / 4`;
+    }
+
+    // #10 Smart Next Recommended Move
+    const who = cleanName ? cleanName.toUpperCase() : "PLAYER 2";
+    const missingTab = [
+      { id: "work", msg: `Visit 01 WORK to inspect 5 live brands & unlock +1 XP →` },
+      { id: "services", msg: `Explore 02 SKILLS to spin the 3D Skill Revolver →` },
+      { id: "about", msg: `Open 03 ABOUT to grow Hosaku roots & test the LVL 77 Core →` },
+      { id: "contact", msg: `Sign the Live Visitor Wall & rate YETO-OS in 04 CONTACT →` },
+    ].find((t) => !visited.has(t.id));
+
+    if (missingTab) {
+      if (nextMoveText) nextMoveText.textContent = `${who}: ${missingTab.msg}`;
+      nextMoveAction = () => window.navigateYetoView?.(missingTab.id);
+    } else if (eggs < 10) {
+      if (nextMoveText) nextMoveText.textContent = `${who}: Open the 100-Egg Vault & hunt your next secret! →`;
+      nextMoveAction = () => window.showYetoEggVault?.();
+    } else {
+      if (nextMoveText) nextMoveText.textContent = `${who}: Type 'battle' or 'arcade' in the Command Prompt! →`;
+      nextMoveAction = () => document.getElementById("dos-input")?.focus();
+    }
+  };
+
+  nextMoveBtn?.addEventListener("click", () => {
+    playHudBlip(880, 0.05);
+    nextMoveAction();
+  });
+
+  syncPlayer2Deck();
+  // Keep Player 2 Deck live-synced after interactions & tab returns
+  document.addEventListener("click", () => setTimeout(syncPlayer2Deck, 120));
+  window.addEventListener("hashchange", () => setTimeout(syncPlayer2Deck, 120));
+}
+
+
+/* ==========================================================================
+   PLAYER 02 EXPANSION PACK (10 EXTRA VISITOR-FIRST UPGRADES)
+   ========================================================================== */
+
+function initPlayer2ExpansionPack10() {
+  // #1 Live Session Clock & Return-Visit Counter
+  const timerEl = document.getElementById("p2-session-timer");
+  let visitNum = 1;
+  try {
+    const counted = sessionStorage.getItem("yeto-visit-counted");
+    visitNum = Number(localStorage.getItem("yeto-visit-count") || 0) || 0;
+    if (!counted) {
+      visitNum += 1;
+      localStorage.setItem("yeto-visit-count", String(visitNum));
+      sessionStorage.setItem("yeto-visit-counted", "1");
+    }
+  } catch { /* ignore */ }
+
+  let secs = 0;
+  const renderTimer = () => {
+    if (!timerEl) return;
+    const mm = String(Math.floor(secs / 60)).padStart(2, "0");
+    const ss = String(secs % 60).padStart(2, "0");
+    timerEl.textContent = `⏱ ${mm}:${ss} · ${visitNum > 1 ? `VIP VISIT #${visitNum}` : "VISIT #1"}`;
+  };
+  renderTimer();
+  setInterval(() => {
+    if (!document.hidden) { secs++; renderTimer(); }
+  }, 1000);
+
+  // #6 1-Tap Visitor Mood Pill (updates badge & pre-tunes Contact greeting)
+  const moodBtn = document.getElementById("p2-mood-btn");
+  const moods = [
+    { label: "👀 Browsing", opener: "Hi Yeto! I was browsing your interactive portfolio and loved the craft." },
+    { label: "💼 Hiring", opener: "Hi Yeto! I'm reviewing your work for a potential role/creative leadership opportunity." },
+    { label: "🚀 Building", opener: "Hi Yeto! I'm ready to build a bold brand or web/app project together." },
+    { label: "☕ Coffee", opener: "Hi Yeto! Let's grab coffee or jump on a quick call to swap ideas!" },
+  ];
+  let moodIdx = 0;
+  try { moodIdx = Number(localStorage.getItem("yeto-p2-mood") || 0) % moods.length; } catch { /* ignore */ }
+  const renderMood = () => {
+    if (moodBtn) moodBtn.textContent = moods[moodIdx].label;
+  };
+  renderMood();
+  moodBtn?.addEventListener("click", () => {
+    moodIdx = (moodIdx + 1) % moods.length;
+    renderMood();
+    try { localStorage.setItem("yeto-p2-mood", String(moodIdx)); } catch { /* ignore */ }
+    const msgEl = document.getElementById("sender-message");
+    if (msgEl && !msgEl.value.trim()) msgEl.value = moods[moodIdx].opener;
+    playHudBlip(840, 0.045);
+    showHudToast(`MOOD SET TO ${moods[moodIdx].label.toUpperCase()}`);
+  });
+
+  // #7 Custom Player 2 Deck Aura Switcher (Emerald / Cyber / Sunset / Aurora)
+  const deckEl = document.getElementById("hero-visitor-banner");
+  const auraBtn = document.getElementById("p2-aura-btn");
+  const auras = ["emerald", "cyber", "sunset", "aurora"];
+  let auraIdx = 0;
+  try {
+    const saved = localStorage.getItem("yeto-p2-aura") || "emerald";
+    const i = auras.indexOf(saved);
+    if (i >= 0) auraIdx = i;
+  } catch { /* ignore */ }
+  const applyAura = () => {
+    const a = auras[auraIdx];
+    if (deckEl) deckEl.setAttribute("data-p2-aura", a);
+    if (auraBtn) auraBtn.textContent = `✨ ${a[0].toUpperCase() + a.slice(1)}`;
+  };
+  applyAura();
+  auraBtn?.addEventListener("click", () => {
+    auraIdx = (auraIdx + 1) % auras.length;
+    applyAura();
+    try { localStorage.setItem("yeto-p2-aura", auras[auraIdx]); } catch { /* ignore */ }
+    playHudBlip(890, 0.045);
+  });
+
+  // #10 Quick Favorite-Section Pin (cycles Work / Skills / Hosaku / Contact; Shift-click or 2nd tap warps!)
+  const pinBtn = document.getElementById("p2-pin-btn");
+  const pins = [
+    { label: "★ Pin: Work", view: "work" },
+    { label: "★ Pin: Skills", view: "services" },
+    { label: "★ Pin: Hosaku", view: "about", sub: "hosaku" },
+    { label: "★ Pin: Contact", view: "contact" },
+  ];
+  let pinIdx = 0;
+  try { pinIdx = Number(localStorage.getItem("yeto-p2-pin") || 0) % pins.length; } catch { /* ignore */ }
+  if (pinBtn) pinBtn.textContent = pins[pinIdx].label;
+  pinBtn?.addEventListener("click", () => {
+    pinIdx = (pinIdx + 1) % pins.length;
+    const p = pins[pinIdx];
+    pinBtn.textContent = p.label;
+    try { localStorage.setItem("yeto-p2-pin", String(pinIdx)); } catch { /* ignore */ }
+    playHudBlip(820, 0.045);
+    showHudToast(`⭐ FAVORITE PINNED: ${p.label.replace("★ Pin: ", "").toUpperCase()} — DOUBLE-CLICK TO JUMP!`);
+  });
+  pinBtn?.addEventListener("dblclick", () => {
+    const p = pins[pinIdx];
+    window.navigateYetoView?.(p.view, p.sub);
+  });
+
+  // #5 1-Click "Surprise Me!" Warp Button
+  document.getElementById("p2-surprise-btn")?.addEventListener("click", () => {
+    const surprises = [
+      () => { window.navigateYetoView?.("work"); showHudToast("🎲 SURPRISE: Check out the Live Brand Playground & Makeover Slider!"); },
+      () => { window.navigateYetoView?.("services"); showHudToast("🎲 SURPRISE: Spin the 3D Holographic Skill Revolver!"); },
+      () => { window.navigateYetoView?.("about", "hosaku"); showHudToast("🎲 SURPRISE: Inoculate the living Hosaku Bio-Lab soil!"); },
+      () => { window.triggerYetoEggById?.("fireworks"); },
+      () => { window.triggerYetoEggById?.("fortune"); },
+      () => { window.triggerYetoArcadeEgg?.(); },
+    ];
+    playHudBlip(940, 0.06, "sine");
+    surprises[Math.floor(Math.random() * surprises.length)]();
+  });
+
+  // #8 1-Click "Copy Player 2 Flex Stats" Button
+  document.getElementById("p2-flex-btn")?.addEventListener("click", () => {
+    const who = (window._yetoVisitorName || "PLAYER 2").toUpperCase();
+    const av = document.getElementById("p2-avatar-icon")?.textContent || "⚡";
+    const lvl = document.getElementById("p2-lvl-badge")?.textContent || "LVL 01";
+    const eggs = document.getElementById("p2-stat-eggs")?.textContent || "0 / 100";
+    const tabs = document.getElementById("p2-stat-tabs")?.textContent || "0 / 4";
+    const flex = `${av} ${who} · ${lvl} · 🥚 ${eggs} EGGS · 🧭 ${tabs} TABS · explored https://yetoaberasturi.com`;
+    navigator.clipboard?.writeText(flex).catch(() => {});
+    playHudBlip(920, 0.06, "sine");
+    showHudToast(`📋 FLEX CARD COPIED FOR ${who}! PASTE ANYWHERE!`);
+  });
+
+  // #4 Daily Rotating Side-Quest (Changes by day of the week!)
+  const dailyBtn = document.getElementById("p2-daily-quest");
+  const dailyText = document.getElementById("p2-dq-text");
+  const dailyState = document.getElementById("p2-dq-state");
+  const dailyQuests = [
+    { id: "sun", text: "Drop a 1-line shoutout on the Live Visitor Wall (+25 XP)", action: () => window.navigateYetoView?.("contact") },
+    { id: "mon", text: "Test your brand name in Work → Live Brand Playground", action: () => window.navigateYetoView?.("work") },
+    { id: "tue", text: "Inoculate the Hosaku Bio-Lab soil on About → 03", action: () => window.navigateYetoView?.("about", "hosaku") },
+    { id: "wed", text: "Simulate a stage in Skills → Mission Launch Console", action: () => window.navigateYetoView?.("services") },
+    { id: "thu", text: "Try 'battle' or 'slots' in the Command Prompt →", action: () => document.getElementById("dos-input")?.focus() },
+    { id: "fri", text: "Download your custom VIP Visitor Pass PNG", action: () => document.getElementById("hvb-pass-btn")?.click() },
+    { id: "sat", text: "Hunt 3+ hidden Easter eggs in the 100-Egg Vault", action: () => window.showYetoEggVault?.() },
+  ];
+  const todayQ = dailyQuests[new Date().getDay()];
+  const dayKey = `yeto-dq-${new Date().toISOString().slice(0, 10)}`;
+  if (dailyText) dailyText.textContent = todayQ.text;
+
+  const syncDaily = () => {
+    const claimed = localStorage.getItem(dayKey) === "1";
+    dailyBtn?.classList.toggle("is-done", claimed);
+    if (dailyState) dailyState.textContent = claimed ? "✓ CLAIMED" : "GO →";
+  };
+  syncDaily();
+  dailyBtn?.addEventListener("click", () => {
+    try { localStorage.setItem(dayKey, "1"); } catch { /* ignore */ }
+    syncDaily();
+    playHudBlip(960, 0.06, "sine");
+    window.triggerYetoOverdrive?.();
+    showHudToast("⚡ DAILY SIDE-QUEST ACTIVATED! (+25 BONUS XP)");
+    todayQ.action();
+  });
+
+  // #9 Rotating Buyer Psychology Micro-Line
+  const psychEl = document.getElementById("p2-psych-tip");
+  const psychTips = [
+    "🧠 Psych Insight: Interactive micro-rewards boost brand recall by 3×.",
+    "🧠 Psych Insight: Visitors form visual trust in just 50 milliseconds (0.05s).",
+    "🧠 Psych Insight: Clear visual hierarchy cuts cognitive load & raises inquiries.",
+    "🧠 Psych Insight: The Von Restorff Effect — distinctive design is remembered.",
+    "🧠 Psych Insight: Personalization turns passive viewers into active collaborators.",
+  ];
+  let ptIdx = 0;
+  setInterval(() => {
+    if (!psychEl || document.hidden) return;
+    ptIdx = (ptIdx + 1) % psychTips.length;
+    psychEl.textContent = psychTips[ptIdx];
+  }, 7500);
+
+  // #2 Live Command Prompt Energy Bar + #3 6-Medal Collectible Pin Sync
+  const energyEl = document.getElementById("p2-cmd-energy");
+  const medals = Array.from(document.querySelectorAll("#p2-medals-strip .p2-medal"));
+
+  const syncExpansion = () => {
+    let eggs = 0;
+    let xpSet = new Set();
+    let visited = new Set();
+    try {
+      const eArr = JSON.parse(localStorage.getItem("yeto-found-eggs") || "[]");
+      if (Array.isArray(eArr)) eggs = eArr.length;
+      const xArr = JSON.parse(localStorage.getItem("yeto-visitor-xp") || "[]");
+      if (Array.isArray(xArr)) xArr.forEach((k) => xpSet.add(k));
+      const vArr = JSON.parse(sessionStorage.getItem("yeto-visited-views") || "[]");
+      if (Array.isArray(vArr)) vArr.forEach((v) => visited.add(v));
+    } catch { /* ignore */ }
+
+    if (energyEl) {
+      if (visited.size >= 4) {
+        energyEl.textContent = "⚡ ∞ UNLIMITED CMD";
+        energyEl.classList.add("is-unlimited");
+        energyEl.classList.remove("is-empty");
+      } else {
+        const used = Number(window._dosFreePlays || 0);
+        const left = Math.max(0, 3 - used);
+        energyEl.textContent = left > 0 ? `🔋 ${left}/3 FREE CMD` : "🔒 0/3 CMD LOCKED";
+        energyEl.classList.remove("is-unlimited");
+        energyEl.classList.toggle("is-empty", left === 0);
+      }
+    }
+
+    let arcadeBest = 0;
+    try { arcadeBest = Number(localStorage.getItem("yeto-arcade-best") || 0) || 0; } catch { /* ignore */ }
+
+    medals.forEach((m) => {
+      const k = m.dataset.medal;
+      const earned =
+        (k === "react" && xpSet.has("react")) ||
+        (k === "egg" && eggs > 0) ||
+        (k === "work" && (xpSet.has("work") || visited.has("work"))) ||
+        (k === "hosaku" && xpSet.has("hosaku")) ||
+        (k === "typing" && xpSet.has("typing")) ||
+        (k === "match" && xpSet.has("match")) ||
+        (k === "explorer" && visited.size >= 4) ||
+        (k === "guestbook" && xpSet.has("guestbook")) ||
+        (k === "arcade" && arcadeBest >= 77) ||
+        (k === "eggs10" && eggs >= 10) ||
+        (k === "eggs25" && eggs >= 25) ||
+        (k === "mythic" && ((xpSet.size >= 6 && visited.size >= 4) || eggs >= 50));
+      m.classList.toggle("is-earned", earned);
+      m.title = `${m.dataset.tip || ""} ${earned ? "(✓ UNLOCKED)" : "(LOCKED)"}`;
+    });
+
+    // Sync earned medals directly onto the 3D VIP Pass modal too
+    const vipMedalsEl = document.getElementById("vip-pass-medals");
+    if (vipMedalsEl) {
+      const earnedIcons = medals
+        .filter((m) => m.classList.contains("is-earned"))
+        .map((m) => m.querySelector("span")?.textContent || "");
+      vipMedalsEl.innerHTML = earnedIcons.length
+        ? earnedIcons.map((ic) => `<span class="vip-medal-pill">${ic}</span>`).join("") +
+          `<span class="vip-medal-count">${earnedIcons.length}/12 MEDALS</span>`
+        : `<span class="vip-medal-count">0/12 MEDALS · EXPLORE TO EARN</span>`;
+    }
+  };
+
+  window.getEarnedYetoMedals = () =>
+    medals.filter((m) => m.classList.contains("is-earned")).map((m) => m.querySelector("span")?.textContent || "").filter(Boolean);
+  window.syncVipPassMedals = syncExpansion;
+
+  medals.forEach((m) => {
+    m.addEventListener("click", () => {
+      const unlocked = m.classList.contains("is-earned");
+      playHudBlip(unlocked ? 940 : 620, 0.05);
+      showHudToast(`${unlocked ? "✓ UNLOCKED · " : "🔒 LOCKED · "}${m.dataset.tip || ""}`);
+    });
+  });
+
+  syncExpansion();
+  document.addEventListener("click", () => setTimeout(syncExpansion, 140));
+  document.getElementById("dos-form")?.addEventListener("submit", () => setTimeout(syncExpansion, 140));
+}
+
+
+/* ==========================================================================
+   REAL-TIME IP-GEOLOCATED LIVE NEWS TICKER (NETLIFY EDGE context.geo + RSS)
+   ========================================================================== */
+
+function initLiveIpNewsTicker() {
+  const locEl = document.getElementById("p2-news-loc");
+  const linkEl = document.getElementById("p2-news-link");
+  const headEl = document.getElementById("p2-news-headline");
+  const srcEl = document.getElementById("p2-news-src");
+  const nextBtn = document.getElementById("p2-news-next");
+  const topicBtns = Array.from(document.querySelectorAll(".p2-ntab[data-news-topic]"));
+  if (!headEl || !linkEl) return;
+
+  const isLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+  let activeTopic = "local";
+  let items = [];
+  let idx = 0;
+
+  const renderItem = () => {
+    if (!items.length) return;
+    const cur = items[idx % items.length];
+    headEl.textContent = cur.title;
+    if (srcEl) srcEl.textContent = cur.source || "LIVE";
+    linkEl.href = cur.link || "https://news.google.com";
+  };
+
+  const loadFeed = async (topic) => {
+    activeTopic = topic;
+    topicBtns.forEach((b) => b.classList.toggle("is-active", b.dataset.newsTopic === topic));
+    if (isLocal) {
+      if (locEl) locEl.textContent = topic === "local" ? "CEBU, PH (LOCAL PREVIEW)" : topic.toUpperCase();
+      items = [
+        { title: "Real-time IP-localized headlines activate automatically once deployed on Netlify Edge!", source: "LIVE ON NETLIFY", link: "https://news.google.com" },
+        { title: "Visitors in Cebu get Cebu/PH news · Visitors abroad get their own city's real-time news!", source: "EDGE GEO-IP", link: "https://news.google.com" },
+      ];
+      idx = 0;
+      renderItem();
+      return;
+    }
+
+    headEl.textContent = "Fetching live real-time headlines...";
+    try {
+      const res = await fetch(`/.netlify/functions/live-news?topic=${encodeURIComponent(topic)}`, { cache: "no-store" });
+      const data = await res.json();
+      if (data && data.ok && Array.isArray(data.headlines) && data.headlines.length) {
+        items = data.headlines;
+        idx = 0;
+        if (locEl) {
+          locEl.textContent = topic === "local"
+            ? (data.location?.label || "YOUR AREA").toUpperCase()
+            : `${topic.toUpperCase()} · ${(data.location?.countryCode || "GLOBAL")}`;
+        }
+        renderItem();
+      } else {
+        headEl.textContent = "Live news feed temporarily unavailable — tap to open Google News.";
+      }
+    } catch {
+      headEl.textContent = "Live news feed temporarily unavailable — tap to open Google News.";
+    }
+  };
+
+  topicBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      playHudBlip(840, 0.04);
+      loadFeed(btn.dataset.newsTopic || "local");
+    });
+  });
+
+  nextBtn?.addEventListener("click", () => {
+    if (!items.length) return;
+    idx = (idx + 1) % items.length;
+    renderItem();
+    playHudBlip(780, 0.035);
+  });
+
+  setInterval(() => {
+    if (!document.hidden && items.length > 1) {
+      idx = (idx + 1) % items.length;
+      renderItem();
+    }
+  }, 6500);
+
+  loadFeed("local");
+}
+
+
+/* ==========================================================================
+   MAKE PLAYER 02 FEEL SPECIAL (LEVEL-UP FANFARE, PERSONAL TAB WELCOMES,
+   HEARTFELT THANK-YOU KEEPSAKE MODAL AT 4/4 TABS & APPRECIATION SPARK)
+   ========================================================================== */
+
+function initPlayer2SpecialMoments() {
+  const who = () => (window._yetoVisitorName || "friend").trim();
+
+  // 1) Appreciation Spark when clicking their own big bold Callsign
+  document.getElementById("p2-big-name")?.addEventListener("click", () => {
+    const cheers = [
+      `✨ So glad you're here today, ${who().toUpperCase()} — make yourself at home!`,
+      `💛 Thanks for exploring YETO-OS, ${who().toUpperCase()} — you're officially VIP Player 2!`,
+      `🚀 Keep climbing, ${who().toUpperCase()}! Together, We Rise (AKYAT GROUP ↗)`,
+    ];
+    [523.3, 659.3, 784.0].forEach((f, i) => setTimeout(() => playHudBlip(f, 0.1, "sine"), i * 75));
+    showHudToast(cheers[Math.floor(Math.random() * cheers.length)]);
+  });
+
+  // 2) Warm First-Time Personal Welcome Whisper on Each Tab
+  const greetedTabs = new Set();
+  const tabWelcomes = {
+    work: (n) => `🎨 Welcome to Work, ${n} — try typing your own brand name in the Live Playground!`,
+    services: (n) => `⚡ Welcome to Skills, ${n} — spin the 3D Revolver or simulate all 4 launch stages!`,
+    about: (n) => `🌱 Welcome to About, ${n} — inoculate the Hosaku soil or endorse Yeto's 8 career quests!`,
+    contact: (n) => `💌 Welcome to Contact, ${n} — rate YETO-OS and leave your mark on the Live Visitor Wall!`,
+  };
+
+  const origNav = window.navigateYetoView;
+  if (typeof origNav === "function") {
+    window.navigateYetoView = (view, subTab) => {
+      const res = origNav(view, subTab);
+      if (tabWelcomes[view] && !greetedTabs.has(view)) {
+        greetedTabs.add(view);
+        setTimeout(() => showHudToast(tabWelcomes[view](who().toUpperCase())), 550);
+      }
+      return res;
+    };
+  }
+
+  // 3) Live LEVEL-UP Fanfare + 4) Heartfelt Personal Thank-You Keepsake Modal at 4/4 Tabs
+  const tyDialog = document.getElementById("thankyou-dialog");
+  const tyName = document.getElementById("ty-guest-name");
+  document.getElementById("ty-close")?.addEventListener("click", () => tyDialog?.close());
+  tyDialog?.addEventListener("click", (e) => { if (e.target === tyDialog) tyDialog.close(); });
+  document.getElementById("ty-pass-btn")?.addEventListener("click", () => {
+    tyDialog?.close();
+    document.getElementById("hvb-pass-btn")?.click();
+  });
+  document.getElementById("ty-wall-btn")?.addEventListener("click", () => {
+    tyDialog?.close();
+    window.navigateYetoView?.("contact");
+    setTimeout(() => document.getElementById("gb-input")?.focus(), 250);
+  });
+
+  let lastLvl = 1;
+  let tyShown = false;
+  try { tyShown = sessionStorage.getItem("yeto-ty-shown") === "1"; } catch { /* ignore */ }
+
+  const checkMilestones = () => {
+    const badgeText = document.getElementById("p2-lvl-badge")?.textContent || "LVL 01";
+    const curLvl = Number(badgeText.replace(/\D/g, "")) || 1;
+    if (curLvl > lastLvl) {
+      lastLvl = curLvl;
+      const rank = document.getElementById("p2-lvl-rank")?.textContent || "EXPLORER";
+      [523.3, 659.3, 784.0, 1046.5].forEach((f, i) => setTimeout(() => playHudBlip(f, 0.11, "sine"), i * 70));
+      window.triggerYetoOverdrive?.();
+      showHudToast(`✨ LEVEL UP! ${who().toUpperCase()} REACHED LVL ${String(curLvl).padStart(2, "0")} — ${rank}!`);
+    }
+
+    if (!tyShown && tyDialog) {
+      let visited = [];
+      try { visited = JSON.parse(sessionStorage.getItem("yeto-visited-views") || "[]"); } catch { /* ignore */ }
+      if (Array.isArray(visited) && visited.length >= 4) {
+        tyShown = true;
+        try { sessionStorage.setItem("yeto-ty-shown", "1"); } catch { /* ignore */ }
+        if (tyName) tyName.textContent = who();
+        setTimeout(() => {
+          if (!tyDialog.open) {
+            tyDialog.showModal();
+            window.triggerYetoOverdrive?.();
+          }
+        }, 1200);
+      }
+    }
+  };
+
+  document.addEventListener("click", () => setTimeout(checkMilestones, 220));
+}
+
+
+/* ==========================================================================
+   10 GAMEPLAY UPGRADES (FLOATING +XP, STREAK COMBO, LUCKY CHEST, PRESTIGE,
+   ARCADE DIFFICULTY & COMBO MULTIPLIER)
+   ========================================================================== */
+
+function initGameplay10Pack() {
+  // #4 Floating +XP Pop-Up Numbers
+  window.spawnYetoXpFloat = (text = "+10 XP", x, y) => {
+    const pop = document.createElement("span");
+    pop.className = "xp-float-pop";
+    pop.textContent = text;
+    const deck = document.getElementById("hero-visitor-banner");
+    const rect = deck?.getBoundingClientRect();
+    const px = typeof x === "number" ? x : rect ? rect.left + rect.width * 0.5 : window.innerWidth * 0.5;
+    const py = typeof y === "number" ? y : rect ? rect.top + 80 : 140;
+    pop.style.left = `${px}px`;
+    pop.style.top = `${py}px`;
+    document.body.appendChild(pop);
+    setTimeout(() => pop.remove(), 1100);
+  };
+
+  // #5 Live Action Combo Streak (3+ rapid clicks -> HOT STREAK!)
+  let streak = 0;
+  let streakTimer = null;
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".p2-deck button, .dos-chip, .quest-action-btn, .chev-step")) return;
+    streak++;
+    clearTimeout(streakTimer);
+    streakTimer = setTimeout(() => { streak = 0; }, 3500);
+    if (streak === 4 || streak === 8) {
+      playHudBlip(900 + streak * 30, 0.08, "sine");
+      window.spawnYetoXpFloat(`🔥 ×${streak} STREAK!`, e.clientX, e.clientY);
+    }
+  });
+
+  // #6 Mystery Lucky Drop Chest (45s recharge)
+  const chestBtn = document.getElementById("p2-chest-btn");
+  let chestReady = true;
+  let cd = 0;
+  let cdTimer = null;
+
+  const startChestCooldown = () => {
+    chestReady = false;
+    cd = 45;
+    if (chestBtn) {
+      chestBtn.classList.add("is-cooldown");
+      chestBtn.textContent = `🎁 ${cd}s`;
+    }
+    clearInterval(cdTimer);
+    cdTimer = setInterval(() => {
+      cd--;
+      if (cd <= 0) {
+        clearInterval(cdTimer);
+        chestReady = true;
+        if (chestBtn) {
+          chestBtn.classList.remove("is-cooldown");
+          chestBtn.textContent = "🎁 CHEST READY!";
+        }
+      } else if (chestBtn) {
+        chestBtn.textContent = `🎁 ${cd}s`;
+      }
+    }, 1000);
+  };
+
+  chestBtn?.addEventListener("click", (e) => {
+    if (!chestReady) {
+      showHudToast(`🎁 Lucky Chest recharging (${cd}s left)!`);
+      return;
+    }
+    const rewards = [
+      () => { window.addP2BonusXp?.(30); window.spawnYetoXpFloat("+30 BONUS XP!", e.clientX, e.clientY); window.triggerYetoOverdrive?.(); showHudToast("🎁 LUCKY CHEST: +30 BONUS XP & CONFETTI!"); },
+      () => { window.addP2BonusXp?.(15); window.triggerYetoEggById?.("fortune"); window.spawnYetoXpFloat("🥠 +15 XP!", e.clientX, e.clientY); },
+      () => { window.addP2BonusXp?.(20); window.triggerYetoEggById?.("fireworks"); window.spawnYetoXpFloat("🎆 +20 XP!", e.clientX, e.clientY); },
+      () => { window.addP2BonusXp?.(15); window.showYetoEggVault?.(); showHudToast("🎁 LUCKY CHEST: +15 XP & SECRET 100-EGG CLUE!"); },
+    ];
+    [523.3, 659.3, 784.0, 1046.5].forEach((f, i) => setTimeout(() => playHudBlip(f, 0.09, "sine"), i * 65));
+    rewards[Math.floor(Math.random() * rewards.length)]();
+    startChestCooldown();
+  });
+
+  // #3 Arcade Difficulty Selector (CHILL / PRO / INSANE)
+  window._yetoArcadeDiff = "pro";
+  document.querySelectorAll("#arcade-diff-row .p2-ntab").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      window._yetoArcadeDiff = btn.dataset.diff || "pro";
+      document.querySelectorAll("#arcade-diff-row .p2-ntab").forEach((b) => b.classList.toggle("is-active", b === btn));
+      playHudBlip(860, 0.04);
+      document.getElementById("arcade-start-btn")?.click();
+    });
+  });
+
+  // #10 Prestige Title Styling at LVL 77 + Bonus XP Helper
+  window.addP2BonusXp = (pts) => {
+    try {
+      const cur = Number(localStorage.getItem("yeto-p2-bonus-xp") || 0) || 0;
+      localStorage.setItem("yeto-p2-bonus-xp", String(Math.min(760, cur + pts)));
+    } catch { /* ignore */ }
+  };
+  const checkPrestige = () => {
+    const badge = document.getElementById("p2-lvl-badge");
+    const rank = document.getElementById("p2-lvl-rank");
+    if (badge && badge.textContent.includes("77 ★")) {
+      badge.classList.add("is-prestige");
+      if (rank) rank.textContent = "★ LVL 77 LEGEND ★";
+    }
+  };
+  setInterval(checkPrestige, 2500);
+}
+
+
+/* ==========================================================================
+   PLAYER 02 BENTO COCKPIT V3 — 10 NEW INTERACTIVE PLAYER 2 FEATURES
+   ========================================================================== */
+function initPlayer2CockpitV3() {
+  const deck = document.getElementById("hero-visitor-banner");
+  if (!deck || deck.dataset.cockpitV3Bound === "1") return;
+  deck.dataset.cockpitV3Bound = "1";
+
+  const who = () => {
+    try { return (localStorage.getItem("yeto-visitor-name") || "VISITOR").toUpperCase(); } catch { return "VISITOR"; }
+  };
+
+  // #13 Live Player 2 Activity Mini-Feed
+  const logEl = document.getElementById("p2-activity-log");
+  window.logP2Activity = (msg) => {
+    if (!logEl || !msg) return;
+    const now = new Date();
+    const ts = `${String(now.getMinutes()).padStart(2, "0")}:${String(now.getSeconds()).padStart(2, "0")}`;
+    const li = document.createElement("li");
+    li.innerHTML = `<em>${ts}</em><span></span>`;
+    li.querySelector("span").textContent = msg;
+    logEl.prepend(li);
+    while (logEl.children.length > 3) logEl.lastElementChild.remove();
+  };
+
+  // #2 4-Mode Bento Cockpit Tab Switcher
+  const tabBtns = Array.from(document.querySelectorAll("#p2-cockpit-tabs .p2-ctab"));
+  const panels = Array.from(deck.querySelectorAll(".p2-cpanel"));
+  const activateTab = (key) => {
+    tabBtns.forEach((b) => {
+      const on = b.dataset.cockpitTab === key;
+      b.classList.toggle("is-active", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    panels.forEach((p) => {
+      const on = p.dataset.cockpitPanel === key;
+      p.classList.toggle("is-active", on);
+      p.hidden = !on;
+    });
+  };
+  tabBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      activateTab(btn.dataset.cockpitTab || "hub");
+      if (typeof playHudBlip === "function") playHudBlip(760, 0.04, "sine");
+    });
+  });
+
+  // #7 Compact Zen Cockpit Toggle
+  const compactBtn = document.getElementById("p2-compact-btn");
+  compactBtn?.addEventListener("click", () => {
+    const on = deck.classList.toggle("is-compact-zen");
+    compactBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    if (typeof playHudBlip === "function") playHudBlip(on ? 620 : 880, 0.04);
+    window.logP2Activity(on ? "Switched to Compact Zen Cockpit" : "Expanded Full Bento Cockpit");
+  });
+
+  // #11 Player 2 RPG Class Selector
+  const classes = [
+    { id: "builder",   label: "⚔️ Builder",   perk: "+Speed & Code Craft" },
+    { id: "visionary", label: "🎨 Visionary", perk: "+Design Eye & Aura" },
+    { id: "explorer",  label: "🧭 Explorer",  perk: "+World Discovery" },
+    { id: "hunter",    label: "🕵️ Hunter",    perk: "+100-Egg Radar Luck" },
+  ];
+  const classBtn = document.getElementById("p2-class-btn");
+  let classIdx = 0;
+  try {
+    const saved = localStorage.getItem("yeto-p2-class");
+    const found = classes.findIndex((c) => c.id === saved);
+    if (found >= 0) classIdx = found;
+  } catch { /* ignore */ }
+  const applyClass = (announce = false) => {
+    const c = classes[classIdx];
+    deck.dataset.p2Class = c.id;
+    if (classBtn) classBtn.textContent = c.label;
+    try { localStorage.setItem("yeto-p2-class", c.id); } catch { /* ignore */ }
+    if (announce) {
+      if (typeof playHudBlip === "function") playHudBlip(920, 0.05, "sine");
+      if (typeof showHudToast === "function") showHudToast(`CLASS EQUIPPED: ${c.label} (${c.perk})`);
+      window.logP2Activity(`Equipped ${c.label} class (${c.perk})`);
+    }
+  };
+  applyClass(false);
+  classBtn?.addEventListener("click", (e) => {
+    classIdx = (classIdx + 1) % classes.length;
+    applyClass(true);
+    window.spawnYetoXpFloat?.(classes[classIdx].label, e.clientX, e.clientY);
+  });
+
+  // #12 Custom Player 2 Status Bio
+  const bioBtn = document.getElementById("p2-bio-btn");
+  const bioText = document.getElementById("p2-bio-text");
+  const presetBios = [
+    "Exploring Yeto's Game-OS — tap to set your status",
+    "Hunting all 100 hidden Easter eggs 🥚",
+    "Here to check out brands & maybe collab 🚀",
+    "Chasing LVL 77 Legend on the Arcade 🕹️",
+  ];
+  try {
+    const savedBio = localStorage.getItem("yeto-p2-bio");
+    if (savedBio && bioText) bioText.textContent = savedBio;
+  } catch { /* ignore */ }
+  bioBtn?.addEventListener("click", () => {
+    const current = bioText?.textContent || "";
+    const custom = window.prompt("Set your Player 2 Cockpit tagline (leave blank to cycle presets):", current.startsWith("Exploring Yeto's") ? "" : current);
+    if (custom === null) return;
+    let nextBio = custom.trim().slice(0, 68);
+    if (!nextBio) {
+      const idx = presetBios.indexOf(current);
+      nextBio = presetBios[(idx + 1) % presetBios.length];
+    }
+    if (bioText) bioText.textContent = nextBio;
+    try { localStorage.setItem("yeto-p2-bio", nextBio); } catch { /* ignore */ }
+    if (typeof playHudBlip === "function") playHudBlip(840, 0.04);
+    window.logP2Activity(`Updated status: "${nextBio}"`);
+  });
+
+  // #15 Interactive Hype Energy Turbo Clicker (0% -> 100%)
+  const hypeBtn = document.getElementById("p2-hype-btn");
+  const hypeVal = document.getElementById("p2-hype-val");
+  let hype = 20;
+  hypeBtn?.addEventListener("click", (e) => {
+    hype = Math.min(100, hype + 20);
+    if (hypeVal) hypeVal.textContent = `${hype}%`;
+    if (typeof playHudBlip === "function") playHudBlip(520 + hype * 6, 0.045, "sine");
+    window.spawnYetoXpFloat?.(`⚡ ${hype}%`, e.clientX, e.clientY);
+    if (hype >= 100) {
+      window.addP2BonusXp?.(20);
+      window.triggerYetoOverdrive?.();
+      if (typeof showHudToast === "function") showHudToast(`⚡ 100% MAX HYPE, ${who()}! +20 XP OVERDRIVE BOOST!`);
+      window.logP2Activity("Hit 100% MAX HYPE — Overdrive triggered!");
+      setTimeout(() => {
+        hype = 20;
+        if (hypeVal) hypeVal.textContent = "20%";
+      }, 1800);
+    }
+  });
+
+  // #16 1-Click Arcade & CMD Game Launcher
+  document.querySelectorAll("#p2-game-launcher .p2-gcard").forEach((card) => {
+    card.addEventListener("click", () => {
+      const target = card.dataset.launch || "";
+      if (typeof playHudBlip === "function") playHudBlip(940, 0.05, "sine");
+      if (target === "arcade") {
+        window.triggerYetoArcadeEgg?.();
+        window.logP2Activity("Launched Arcade 77!");
+      } else if (target.startsWith("cmd:")) {
+        const cmd = target.slice(4);
+        const inp = document.getElementById("dos-input");
+        const form = document.getElementById("dos-form");
+        if (inp && form) {
+          inp.value = cmd;
+          form.dispatchEvent(new Event("submit", { cancelable: true, bubbles: true }));
+          inp.focus();
+          window.logP2Activity(`Launched CMD game: ${cmd.toUpperCase()}`);
+        }
+      }
+    });
+  });
+
+  // #18 4 Cockpit Skins (Obsidian / Midnight / Cyber Grid / Stealth Gold)
+  const skinBtns = Array.from(document.querySelectorAll("#p2-skin-pills .p2-skin-btn"));
+  const applySkin = (skin, announce = false) => {
+    deck.dataset.p2Skin = skin;
+    skinBtns.forEach((b) => b.classList.toggle("is-active", b.dataset.skin === skin));
+    try { localStorage.setItem("yeto-p2-skin", skin); } catch { /* ignore */ }
+    if (announce) {
+      if (typeof playHudBlip === "function") playHudBlip(820, 0.04);
+      window.logP2Activity(`Applied ${skin.toUpperCase()} cockpit skin`);
+    }
+  };
+  try {
+    const savedSkin = localStorage.getItem("yeto-p2-skin");
+    if (savedSkin) applySkin(savedSkin, false);
+  } catch { /* ignore */ }
+  skinBtns.forEach((b) => b.addEventListener("click", () => applySkin(b.dataset.skin || "obsidian", true)));
+
+  // #14 Personal Scratchpad + 1-Click Send to Contact Brief
+  const notesInput = document.getElementById("p2-notes-input");
+  const notesSend = document.getElementById("p2-notes-send");
+  try {
+    const savedNotes = localStorage.getItem("yeto-p2-notes");
+    if (savedNotes && notesInput) notesInput.value = savedNotes;
+  } catch { /* ignore */ }
+  notesInput?.addEventListener("input", () => {
+    try { localStorage.setItem("yeto-p2-notes", notesInput.value); } catch { /* ignore */ }
+  });
+  notesSend?.addEventListener("click", () => {
+    const text = (notesInput?.value || "").trim();
+    const contactMsg = document.querySelector("#contact textarea");
+    if (contactMsg && text) {
+      contactMsg.value = `[From Player 2 Scratchpad]\n${text}`;
+      contactMsg.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    document.querySelector('a[data-nav="contact"]')?.click();
+    if (typeof showHudToast === "function") showHudToast(text ? "📝 Scratchpad notes copied into Contact Brief!" : "📬 Jumped to Contact Brief!");
+    window.logP2Activity("Sent scratchpad notes to Contact Brief");
+  });
+
+  // #19 Instant Quick Bookmarks Shelf
+  document.querySelectorAll("#p2-bookmarks .p2-bm-chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      const tab = chip.dataset.bmTab;
+      if (tab) {
+        document.querySelector(`a[data-nav="${tab}"]`)?.click();
+        window.logP2Activity(`Jumped to bookmark: ${chip.textContent.trim()}`);
+      }
+    });
+  });
+
+  // #20 Celebrate Me Personal Trophy Trigger
+  document.getElementById("p2-celebrate-btn")?.addEventListener("click", (e) => {
+    window.triggerYetoOverdrive?.();
+    window.spawnYetoXpFloat?.("🏆 VIP!", e.clientX, e.clientY);
+    const lvl = document.getElementById("p2-lvl-badge")?.textContent || "LVL 01";
+    const cls = classes[classIdx].label;
+    if (typeof showHudToast === "function") showHudToast(`🎉 BIG PROPS, ${who()}! ${lvl} · ${cls}`);
+    window.logP2Activity(`Celebrated ${lvl} (${cls})!`);
+    document.getElementById("hvb-pass-btn")?.click();
+  });
+
+  // Auto-log reactions & chest clicks
+  deck.querySelectorAll(".p2-react-tile").forEach((btn) => {
+    btn.addEventListener("click", () => window.logP2Activity(`Dropped ${btn.textContent.trim().slice(0, 12)} reaction`));
+  });
+  document.getElementById("p2-chest-btn")?.addEventListener("click", () => window.logP2Activity("Opened Mystery Lucky Chest 🎁"));
+
+  // Sync Segmented XP %, Milestone Roadmap, and Action Streak Card
+  const syncCockpitTelemetry = () => {
+    const fill = document.getElementById("p2-lvl-fill");
+    const pctEl = document.getElementById("p2-lvl-pct");
+    if (fill && pctEl) {
+      const w = parseInt(fill.style.width || "10", 10);
+      if (!Number.isNaN(w)) pctEl.textContent = `${w}%`;
+    }
+    const unlockedMedals = deck.querySelectorAll(".p2-medal.is-unlocked").length;
+    const totalMedals = deck.querySelectorAll(".p2-medal").length || 77;
+    const medalStatEl = document.getElementById("p2-stat-medals");
+    if (medalStatEl) medalStatEl.textContent = `${unlockedMedals} / ${totalMedals}`;
+    const msNext = document.getElementById("p2-ms-next");
+    const msDesc = document.getElementById("p2-ms-desc");
+    if (msNext && msDesc) {
+      const nextLocked = deck.querySelector(".p2-medal:not(.is-unlocked)");
+      if (nextLocked) {
+        msNext.textContent = `MEDALS: ${unlockedMedals}/${totalMedals}`;
+        msDesc.textContent = nextLocked.dataset.tip || "Keep exploring tabs & games to unlock your next medal!";
+      } else {
+        msNext.textContent = `👑 ${totalMedals}/${totalMedals} MYTHIC`;
+        msDesc.textContent = `Legendary! You unlocked every single medal, ${who()}!`;
+      }
+    }
+  };
+  syncCockpitTelemetry();
+  setInterval(syncCockpitTelemetry, 1500);
+
+  // Track live action streak on the 4th Bento Stat Card
+  let localStreak = 1;
+  let streakReset = null;
+  const streakStatEl = document.getElementById("p2-stat-streak");
+  deck.addEventListener("click", (e) => {
+    if (!e.target.closest("button")) return;
+    localStreak = Math.min(99, localStreak + 1);
+    if (streakStatEl) streakStatEl.textContent = `×${localStreak} LIVE`;
+    clearTimeout(streakReset);
+    streakReset = setTimeout(() => {
+      localStreak = 1;
+      if (streakStatEl) streakStatEl.textContent = "×1 LIVE";
+    }, 6000);
+  });
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initPlayer2CockpitV3);
+} else {
+  initPlayer2CockpitV3();
+}
+
+
+/* ==========================================================================
+   PLAYER 02 PLUS-10 FEATURES (COMPANION, POLL, SPIN, REFLEX, CHEAT, FOCUS)
+   ========================================================================== */
+function initPlayer2Plus10() {
+  const deck = document.getElementById("hero-visitor-banner");
+  if (!deck || deck.dataset.p2Plus10Bound === "1") return;
+  deck.dataset.p2Plus10Bound = "1";
+
+  const who = () => {
+    try { return (localStorage.getItem("yeto-visitor-name") || "VISITOR").toUpperCase(); } catch { return "VISITOR"; }
+  };
+
+  // #1 Companion Pet (Click to pet & level up bond; Shift+Click to swap pet)
+  const pets = ["🦊", "🤖", "🐉", "🦉"];
+  const petBtn = document.getElementById("p2-pet-btn");
+  let petIdx = 0;
+  let petBond = 1;
+  try {
+    petIdx = Number(localStorage.getItem("yeto-p2-pet-idx") || 0) % pets.length;
+    petBond = Math.max(1, Number(localStorage.getItem("yeto-p2-pet-bond") || 1));
+  } catch { /* ignore */ }
+  const renderPet = () => {
+    if (petBtn) petBtn.textContent = `${pets[petIdx]} Lv.${petBond}`;
+  };
+  renderPet();
+  petBtn?.addEventListener("click", (e) => {
+    if (e.shiftKey) {
+      petIdx = (petIdx + 1) % pets.length;
+      try { localStorage.setItem("yeto-p2-pet-idx", String(petIdx)); } catch { /* ignore */ }
+      window.logP2Activity?.(`Swapped companion to ${pets[petIdx]}`);
+    } else {
+      petBond = Math.min(99, petBond + 1);
+      try { localStorage.setItem("yeto-p2-pet-bond", String(petBond)); } catch { /* ignore */ }
+      window.spawnYetoXpFloat?.(`${pets[petIdx]} ♥ +1`, e.clientX, e.clientY);
+      if (typeof playHudBlip === "function") playHudBlip(780 + (petBond % 8) * 55, 0.05, "sine");
+      window.logP2Activity?.(`Petted ${pets[petIdx]} — Bond Lv.${petBond}!`);
+    }
+    renderPet();
+    updateJourney();
+  });
+
+  // #10 Instant 1-Tap Quick Wave to Yeto
+  let waves = 0;
+  document.getElementById("p2-wave-btn")?.addEventListener("click", (e) => {
+    waves++;
+    window.spawnYetoXpFloat?.("👋 HI YETO!", e.clientX, e.clientY);
+    [523.3, 659.3, 784.0].forEach((f, i) => setTimeout(() => { if (typeof playHudBlip === "function") playHudBlip(f, 0.05, "sine"); }, i * 60));
+    if (typeof showHudToast === "function") showHudToast(`👋 Yeto waves back from Cebu, ${who()}! (Wave #${waves})`);
+    window.logP2Activity?.(`Waved hi to Yeto (#${waves})`);
+  });
+
+  // #5 Quick Poll (Vote on Yeto's Next Build)
+  const pollCounts = { ai: 44, game: 34, brand: 22 };
+  const pollBtns = Array.from(document.querySelectorAll("#p2-poll-card .p2-poll-btn"));
+  const pollStatus = document.getElementById("p2-poll-status");
+  const renderPoll = (votedKey) => {
+    const total = pollCounts.ai + pollCounts.game + pollCounts.brand;
+    ["ai", "game", "brand"].forEach((k) => {
+      const el = document.getElementById(`poll-pct-${k}`);
+      if (el) el.textContent = `${Math.round((pollCounts[k] / total) * 100)}%`;
+    });
+    pollBtns.forEach((b) => b.classList.toggle("is-voted", b.dataset.poll === votedKey));
+    if (pollStatus && votedKey) pollStatus.textContent = "VOTED ✓";
+  };
+  let votedPoll = null;
+  try { votedPoll = localStorage.getItem("yeto-p2-poll"); } catch { /* ignore */ }
+  if (votedPoll) {
+    if (pollCounts[votedPoll] !== undefined) pollCounts[votedPoll] += 1;
+    renderPoll(votedPoll);
+  }
+  pollBtns.forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      const key = btn.dataset.poll;
+      if (!key) return;
+      if (votedPoll && pollCounts[votedPoll] !== undefined) pollCounts[votedPoll] = Math.max(1, pollCounts[votedPoll] - 1);
+      votedPoll = key;
+      pollCounts[key] += 1;
+      try { localStorage.setItem("yeto-p2-poll", key); } catch { /* ignore */ }
+      renderPoll(key);
+      window.spawnYetoXpFloat?.("🗳️ VOTED!", e.clientX, e.clientY);
+      if (typeof playHudBlip === "function") playHudBlip(860, 0.04, "sine");
+      window.logP2Activity?.(`Voted for ${btn.textContent.replace(/\d+%/, "").trim()}`);
+    });
+  });
+
+  // #2 Lucky Loot Spin Wheel
+  const spinBtn = document.getElementById("p2-spin-btn");
+  const spinRes = document.getElementById("p2-spin-result");
+  let spinning = false;
+  spinBtn?.addEventListener("click", (e) => {
+    if (spinning) return;
+    spinning = true;
+    const loot = [
+      { txt: "👑 Golden VIP Aura!", fn: () => window.triggerYetoOverdrive?.() },
+      { txt: "🥚 Secret Egg Hint!", fn: () => window.showYetoEggVault?.() },
+      { txt: "⚡ +50 Bonus Hype!", fn: () => window.spawnYetoXpFloat?.("+50 HYPE!", e.clientX, e.clientY) },
+      { txt: "🎰 Lucky Number 77!", fn: () => { if (typeof showHudToast === "function") showHudToast("🎡 LUCKY SPIN: 77 JACKPOT BLESSING!"); } },
+      { txt: "🦊 Companion Treat!", fn: () => { petBond++; renderPet(); } },
+    ];
+    let ticks = 0;
+    const iv = setInterval(() => {
+      if (spinRes) spinRes.textContent = loot[ticks % loot.length].txt;
+      if (typeof playHudBlip === "function") playHudBlip(500 + ticks * 40, 0.025, "sine");
+      ticks++;
+      if (ticks >= 10) {
+        clearInterval(iv);
+        const pick = loot[Math.floor(Math.random() * loot.length)];
+        if (spinRes) spinRes.textContent = pick.txt;
+        pick.fn();
+        window.logP2Activity?.(`Lucky Spin won: ${pick.txt}`);
+        spinning = false;
+      }
+    }, 65);
+  });
+
+  // #6 Speed Reflex Reaction Test (ms)
+  const reflexBtn = document.getElementById("p2-reflex-btn");
+  const reflexStatus = document.getElementById("p2-reflex-status");
+  let reflexState = "idle"; // idle | wait | go
+  let reflexTimer = null;
+  let reflexStart = 0;
+  let bestReflex = 0;
+  try { bestReflex = Number(localStorage.getItem("yeto-p2-reflex") || 0) || 0; } catch { /* ignore */ }
+  if (bestReflex && reflexStatus) reflexStatus.textContent = `Best: ${bestReflex}ms · Retry`;
+
+  reflexBtn?.addEventListener("click", (e) => {
+    if (reflexState === "idle") {
+      reflexState = "wait";
+      reflexBtn.classList.add("is-wait");
+      reflexBtn.classList.remove("is-go");
+      if (reflexStatus) reflexStatus.textContent = "WAIT FOR GREEN...";
+      const delay = 1100 + Math.random() * 1900;
+      reflexTimer = setTimeout(() => {
+        reflexState = "go";
+        reflexStart = performance.now();
+        reflexBtn.classList.remove("is-wait");
+        reflexBtn.classList.add("is-go");
+        if (reflexStatus) reflexStatus.textContent = "CLICK NOW! ⚡";
+        if (typeof playHudBlip === "function") playHudBlip(1120, 0.06, "sine");
+      }, delay);
+    } else if (reflexState === "wait") {
+      clearTimeout(reflexTimer);
+      reflexState = "idle";
+      reflexBtn.classList.remove("is-wait", "is-go");
+      if (reflexStatus) reflexStatus.textContent = "Too early! Tap again";
+    } else if (reflexState === "go") {
+      const ms = Math.max(1, Math.round(performance.now() - reflexStart));
+      reflexState = "idle";
+      reflexBtn.classList.remove("is-wait", "is-go");
+      if (!bestReflex || ms < bestReflex) {
+        bestReflex = ms;
+        try { localStorage.setItem("yeto-p2-reflex", String(bestReflex)); } catch { /* ignore */ }
+      }
+      const grade = ms < 220 ? "GODLIKE" : ms < 300 ? "PRO" : "NICE";
+      if (reflexStatus) reflexStatus.textContent = `${ms}ms (${grade}) · Best ${bestReflex}ms`;
+      window.spawnYetoXpFloat?.(`⚡ ${ms}ms`, e.clientX, e.clientY);
+      window.logP2Activity?.(`Reflex Test: ${ms}ms (${grade})`);
+    }
+  });
+
+  // #7 Secret Cheat-Code Input
+  const cheatForm = document.getElementById("p2-cheat-form");
+  const cheatInput = document.getElementById("p2-cheat-input");
+  cheatForm?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const code = (cheatInput?.value || "").trim().toUpperCase();
+    if (!code) return;
+    if (cheatInput) cheatInput.value = "";
+    const codes = {
+      "777": () => { window.triggerYetoOverdrive?.(); showHudToast?.("🔑 CHEAT 777: LVL 77 JACKPOT OVERDRIVE!"); },
+      "CEBU": () => { showHudToast?.("🌴 CHEAT CEBU: Mabuhay from Cebu City, PH!"); },
+      "VIP": () => { document.getElementById("hvb-pass-btn")?.click(); },
+      "YETO": () => { window.triggerYetoOverdrive?.(); showHudToast?.("⚡ CHEAT YETO: Dum Spiro Spero — Secret Dev Respect!"); },
+      "MATRIX": () => { document.querySelector('#p2-skin-pills [data-skin="cybergrid"]')?.click(); showHudToast?.("🟩 CHEAT MATRIX: Cyber Grid Skin Activated!"); },
+    };
+    if (codes[code]) {
+      codes[code]();
+      if (typeof playHudBlip === "function") playHudBlip(1080, 0.08, "sine");
+      window.logP2Activity?.(`Unlocked cheat code: ${code}`);
+    } else {
+      if (typeof showHudToast === "function") showHudToast(`🔑 Unknown code "${code}" — try 777, CEBU, VIP, YETO, or MATRIX!`);
+    }
+  });
+
+  // #3 Custom Callsign Color Picker
+  const bigName = document.getElementById("p2-big-name");
+  const colorBtns = Array.from(document.querySelectorAll("#p2-name-colors .p2-ncol"));
+  const applyNameColor = (val) => {
+    if (!bigName) return;
+    if (val === "holo") {
+      bigName.classList.add("is-holo-text");
+      bigName.style.color = "";
+    } else {
+      bigName.classList.remove("is-holo-text");
+      bigName.style.color = val;
+    }
+    colorBtns.forEach((b) => b.classList.toggle("is-active", b.dataset.ncol === val));
+    try { localStorage.setItem("yeto-p2-name-color", val); } catch { /* ignore */ }
+  };
+  try {
+    const savedCol = localStorage.getItem("yeto-p2-name-color");
+    if (savedCol) applyNameColor(savedCol);
+  } catch { /* ignore */ }
+  colorBtns.forEach((b) => b.addEventListener("click", () => {
+    applyNameColor(b.dataset.ncol || "#ffffff");
+    if (typeof playHudBlip === "function") playHudBlip(820, 0.04);
+    window.logP2Activity?.("Customized callsign color");
+  }));
+
+  // #4 Focus / Pomodoro 25:00 Mini-Timer
+  const pomoTimeEl = document.getElementById("p2-pomo-time");
+  const pomoToggle = document.getElementById("p2-pomo-toggle");
+  const pomoReset = document.getElementById("p2-pomo-reset");
+  let pomoSec = 25 * 60;
+  let pomoIv = null;
+  const renderPomo = () => {
+    if (!pomoTimeEl) return;
+    const m = String(Math.floor(pomoSec / 60)).padStart(2, "0");
+    const s = String(pomoSec % 60).padStart(2, "0");
+    pomoTimeEl.textContent = `${m}:${s}`;
+  };
+  pomoToggle?.addEventListener("click", () => {
+    if (pomoIv) {
+      clearInterval(pomoIv);
+      pomoIv = null;
+      pomoToggle.textContent = "▶";
+      pomoToggle.classList.remove("is-on");
+    } else {
+      pomoToggle.textContent = "⏸";
+      pomoToggle.classList.add("is-on");
+      window.logP2Activity?.("Started 25:00 Focus Timer");
+      pomoIv = setInterval(() => {
+        pomoSec = Math.max(0, pomoSec - 1);
+        renderPomo();
+        if (pomoSec <= 0) {
+          clearInterval(pomoIv);
+          pomoIv = null;
+          pomoToggle.textContent = "▶";
+          if (typeof showHudToast === "function") showHudToast(`⏱ FOCUS COMPLETE, ${who()}! Take a breather!`);
+        }
+      }, 1000);
+    }
+  });
+  pomoReset?.addEventListener("click", () => {
+    clearInterval(pomoIv);
+    pomoIv = null;
+    pomoSec = 25 * 60;
+    if (pomoToggle) { pomoToggle.textContent = "▶"; pomoToggle.classList.remove("is-on"); }
+    renderPomo();
+  });
+
+  // #8 Soft Procedural Ambient Soundscape (Rain / Space) via Web Audio API
+  let ambCtx = null;
+  let ambNode = null;
+  let activeAmb = null;
+  const stopAmb = () => {
+    try { ambNode?.stop?.(); ambNode?.disconnect?.(); } catch { /* ignore */ }
+    ambNode = null;
+    activeAmb = null;
+    document.querySelectorAll("#p2-sound-box .p2-mini-ctrl").forEach((b) => b.classList.remove("is-on"));
+  };
+  document.querySelectorAll("#p2-sound-box .p2-mini-ctrl").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const mode = btn.dataset.amb;
+      if (activeAmb === mode) {
+        stopAmb();
+        return;
+      }
+      stopAmb();
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        ambCtx = ambCtx || new AudioCtx();
+        if (ambCtx.state === "suspended") ambCtx.resume();
+        const gain = ambCtx.createGain();
+        gain.gain.value = mode === "rain" ? 0.045 : 0.03;
+        if (mode === "rain") {
+          const buf = ambCtx.createBuffer(1, ambCtx.sampleRate * 2, ambCtx.sampleRate);
+          const data = buf.getChannelData(0);
+          let b0 = 0;
+          for (let i = 0; i < data.length; i++) {
+            b0 = 0.96 * b0 + (Math.random() * 2 - 1) * 0.08;
+            data[i] = b0;
+          }
+          const src = ambCtx.createBufferSource();
+          src.buffer = buf;
+          src.loop = true;
+          const filter = ambCtx.createBiquadFilter();
+          filter.type = "lowpass";
+          filter.frequency.value = 900;
+          src.connect(filter).connect(gain).connect(ambCtx.destination);
+          src.start();
+          ambNode = src;
+        } else {
+          const osc = ambCtx.createOscillator();
+          osc.type = "sine";
+          osc.frequency.value = 82.4;
+          osc.connect(gain).connect(ambCtx.destination);
+          osc.start();
+          ambNode = osc;
+        }
+        activeAmb = mode;
+        btn.classList.add("is-on");
+        window.logP2Activity?.(`Turned on ${mode === "rain" ? "🌧️ Soft Rain" : "🌌 Deep Space"}`);
+      } catch { /* ignore */ }
+    });
+  });
+
+  // #9 My Journey Summary Pill
+  let totalClicks = 0;
+  const journeyEl = document.getElementById("p2-journey-pill");
+  const updateJourney = () => {
+    if (journeyEl) journeyEl.textContent = `🗺️ ${totalClicks} CLICKS · ${pets[petIdx]} BOND ${petBond}`;
+  };
+  deck.addEventListener("click", (e) => {
+    if (!e.target.closest("button")) return;
+    totalClicks++;
+    updateJourney();
+  });
+  updateJourney();
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initPlayer2Plus10);
+} else {
+  initPlayer2Plus10();
+}
+
+
+/* ==========================================================================
+   10 SPEED & 60FPS RUNTIME OPTIMIZATIONS
+   ========================================================================== */
+function initSpeed10Pack() {
+  if (window._yetoSpeed10Bound) return;
+  window._yetoSpeed10Bound = true;
+
+  // Speed #4: Enforce lazy loading + async decoding on all non-hero images
+  document.querySelectorAll("img").forEach((img) => {
+    if (!img.closest("#home")) {
+      if (!img.hasAttribute("loading")) img.setAttribute("loading", "lazy");
+    }
+    if (!img.hasAttribute("decoding")) img.setAttribute("decoding", "async");
+  });
+
+  // Speed #6: Debounce Personal Scratchpad localStorage writes (300ms)
+  const notesInput = document.getElementById("p2-notes-input");
+  if (notesInput && !notesInput.dataset.debounced) {
+    notesInput.dataset.debounced = "1";
+    let saveT = null;
+    notesInput.addEventListener("input", () => {
+      clearTimeout(saveT);
+      saveT = setTimeout(() => {
+        try { localStorage.setItem("yeto-p2-notes", notesInput.value); } catch { /* ignore */ }
+      }, 300);
+    }, { passive: true });
+  }
+
+  // Speed #1: Pause CSS animations when browser tab is hidden (zero background CPU)
+  document.addEventListener("visibilitychange", () => {
+    document.documentElement.classList.toggle("is-tab-hidden", document.hidden);
+  });
+
+  // Speed #10: Cap concurrent floating +XP DOM nodes (max 6) to prevent rapid-click DOM buildup
+  const origFloat = window.spawnYetoXpFloat;
+  if (typeof origFloat === "function") {
+    window.spawnYetoXpFloat = (text, x, y) => {
+      const existing = document.querySelectorAll(".xp-float-pop");
+      if (existing.length >= 6) existing[0].remove();
+      origFloat(text, x, y);
+    };
+  }
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initSpeed10Pack);
+} else {
+  initSpeed10Pack();
+}
+
+
+/* ==========================================================================
+   PACK-32: 8 NEW AVATARS + 8 NEW CHEAT CODES + 8 INTERACTIVE MINI-TOOLS
+   ========================================================================== */
+function initPack32Expansion() {
+  if (window._yetoPack32Bound) return;
+  window._yetoPack32Bound = true;
+
+  // 8 Bonus Unlockable Player 2 Avatars (total 14)
+  const extraAvatars = ["⚡", "🚀", "🎨", "🧠", "🦊", "👑", "🐉", "🛸", "🎯", "💎", "🎸", "🕹️", "🌊", "🔥"];
+  const avBtn = document.getElementById("p2-avatar-btn");
+  const avIcon = document.getElementById("p2-avatar-icon");
+  if (avBtn && avIcon) {
+    avBtn.addEventListener("dblclick", (e) => {
+      e.preventDefault();
+      const pick = extraAvatars[6 + Math.floor(Math.random() * 8)];
+      avIcon.textContent = pick;
+      try { localStorage.setItem("yeto-p2-avatar", pick); } catch { /* ignore */ }
+      window.spawnYetoXpFloat?.(`${pick} RARE!`, e.clientX, e.clientY);
+      if (typeof showHudToast === "function") showHudToast(`✨ RARE AVATAR EQUIPPED: ${pick}!`);
+      window.logP2Activity?.(`Equipped rare avatar ${pick}`);
+    });
+  }
+
+  // 8 Bonus Secret Cheat Codes (AKYAT, HANDY, HOSAKU, ROCK, LEVEL77, COFFEE, NINJA, GOLD)
+  const cheatForm = document.getElementById("p2-cheat-form");
+  const cheatInput = document.getElementById("p2-cheat-input");
+  const extraCodes = {
+    AKYAT: () => showHudToast?.("⛰️ AKYAT GROUP: Climbing higher every build!"),
+    HANDY: () => showHudToast?.("📱 HANDYPLAY: 100+ local Cebu pros on tap!"),
+    HOSAKU: () => showHudToast?.("🌱 HOSAKU: Japanese bio-microbe soil science activated!"),
+    ROCK: () => showHudToast?.("🎸 ROCKMASTER: Loud, bold, built to last!"),
+    LEVEL77: () => { window.triggerYetoOverdrive?.(); showHudToast?.("🏆 LEVEL 77: Legend status acknowledged!"); },
+    COFFEE: () => showHudToast?.("☕ CEBU COFFEE: Fresh brew poured for Player 02!"),
+    NINJA: () => { document.getElementById("p2-compact-btn")?.click(); showHudToast?.("🥷 NINJA MODE: Stealth Zen Cockpit toggled!"); },
+    GOLD: () => { document.querySelector('#p2-skin-pills [data-skin="gold"]')?.click(); showHudToast?.("👑 STEALTH GOLD: VIP Cockpit Skin equipped!"); },
+  };
+  cheatForm?.addEventListener("submit", () => {
+    const code = (cheatInput?.value || "").trim().toUpperCase();
+    if (extraCodes[code]) {
+      setTimeout(() => {
+        extraCodes[code]();
+        if (typeof playHudBlip === "function") playHudBlip(1160, 0.08, "sine");
+        window.logP2Activity?.(`Bonus code activated: ${code}`);
+      }, 20);
+    }
+  }, true);
+
+  // 8-Tool Player 2 Interactive Mini-Belt
+  const quotes = [
+    "Design is how it works — and how it makes you feel.",
+    "Small details compound into unforgettable brands.",
+    "Dum Spiro Spero — While I breathe, I hope.",
+    "Ship fast, polish hard, delight every visitor.",
+    "Good code is invisible; great UX is unforgettable.",
+  ];
+  let tapCount = 0;
+  try { tapCount = Number(localStorage.getItem("yeto-p2-taps") || 0) || 0; } catch { /* ignore */ }
+  const tapEl = document.getElementById("p2-tap-cnt");
+  if (tapEl) tapEl.textContent = String(tapCount);
+
+  document.querySelectorAll("#p2-minibelt .p2-tool-pill").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      const tool = btn.dataset.p2tool;
+      if (tool === "d20") {
+        const roll = 1 + Math.floor(Math.random() * 20);
+        const tag = roll === 20 ? "NAT 20 CRIT! 🏆" : roll === 1 ? "NAT 1 OOF!" : `Rolled ${roll}`;
+        window.spawnYetoXpFloat?.(`🎲 ${roll}`, e.clientX, e.clientY);
+        showHudToast?.(`🎲 d20 Roll: ${tag}`);
+        if (roll === 20) window.triggerYetoOverdrive?.();
+        window.logP2Activity?.(`Rolled d20 → ${roll}`);
+      } else if (tool === "coin") {
+        const side = Math.random() < 0.5 ? "HEADS 🪙" : "TAILS 🪙";
+        window.spawnYetoXpFloat?.(side, e.clientX, e.clientY);
+        showHudToast?.(`🪙 Coin Flip: ${side}`);
+        window.logP2Activity?.(`Flipped coin → ${side}`);
+      } else if (tool === "accent") {
+        const dots = Array.from(document.querySelectorAll(".hvb-vibe-dots .vibe-dot"));
+        if (dots.length) dots[Math.floor(Math.random() * dots.length)].click();
+        window.logP2Activity?.("Randomized HUD Vibe color");
+      } else if (tool === "quote") {
+        const q = quotes[Math.floor(Math.random() * quotes.length)];
+        showHudToast?.(`💬 "${q}"`);
+        window.logP2Activity?.("Pulled a fresh builder quote");
+      } else if (tool === "lucky") {
+        const nums = Array.from({ length: 3 }, () => 1 + Math.floor(Math.random() * 77)).join(" · ");
+        window.spawnYetoXpFloat?.(`🎯 ${nums}`, e.clientX, e.clientY);
+        showHudToast?.(`🎯 Your Lucky Numbers: ${nums}`);
+        window.logP2Activity?.(`Lucky numbers: ${nums}`);
+      } else if (tool === "spark") {
+        window.triggerYetoOverdrive?.();
+        window.spawnYetoXpFloat?.("✨ SPARK!", e.clientX, e.clientY);
+        window.logP2Activity?.("Fired a neon spark burst ✨");
+      } else if (tool === "tap") {
+        tapCount++;
+        if (tapEl) tapEl.textContent = String(tapCount);
+        try { localStorage.setItem("yeto-p2-taps", String(tapCount)); } catch { /* ignore */ }
+        window.spawnYetoXpFloat?.(`+${tapCount}`, e.clientX, e.clientY);
+        if (typeof playHudBlip === "function") playHudBlip(640 + (tapCount % 12) * 45, 0.03, "sine");
+      } else if (tool === "chord") {
+        [523.25, 659.25, 783.99, 987.77].forEach((f, i) => {
+          setTimeout(() => { if (typeof playHudBlip === "function") playHudBlip(f, 0.14, "sine"); }, i * 45);
+        });
+        window.spawnYetoXpFloat?.("🎵 Cmaj7", e.clientX, e.clientY);
+        window.logP2Activity?.("Played crystal Cmaj7 synth chord");
+      }
+    });
+  });
+
+  // Smart Image Fallback Guard (prevents broken-icon flash)
+  document.querySelectorAll("img").forEach((img) => {
+    img.addEventListener("error", () => { img.style.opacity = "0.2"; }, { once: true });
+  });
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initPack32Expansion);
+} else {
+  initPack32Expansion();
+}
+
+
+/* ==========================================================================
+   77-MEDAL RPG TROPHY SYSTEM (0 / 77)
+   ========================================================================== */
+function init77MedalsSystem() {
+  const strip = document.getElementById("p2-medals-strip");
+  if (!strip || strip.dataset.medals77Bound === "1") return;
+  strip.dataset.medals77Bound = "1";
+  strip.classList.add("is-rpg-77");
+
+  const icons = ["🔥","🥚","🎨","🌱","⚡","✦","🧭","✍","🕹️","🔎","💎","👑","🛡️","⚔️","🚀","🎯","🌟","🔮","🏆","🎖️","🛸","🐉","🦊","🦉","🌊","🎸","🧠","🎲","🪙","✨","📡","🏅"];
+  const tiers = [
+    { max: 12, cls: "tier-bronze",   name: "BRONZE" },
+    { max: 24, cls: "tier-silver",   name: "SILVER" },
+    { max: 38, cls: "tier-gold",     name: "GOLD" },
+    { max: 52, cls: "tier-platinum", name: "PLATINUM" },
+    { max: 64, cls: "tier-diamond",  name: "DIAMOND" },
+    { max: 76, cls: "tier-obsidian", name: "OBSIDIAN" },
+    { max: 77, cls: "tier-mythic",   name: "MYTHIC 77" },
+  ];
+  const getTier = (n) => tiers.find((t) => n <= t.max) || tiers[tiers.length - 1];
+
+  // Build 77 distinct medal definitions
+  const defs = [];
+  const core = [
+    { id: "m1",  icon: "🔥", tip: "#01 First Spark — Drop any live reaction", check: (s) => s.xpSet.has("react") },
+    { id: "m2",  icon: "🥚", tip: "#02 Egg Seeker — Find 1+ hidden Easter egg", check: (s) => s.eggs >= 1 },
+    { id: "m3",  icon: "🎨", tip: "#03 Art Critic — Inspect Yeto's Work tab", check: (s) => s.xpSet.has("work") || s.visited.has("work") },
+    { id: "m4",  icon: "🌱", tip: "#04 Bio-Scientist — Inoculate Hosaku soil", check: (s) => s.xpSet.has("hosaku") },
+    { id: "m5",  icon: "⚡", tip: "#05 Speed Coder — Complete Terminal typing 'game'", check: (s) => s.xpSet.has("typing") || s.wpm > 0 },
+    { id: "m6",  icon: "✦",  tip: "#06 Strategist — Build a Match-Maker blueprint", check: (s) => s.xpSet.has("match") },
+    { id: "m7",  icon: "🧭", tip: "#07 World Walker — Explore all 4 Portfolio Tabs", check: (s) => s.visited.size >= 4 },
+    { id: "m8",  icon: "✍",  tip: "#08 Wall Signer — Sign the Live Visitor Wall", check: (s) => s.xpSet.has("guestbook") },
+    { id: "m9",  icon: "🕹️", tip: "#09 Arcade Ace — Score 77+ in Secret Arcade", check: (s) => s.arcade >= 77 },
+    { id: "m10", icon: "🔎", tip: "#10 Relic Hunter — Discover 10+ Easter eggs", check: (s) => s.eggs >= 10 },
+    { id: "m11", icon: "💎", tip: "#11 Vault Master — Discover 25+ Easter eggs", check: (s) => s.eggs >= 25 },
+    { id: "m12", icon: "🛡️", tip: "#12 Core Vanguard — Earn 3+ core XP achievements", check: (s) => s.xpSet.size >= 3 },
+  ];
+  core.forEach((c) => defs.push(c));
+
+  // #13–#37: 25 Leveling Milestones (LVL 03 .. LVL 75)
+  for (let i = 1; i <= 25; i++) {
+    const reqLvl = i * 3;
+    const num = defs.length + 1;
+    defs.push({
+      id: `m${num}`,
+      icon: icons[num % icons.length],
+      tip: `#${String(num).padStart(2, "0")} Rank Climber — Reach Player 2 LVL ${reqLvl}`,
+      check: (s) => s.lvl >= reqLvl,
+    });
+  }
+
+  // #38–#57: 20 Easter Egg Milestones
+  [2, 4, 6, 8, 12, 15, 18, 20, 28, 32, 36, 40, 45, 50, 60, 70, 77, 85, 95, 100].forEach((reqEggs) => {
+    const num = defs.length + 1;
+    defs.push({
+      id: `m${num}`,
+      icon: reqEggs >= 77 ? "🥚" : icons[(num + 3) % icons.length],
+      tip: `#${String(num).padStart(2, "0")} Egg Hunter — Discover ${reqEggs} Easter eggs`,
+      check: (s) => s.eggs >= reqEggs,
+    });
+  });
+
+  // #58–#67: 10 Companion & Cockpit Mastery Medals
+  const mastery = [
+    { icon: "🦊", tip: "#58 Pet Pal — Raise Companion Bond to Lv.2", check: (s) => s.petBond >= 2 },
+    { icon: "🐉", tip: "#59 Pet Guardian — Raise Companion Bond to Lv.5", check: (s) => s.petBond >= 5 },
+    { icon: "🦉", tip: "#60 Pet Legend — Raise Companion Bond to Lv.10", check: (s) => s.petBond >= 10 },
+    { icon: "🎨", tip: "#61 Stylist — Equip a custom Cockpit Skin", check: (s) => Boolean(s.skin && s.skin !== "obsidian") },
+    { icon: "💬", tip: "#62 Storyteller — Set a custom Player 2 Bio", check: (s) => Boolean(s.bio) },
+    { icon: "🗳️", tip: "#63 Voice Heard — Vote in Yeto's Quick Poll", check: (s) => Boolean(s.poll) },
+    { icon: "📝", tip: "#64 Note Taker — Write in your Personal Scratchpad", check: (s) => Boolean(s.notes) },
+    { icon: "🌈", tip: "#65 Neon Callsign — Customize your Callsign Color", check: (s) => Boolean(s.nameColor && s.nameColor !== "#ffffff") },
+    { icon: "🔢", tip: "#66 Tap Rookie — Hit 5+ on the Mini-Belt Counter", check: (s) => s.taps >= 5 },
+    { icon: "🚀", tip: "#67 Tap Turbo — Hit 20+ on the Mini-Belt Counter", check: (s) => s.taps >= 20 },
+  ];
+  mastery.forEach((m) => {
+    const num = defs.length + 1;
+    defs.push({ id: `m${num}`, ...m });
+  });
+
+  // #68–#76: 9 Arcade, Reflex & Speed Medals
+  const arcadeMedals = [
+    { icon: "🕹️", tip: "#68 Arcade Starter — Score 25+ PTS in Arcade 77", check: (s) => s.arcade >= 25 },
+    { icon: "🎯", tip: "#69 Arcade Pro — Score 50+ PTS in Arcade 77", check: (s) => s.arcade >= 50 },
+    { icon: "🌟", tip: "#70 Arcade Master — Score 150+ PTS in Arcade 77", check: (s) => s.arcade >= 150 },
+    { icon: "🔥", tip: "#71 Arcade God — Score 300+ PTS in Arcade 77", check: (s) => s.arcade >= 300 },
+    { icon: "⚡", tip: "#72 Quick Hands — Score under 380ms in Reflex Test", check: (s) => s.reflex > 0 && s.reflex < 380 },
+    { icon: "⚔️", tip: "#73 Lightning Reflex — Score under 260ms in Reflex Test", check: (s) => s.reflex > 0 && s.reflex < 260 },
+    { icon: "⌨️", tip: "#74 Fast Typer — Reach 35+ WPM in Typing Challenge", check: (s) => s.wpm >= 35 },
+    { icon: "🏆", tip: "#75 Full Questline — Complete all 6/6 Core XP", check: (s) => s.xpSet.size >= 6 },
+    { icon: "🌌", tip: "#76 Almost Immortal — Reach Player 2 LVL 70+", check: (s) => s.lvl >= 70 },
+  ];
+  arcadeMedals.forEach((m) => {
+    const num = defs.length + 1;
+    defs.push({ id: `m${num}`, ...m });
+  });
+
+  // #77: THE ULTIMATE CROWN
+  defs.push({
+    id: "m77",
+    icon: "👑",
+    tip: "#77 YETO-OS LVL 77 IMMORTAL — Reach MAX LVL 77!",
+    check: (s) => s.lvl >= 77,
+  });
+
+  // Render all 77 medals cleanly
+  strip.innerHTML = "";
+  const frag = document.createDocumentFragment();
+  defs.forEach((d, idx) => {
+    const num = idx + 1;
+    const t = getTier(num);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `p2-medal ${t.cls}`;
+    btn.dataset.medal = d.id;
+    btn.dataset.tip = `[${t.name}] ${d.tip}`;
+    btn.title = `[${t.name}] ${d.tip}`;
+    btn.innerHTML = `<span>${d.icon}</span><i>${num}</i>`;
+    btn.addEventListener("click", () => {
+      if (typeof playHudBlip === "function") playHudBlip(840, 0.04, "sine");
+      if (typeof showHudToast === "function") {
+        const unlocked = btn.classList.contains("is-unlocked");
+        showHudToast(`${unlocked ? "✅ UNLOCKED" : "🔒 LOCKED"} · ${btn.dataset.tip}`);
+      }
+    });
+    frag.appendChild(btn);
+  });
+  strip.appendChild(frag);
+
+  const sync77Medals = () => {
+    let eggs = 0, wpm = 0, arcade = 0, petBond = 1, taps = 0, reflex = 0;
+    let xpSet = new Set(), visited = new Set();
+    let skin = "", bio = "", poll = "", notes = "", nameColor = "";
+    try {
+      const eArr = JSON.parse(localStorage.getItem("yeto-found-eggs") || "[]");
+      if (Array.isArray(eArr)) eggs = eArr.length;
+      const xArr = JSON.parse(localStorage.getItem("yeto-visitor-xp") || "[]");
+      if (Array.isArray(xArr)) xArr.forEach((x) => xpSet.add(x));
+      const vArr = JSON.parse(sessionStorage.getItem("yeto-visited-views") || "[]");
+      if (Array.isArray(vArr)) vArr.forEach((v) => visited.add(v));
+      wpm = Number(localStorage.getItem("yeto-visitor-wpm") || 0) || 0;
+      arcade = Number(localStorage.getItem("yeto-arcade-best") || 0) || 0;
+      petBond = Number(localStorage.getItem("yeto-p2-pet-bond") || 1) || 1;
+      taps = Number(localStorage.getItem("yeto-p2-taps") || 0) || 0;
+      reflex = Number(localStorage.getItem("yeto-p2-reflex") || 0) || 0;
+      skin = localStorage.getItem("yeto-p2-skin") || "";
+      bio = localStorage.getItem("yeto-p2-bio") || "";
+      poll = localStorage.getItem("yeto-p2-poll") || "";
+      notes = localStorage.getItem("yeto-p2-notes") || "";
+      nameColor = localStorage.getItem("yeto-p2-name-color") || "";
+    } catch { /* ignore */ }
+
+    const badgeTxt = document.getElementById("p2-lvl-badge")?.textContent || "LVL 01";
+    const mLvl = badgeTxt.match(/\d+/);
+    const lvl = mLvl ? Number(mLvl[0]) : 1;
+    const state = { eggs, xpSet, visited, wpm, arcade, petBond, taps, reflex, skin, bio, poll, notes, nameColor, lvl };
+
+    let count = 0;
+    const btns = strip.querySelectorAll(".p2-medal");
+    defs.forEach((d, idx) => {
+      const ok = Boolean(d.check(state));
+      if (ok) count++;
+      if (btns[idx]) btns[idx].classList.toggle("is-unlocked", ok);
+    });
+
+    const medalStatEl = document.getElementById("p2-stat-medals");
+    if (medalStatEl) medalStatEl.textContent = `${count} / 77`;
+    const msNext = document.getElementById("p2-ms-next");
+    const msDesc = document.getElementById("p2-ms-desc");
+    if (msNext && msDesc) {
+      const nextLocked = strip.querySelector(".p2-medal:not(.is-unlocked)");
+      msNext.textContent = `MEDALS: ${count}/77`;
+      msDesc.textContent = nextLocked ? nextLocked.dataset.tip : "👑 ALL 77/77 MEDALS UNLOCKED — IMMORTAL LEGEND!";
+    }
+  };
+
+  sync77Medals();
+  setInterval(() => {
+    if (!document.hidden) sync77Medals();
+  }, 1800);
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", init77MedalsSystem);
+} else {
+  init77MedalsSystem();
+}
+
+
+/* ==========================================================================
+   MAGIC 8-BALL ORACLE MINI-GAME
+   ========================================================================== */
+function initMagic8BallGame() {
+  const dlg = document.getElementById("magic8-dialog");
+  const ball = document.getElementById("magic8-ball");
+  const ansEl = document.getElementById("magic8-answer");
+  const form = document.getElementById("magic8-form");
+  const input = document.getElementById("magic8-input");
+  const closeBtn = document.getElementById("magic8-close-btn");
+  if (!dlg || dlg.dataset.magic8Bound === "1") return;
+  dlg.dataset.magic8Bound = "1";
+
+  const answers = [
+    "YES! 100%",
+    "WITHOUT A DOUBT",
+    "SIGNS SAY YES",
+    "LVL 77 ENERGY!",
+    "MOST LIKELY",
+    "BET ON IT!",
+    "OUTLOOK GREAT",
+    "ASK AGAIN SOON",
+    "CONCENTRATE...",
+    "HAZY... TRY AGAIN",
+    "NOT RIGHT NOW",
+    "DOUBTFUL",
+    "HIRE YETO NOW!",
+    "DESTINY SAYS YES",
+    "PURE MAGIC ✨",
+  ];
+
+  let shaking = false;
+  const shakeBall = (customQ) => {
+    if (shaking) return;
+    shaking = true;
+    const q = (typeof customQ === "string" ? customQ : input?.value || "").trim();
+    ball?.classList.remove("is-shaking");
+    void ball?.offsetWidth;
+    ball?.classList.add("is-shaking");
+    [420, 560, 740, 980].forEach((f, i) => setTimeout(() => { if (typeof playHudBlip === "function") playHudBlip(f, 0.05, "sine"); }, i * 80));
+
+    setTimeout(() => {
+      let pick = answers[Math.floor(Math.random() * answers.length)];
+      if (/yeto|hire|work|collab|project/i.test(q)) {
+        const hypeAns = ["YES! 100%", "HIRE YETO NOW!", "WITHOUT A DOUBT", "LVL 77 ENERGY!"];
+        pick = hypeAns[Math.floor(Math.random() * hypeAns.length)];
+      }
+      if (ansEl) ansEl.textContent = pick;
+      ball?.classList.remove("is-shaking");
+      window.addP2BonusXp?.(8);
+      window.logP2Activity?.(`Magic 8-Ball: "${pick}"`);
+      if (typeof showHudToast === "function") showHudToast(`🎱 MAGIC 8-BALL SAYS: ${pick} (+8 XP)`);
+      shaking = false;
+    }, 560);
+  };
+
+  window.openMagic8Ball = () => {
+    if (!dlg.open) dlg.showModal();
+    if (input) setTimeout(() => input.focus(), 60);
+  };
+
+  closeBtn?.addEventListener("click", () => dlg.close());
+  dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+  ball?.addEventListener("click", () => shakeBall());
+  ball?.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); shakeBall(); } });
+  form?.addEventListener("submit", (e) => { e.preventDefault(); shakeBall(); });
+
+  document.querySelectorAll("#magic8-presets [data-q]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (input) input.value = btn.dataset.q || "";
+      shakeBall(btn.dataset.q);
+    });
+  });
+
+  // Wire the 1-click launcher card in 🎮 PLAY
+  document.querySelector('#p2-game-launcher [data-launch="magic8"]')?.addEventListener("click", () => {
+    window.openMagic8Ball();
+  });
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initMagic8BallGame);
+} else {
+  initMagic8BallGame();
+}
+
+
+/* ==========================================================================
+   PACK-20 PLAYER 2 ADDITIONS (MINI-GAMES, DRUM PAD, BUFF, EXPORT, SHORTCUTS)
+   ========================================================================== */
+function initPlayer2Pack20() {
+  const deck = document.getElementById("hero-visitor-banner");
+  if (!deck || deck.dataset.p2Pack20Bound === "1") return;
+  deck.dataset.p2Pack20Bound = "1";
+
+  const who = () => {
+    try { return (localStorage.getItem("yeto-visitor-name") || "VISITOR").toUpperCase(); } catch { return "VISITOR"; }
+  };
+
+  // #12 2x XP Power-Up Buff (60s)
+  let xpMult = 1;
+  const origAddXp = window.addP2BonusXp;
+  if (typeof origAddXp === "function") {
+    window.addP2BonusXp = (pts) => origAddXp(pts * xpMult);
+  }
+  const buffBtn = document.getElementById("p2-buff-btn");
+  buffBtn?.addEventListener("click", (e) => {
+    if (xpMult > 1) {
+      showHudToast?.("⚡ 2× XP BUFF is already active!");
+      return;
+    }
+    xpMult = 2;
+    buffBtn.textContent = "⚡ 2× ACTIVE!";
+    buffBtn.classList.add("is-on");
+    window.spawnYetoXpFloat?.("⚡ 2× XP!", e.clientX, e.clientY);
+    showHudToast?.(`⚡ 2× XP BUFF ACTIVATED FOR 60s, ${who()}!`);
+    window.logP2Activity?.("Activated 60s 2× XP Buff ⚡");
+    setTimeout(() => {
+      xpMult = 1;
+      buffBtn.textContent = "⚡ 2× XP";
+      buffBtn.classList.remove("is-on");
+    }, 60000);
+  });
+
+  // #6 Player 2 Custom Emblem Prefix
+  const emblems = ["🛡️", "⚡", "👑", "🔥", "💎", "🚀", "🌟", "🦊"];
+  const embBtn = document.getElementById("p2-emblem-btn");
+  let embIdx = 0;
+  try { embIdx = Number(localStorage.getItem("yeto-p2-emblem") || 0) % emblems.length; } catch { /* ignore */ }
+  if (embBtn) embBtn.textContent = emblems[embIdx];
+  embBtn?.addEventListener("click", (e) => {
+    embIdx = (embIdx + 1) % emblems.length;
+    embBtn.textContent = emblems[embIdx];
+    try { localStorage.setItem("yeto-p2-emblem", String(embIdx)); } catch { /* ignore */ }
+    window.spawnYetoXpFloat?.(emblems[embIdx], e.clientX, e.clientY);
+    if (typeof playHudBlip === "function") playHudBlip(880, 0.04, "sine");
+    window.logP2Activity?.(`Equipped ${emblems[embIdx]} callsign emblem`);
+  });
+
+  // #14 Quick Compliment / Hype Boost
+  const boosts = [
+    "You've got elite taste in interactive web design!",
+    "Main character energy detected — keep climbing to LVL 77!",
+    "Yeto built this playground for curious minds like yours!",
+    "10/10 explorer — your VIP Pass is looking legendary!",
+  ];
+  document.getElementById("p2-boost-btn")?.addEventListener("click", (e) => {
+    const msg = boosts[Math.floor(Math.random() * boosts.length)];
+    window.spawnYetoXpFloat?.("💖 +5 XP", e.clientX, e.clientY);
+    window.addP2BonusXp?.(5);
+    showHudToast?.(`💖 Hey ${who()}: ${msg}`);
+    window.logP2Activity?.("Claimed a Player 2 Hype Boost 💖");
+  });
+
+  // #1–#4 New Instant Mini-Games (RPS, Math Blitz, Color Rush, Vibe Oracle)
+  document.querySelectorAll("#p2-game-launcher [data-p2extra]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      const mode = btn.dataset.p2extra;
+      if (mode === "rps") {
+        const pick = (window.prompt("✊ RPS ARENA — Type ROCK, PAPER, or SCISSORS:", "ROCK") || "").trim().toUpperCase();
+        if (!["ROCK", "PAPER", "SCISSORS"].includes(pick)) return;
+        const ai = ["ROCK", "PAPER", "SCISSORS"][Math.floor(Math.random() * 3)];
+        const win = (pick === "ROCK" && ai === "SCISSORS") || (pick === "PAPER" && ai === "ROCK") || (pick === "SCISSORS" && ai === "PAPER");
+        const draw = pick === ai;
+        if (win) { window.addP2BonusXp?.(12); window.triggerYetoOverdrive?.(); }
+        const res = draw ? `DRAW (${pick} vs ${ai})` : win ? `YOU WIN! +12 XP (${pick} beats ${ai})` : `YETO-OS WINS (${ai} beats ${pick})`;
+        showHudToast?.(`✊ RPS: ${res}`);
+        window.logP2Activity?.(`RPS Arena: ${res}`);
+      } else if (mode === "math") {
+        const a = 7 + Math.floor(Math.random() * 25);
+        const b = 6 + Math.floor(Math.random() * 25);
+        const ans = window.prompt(`🧮 SPEED MATH BLITZ: What is ${a} + ${b}?`);
+        if (ans === null) return;
+        if (Number(ans.trim()) === a + b) {
+          window.addP2BonusXp?.(12);
+          window.spawnYetoXpFloat?.("+12 XP! 🧮", e.clientX, e.clientY);
+          showHudToast?.(`🧮 CORRECT! ${a} + ${b} = ${a + b} (+12 XP)`);
+          window.logP2Activity?.(`Solved Math Blitz (${a}+${b}) +12 XP`);
+        } else {
+          showHudToast?.(`🧮 Close! ${a} + ${b} = ${a + b} — try again!`);
+        }
+      } else if (mode === "color") {
+        const cols = ["RED", "BLUE", "GREEN", "GOLD"];
+        const target = cols[Math.floor(Math.random() * cols.length)];
+        const guess = (window.prompt(`🎯 COLOR RUSH: Pick Yeto's hidden aura color (RED, BLUE, GREEN, GOLD):`, "BLUE") || "").trim().toUpperCase();
+        if (!guess) return;
+        if (guess === target) {
+          window.addP2BonusXp?.(15);
+          window.triggerYetoOverdrive?.();
+          showHudToast?.(`🎯 SPOT ON! Aura was ${target} (+15 XP!)`);
+          window.logP2Activity?.(`Matched Color Rush (${target}) +15 XP`);
+        } else {
+          window.addP2BonusXp?.(4);
+          showHudToast?.(`🎯 It was ${target}! (+4 XP for playing)`);
+        }
+      } else if (mode === "horoscope") {
+        const vibes = [
+          "Bold moves pay off today — launch that idea!",
+          "Lucky energy around #77 — trust your creative instinct!",
+          "A great collaboration is closer than you think.",
+          "Your focus is razor-sharp — ship something legendary!",
+        ];
+        const v = vibes[Math.floor(Math.random() * vibes.length)];
+        window.addP2BonusXp?.(6);
+        showHudToast?.(`🔮 ${who()}'S DAILY VIBE: ${v}`);
+        window.logP2Activity?.("Checked Daily Builder Vibe 🔮");
+      }
+    });
+  });
+
+  // #5 4-Pad Web Audio Synth Drum Kit
+  let drumCtx = null;
+  document.querySelectorAll("#p2-drumpad .p2-drum-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        drumCtx = drumCtx || new AC();
+        if (drumCtx.state === "suspended") drumCtx.resume();
+        const now = drumCtx.currentTime;
+        const type = btn.dataset.drum;
+        const g = drumCtx.createGain();
+        g.connect(drumCtx.destination);
+
+        if (type === "kick" || type === "bass") {
+          const osc = drumCtx.createOscillator();
+          osc.type = type === "kick" ? "sine" : "triangle";
+          osc.frequency.setValueAtTime(type === "kick" ? 150 : 95, now);
+          osc.frequency.exponentialRampToValueAtTime(38, now + (type === "kick" ? 0.14 : 0.28));
+          g.gain.setValueAtTime(0.28, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + (type === "kick" ? 0.16 : 0.3));
+          osc.connect(g);
+          osc.start(now);
+          osc.stop(now + 0.32);
+        } else {
+          const dur = type === "snare" ? 0.14 : 0.05;
+          const buf = drumCtx.createBuffer(1, Math.floor(drumCtx.sampleRate * dur), drumCtx.sampleRate);
+          const d = buf.getChannelData(0);
+          for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (d.length * 0.35));
+          const src = drumCtx.createBufferSource();
+          src.buffer = buf;
+          const flt = drumCtx.createBiquadFilter();
+          flt.type = "highpass";
+          flt.frequency.value = type === "snare" ? 1100 : 5200;
+          g.gain.setValueAtTime(type === "snare" ? 0.22 : 0.14, now);
+          src.connect(flt).connect(g);
+          src.start(now);
+        }
+      } catch { /* ignore */ }
+    });
+  });
+
+  // #7 Glow Intensity Toggle & #8 Font Style Toggle
+  const glows = ["med", "max", "low"];
+  let gIdx = 0;
+  const glowBtn = document.getElementById("p2-glow-btn");
+  glowBtn?.addEventListener("click", () => {
+    gIdx = (gIdx + 1) % glows.length;
+    deck.dataset.p2Glow = glows[gIdx];
+    glowBtn.textContent = `✨ Glow: ${glows[gIdx].toUpperCase()}`;
+  });
+
+  const fonts = ["tech", "mono", "clean"];
+  let fIdx = 0;
+  const fontBtn = document.getElementById("p2-font-btn");
+  fontBtn?.addEventListener("click", () => {
+    fIdx = (fIdx + 1) % fonts.length;
+    deck.dataset.p2Font = fonts[fIdx];
+    fontBtn.textContent = `Aa Font: ${fonts[fIdx].toUpperCase()}`;
+  });
+
+  // #9 Export Player 2 Stats (.txt)
+  document.getElementById("p2-export-btn")?.addEventListener("click", () => {
+    const lvl = document.getElementById("p2-lvl-badge")?.textContent || "LVL 01/77";
+    const medals = document.getElementById("p2-stat-medals")?.textContent || "0 / 77";
+    const eggs = document.getElementById("p2-stat-eggs")?.textContent || "0 / 100";
+    const best = document.getElementById("p2-stat-best")?.textContent || "0 PTS";
+    const txt = `YETO-OS PLAYER 02 STATS CARD\n============================\nPlayer: ${who()}\nLevel:  ${lvl}\nMedals: ${medals}\nEggs:   ${eggs}\nBest:   ${best}\nSite:   https://yetoaberasturi.com\n`;
+    const blob = new Blob([txt], { type: "text/plain" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `yeto-os-player2-${who().toLowerCase()}.txt`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    window.logP2Activity?.("Exported Player 2 Stats (.txt) ⬇");
+  });
+
+  // #10 Safe Reset Speedrun Button
+  document.getElementById("p2-reset-btn")?.addEventListener("click", () => {
+    if (!window.confirm("Reset your local Player 2 LVL, Bonus XP & Taps for a fresh Speedrun to LVL 77?")) return;
+    ["yeto-p2-bonus-xp", "yeto-p2-taps", "yeto-p2-pet-bond", "yeto-p2-reflex"].forEach((k) => {
+      try { localStorage.removeItem(k); } catch { /* ignore */ }
+    });
+    showHudToast?.("↺ Fresh Speedrun to LVL 77 started! Good luck!");
+    window.logP2Activity?.("Started a fresh Speedrun to LVL 77");
+  });
+
+  // #16 & #17 Keyboard Shortcuts (Alt+1..4 Cockpit Tabs, Alt+8 Magic 8-Ball)
+  window.addEventListener("keydown", (e) => {
+    if (!e.altKey) return;
+    const map = { "1": "hub", "2": "quests", "3": "play", "4": "loadout" };
+    if (map[e.key]) {
+      e.preventDefault();
+      document.querySelector(`#p2-cockpit-tabs [data-cockpit-tab="${map[e.key]}"]`)?.click();
+    } else if (e.key === "8") {
+      e.preventDefault();
+      window.openMagic8Ball?.();
+    }
+  });
+
+  // #19 5 More Secret Cheat Codes (FORTUNE, DRUM, BOOST, PEACE, LEGEND)
+  const cheatForm = document.getElementById("p2-cheat-form");
+  const cheatInput = document.getElementById("p2-cheat-input");
+  const moreCodes = {
+    FORTUNE: () => { window.openMagic8Ball?.(); },
+    DRUM: () => { document.querySelector('#p2-cockpit-tabs [data-cockpit-tab="play"]')?.click(); showHudToast?.("🥁 BEAT PAD READY IN PLAY TAB!"); },
+    BOOST: () => { window.addP2BonusXp?.(25); showHudToast?.("⚡ CHEAT BOOST: +25 BONUS XP!"); },
+    PEACE: () => { showHudToast?.("🕊️ PEACE: Philippians 4:7 — Guard your heart & mind."); },
+    LEGEND: () => { window.addP2BonusXp?.(50); window.triggerYetoOverdrive?.(); showHudToast?.("👑 CHEAT LEGEND: +50 BONUS XP!"); },
+  };
+  cheatForm?.addEventListener("submit", () => {
+    const code = (cheatInput?.value || "").trim().toUpperCase();
+    if (moreCodes[code]) setTimeout(() => moreCodes[code](), 25);
+  }, true);
+
+  // #20 Returning Visitor Loyalty Bonus (+15 XP)
+  try {
+    const visits = Number(localStorage.getItem("yeto-p2-visits") || 1) || 1;
+    if (visits > 1 && !sessionStorage.getItem("yeto-loyalty-given")) {
+      sessionStorage.setItem("yeto-loyalty-given", "1");
+      window.addP2BonusXp?.(15);
+      window.logP2Activity?.(`Welcome back! +15 Loyalty XP (Visit #${visits})`);
+    }
+  } catch { /* ignore */ }
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initPlayer2Pack20);
+} else {
+  initPlayer2Pack20();
+}
+
+
+/* ==========================================================================
+   GRAND-40: 20 MORE PLAYER 2 ADDITIONS + 20 GLOBAL APP FEATURES
+   ========================================================================== */
+function initGrand40Expansion() {
+  if (window._yetoGrand40Bound) return;
+  window._yetoGrand40Bound = true;
+
+  const who = () => {
+    try { return (localStorage.getItem("yeto-visitor-name") || "VISITOR").toUpperCase(); } catch { return "VISITOR"; }
+  };
+
+  // --- 5 NEW PLAYABLE MINI-GAMES (Emoji Slot, High-Low, Twin Dice, Site Dare, 5s CPS) ---
+  let cpsActive = false;
+  let cpsTaps = 0;
+  document.querySelectorAll("#p2-game-launcher [data-p2grand]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      const mode = btn.dataset.p2grand;
+      if (mode === "emojislot") {
+        const syms = ["🍒", "⚡", "💎", "👑", "🔥", "7️⃣"];
+        const r = [0, 1, 2].map(() => syms[Math.floor(Math.random() * syms.length)]);
+        const jackpot = r[0] === r[1] && r[1] === r[2];
+        const pair = r[0] === r[1] || r[1] === r[2] || r[0] === r[2];
+        const pts = jackpot ? 25 : pair ? 10 : 3;
+        window.addP2BonusXp?.(pts);
+        if (jackpot) window.triggerYetoOverdrive?.();
+        window.spawnYetoXpFloat?.(`${r.join("")} +${pts}XP`, e.clientX, e.clientY);
+        showHudToast?.(`🎰 EMOJI SLOT: [ ${r.join(" | ")} ] ${jackpot ? "JACKPOT!" : pair ? "PAIR!" : "SPIN!"} (+${pts} XP)`);
+        window.logP2Activity?.(`Emoji Slot: ${r.join("")} (+${pts} XP)`);
+      } else if (mode === "hilow") {
+        const cur = 2 + Math.floor(Math.random() * 11);
+        const nxt = 1 + Math.floor(Math.random() * 13);
+        const g = (window.prompt(`🃏 HIGH-LOW: Current card is ${cur}. Will the next card (1-13) be HIGH or LOW?`, "HIGH") || "").trim().toUpperCase();
+        if (!g) return;
+        const win = (g.startsWith("H") && nxt >= cur) || (g.startsWith("L") && nxt <= cur);
+        if (win) window.addP2BonusXp?.(12);
+        showHudToast?.(`🃏 Next card was ${nxt} — ${win ? "YOU WIN! +12 XP" : "Nice try!"}`);
+        window.logP2Activity?.(`High-Low: ${cur} → ${nxt} (${win ? "WIN" : "MISS"})`);
+      } else if (mode === "dice") {
+        const d1 = 1 + Math.floor(Math.random() * 6);
+        const d2 = 1 + Math.floor(Math.random() * 6);
+        const dbl = d1 === d2;
+        const pts = dbl ? 18 : 5;
+        window.addP2BonusXp?.(pts);
+        if (dbl) window.triggerYetoOverdrive?.();
+        window.spawnYetoXpFloat?.(`🎲 ${d1}+${d2}`, e.clientX, e.clientY);
+        showHudToast?.(`🎲 TWIN DICE: ${d1} & ${d2} = ${d1 + d2}${dbl ? " · DOUBLES BONUS!" : ""} (+${pts} XP)`);
+        window.logP2Activity?.(`Rolled Twin Dice: ${d1} + ${d2}`);
+      } else if (mode === "dare") {
+        const dares = [
+          "Open 02 WORK and test the Live Brand Color Lab!",
+          "Find 2 hidden Easter eggs in 03 SKILLS!",
+          "Type 'battle' in Command Prompt and beat a Boss!",
+          "Sign the Live Visitor Wall in 04 CONTACT!",
+          "Score 77+ PTS in Arcade 77 on PRO mode!",
+        ];
+        const pick = dares[Math.floor(Math.random() * dares.length)];
+        showHudToast?.(`🧭 SITE DARE FOR ${who()}: ${pick}`);
+        window.logP2Activity?.("Accepted a Site Dare 🧭");
+      } else if (mode === "cps") {
+        if (!cpsActive) {
+          cpsActive = true;
+          cpsTaps = 1;
+          btn.querySelector("span").textContent = "TAP FAST! (1)";
+          setTimeout(() => {
+            cpsActive = false;
+            const cps = (cpsTaps / 5).toFixed(1);
+            const pts = Math.min(25, cpsTaps);
+            window.addP2BonusXp?.(pts);
+            btn.querySelector("span").textContent = `Best: ${cps} CPS`;
+            showHudToast?.(`⚡ 5s SPEED TAP: ${cpsTaps} taps (${cps} CPS) +${pts} XP!`);
+            window.logP2Activity?.(`Speed Tap: ${cps} CPS (${cpsTaps} taps)`);
+          }, 5000);
+        } else {
+          cpsTaps++;
+          btn.querySelector("span").textContent = `TAP FAST! (${cpsTaps})`;
+          if (typeof playHudBlip === "function") playHudBlip(700 + cpsTaps * 20, 0.02, "sine");
+        }
+      }
+    });
+  });
+
+  // --- CRT Scanlines Toggle, Remix Everything, Personal Invite URL, Auto-Save Tab ---
+  const crtBtn = document.getElementById("p2-crt-btn");
+  crtBtn?.addEventListener("click", () => {
+    const on = document.documentElement.classList.toggle("is-crt-mode");
+    crtBtn.classList.toggle("is-on", on);
+    window.logP2Activity?.(on ? "Enabled Retro CRT Scanlines 📺" : "Disabled CRT Scanlines");
+  });
+
+  document.getElementById("p2-remix-btn")?.addEventListener("click", (e) => {
+    const skins = Array.from(document.querySelectorAll("#p2-skin-pills .p2-skin-btn"));
+    const cols = Array.from(document.querySelectorAll("#p2-name-colors .p2-ncol"));
+    if (skins.length) skins[Math.floor(Math.random() * skins.length)].click();
+    if (cols.length) cols[Math.floor(Math.random() * cols.length)].click();
+    document.getElementById("p2-emblem-btn")?.click();
+    window.spawnYetoXpFloat?.("🎲 REMIXED!", e.clientX, e.clientY);
+    showHudToast?.("🎲 COCKPIT REMIXED! Fresh Skin + Color + Emblem!");
+  });
+
+  document.getElementById("p2-shareurl-btn")?.addEventListener("click", () => {
+    const refUrl = `${window.location.origin}${window.location.pathname}?ref=${encodeURIComponent(who())}`;
+    navigator.clipboard?.writeText(refUrl).catch(() => {});
+    showHudToast?.(`🔗 Personal invite link copied: ?ref=${who()}`);
+    window.logP2Activity?.("Copied personal invite link 🔗");
+  });
+
+  // Auto-save active Cockpit Tab
+  document.querySelectorAll("#p2-cockpit-tabs .p2-ctab").forEach((t) => {
+    t.addEventListener("click", () => {
+      try { localStorage.setItem("yeto-p2-last-tab", t.dataset.cockpitTab || "hub"); } catch { /* ignore */ }
+    });
+  });
+
+  // 5 Bonus Secret Cheat Codes (VAPOR, FROST, CRT, JACKPOT, CEBU77)
+  const cheatForm = document.getElementById("p2-cheat-form");
+  const cheatInput = document.getElementById("p2-cheat-input");
+  const grandCodes = {
+    VAPOR: () => document.querySelector('#p2-skin-pills [data-skin="vapor"]')?.click(),
+    FROST: () => document.querySelector('#p2-skin-pills [data-skin="frost"]')?.click(),
+    CRT: () => document.getElementById("p2-crt-btn")?.click(),
+    JACKPOT: () => { window.addP2BonusXp?.(77); window.triggerYetoOverdrive?.(); showHudToast?.("🎰 CHEAT JACKPOT: +77 BONUS XP!"); },
+    CEBU77: () => { window.addP2BonusXp?.(40); showHudToast?.("🌴 CEBU77: Queen City of the South Bonus (+40 XP)!"); },
+  };
+  cheatForm?.addEventListener("submit", () => {
+    const code = (cheatInput?.value || "").trim().toUpperCase();
+    if (grandCodes[code]) setTimeout(() => grandCodes[code](), 30);
+  }, true);
+
+  // --- 20 GLOBAL APP FEATURES (ACROSS ALL 5 SCREENS) ---
+
+  // Global #21: Floating Quick-Dock Actions
+  document.querySelectorAll("#global-quick-dock .gqd-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const act = btn.dataset.gqd;
+      if (act === "8ball") window.openMagic8Ball?.();
+      else if (act === "vault") window.showYetoEggVault?.();
+      else if (act === "cmd") document.getElementById("cmd-trigger")?.click();
+      else if (act === "contrast") {
+        const on = document.documentElement.classList.toggle("is-high-contrast");
+        showHudToast?.(on ? "◐ High-Contrast Mode ON" : "◐ High-Contrast Mode OFF");
+      } else if (act === "print") window.print();
+    });
+  });
+
+  // Global #22: Online/Offline Network Detector
+  window.addEventListener("offline", () => showHudToast?.("📡 You're offline — Local YETO-OS games still work!"));
+  window.addEventListener("online", () => showHudToast?.("⚡ Back online — Live feeds & counters reconnected!"));
+
+  // Global #23: Top Cyber Flash Bar on Screen Navigation
+  const navFlash = document.getElementById("global-nav-flash");
+  document.querySelectorAll("a[data-nav], button[data-p2-tab]").forEach((el) => {
+    el.addEventListener("click", () => {
+      if (!navFlash) return;
+      navFlash.classList.add("is-active");
+      setTimeout(() => navFlash.classList.remove("is-active"), 320);
+    });
+  });
+
+  // Global #24 & #29: Keys 1-5 for Instant Screen Switching + Alt+H High Contrast
+  window.addEventListener("keydown", (e) => {
+    const tag = (e.target?.tagName || "").toLowerCase();
+    if (tag === "input" || tag === "textarea" || e.target?.isContentEditable) return;
+    if (e.altKey && e.key.toLowerCase() === "h") {
+      e.preventDefault();
+      const on = document.documentElement.classList.toggle("is-high-contrast");
+      showHudToast?.(on ? "◐ High-Contrast Mode ON" : "◐ High-Contrast Mode OFF");
+      return;
+    }
+    if (!e.ctrlKey && !e.metaKey && !e.altKey) {
+      const views = { "1": "home", "2": "work", "3": "services", "4": "about", "5": "contact" };
+      if (views[e.key]) document.querySelector(`a[data-nav="${views[e.key]}"]`)?.click();
+    }
+  });
+
+  // Global #25: ?ref= Referral Welcome Detector
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const ref = (params.get("ref") || "").trim().slice(0, 24);
+    if (ref) {
+      setTimeout(() => showHudToast?.(`✦ Invited by ${ref.toUpperCase()} — Welcome to YETO-OS!`), 1400);
+    }
+  } catch { /* ignore */ }
+
+  // Global #26: Double-Click Header Brand Logo Celebration
+  document.querySelector(".brand-mark")?.addEventListener("dblclick", (e) => {
+    e.preventDefault();
+    window.triggerYetoOverdrive?.();
+    showHudToast?.("⚡ YETO ABERASTURI · AKYAT GROUP — Thanks for visiting!");
+  });
+
+  // Global #27: Dynamic Tab Title When Away
+  const origTitle = document.title;
+  document.addEventListener("visibilitychange", () => {
+    document.title = document.hidden ? `👋 Come back, ${who()} · YETO-OS` : origTitle;
+  });
+
+  // Global #28: Auto-Copy Email & Phone on Click
+  document.querySelectorAll('a[href^="mailto:"], a[href^="tel:"]').forEach((link) => {
+    link.addEventListener("click", () => {
+      const val = link.getAttribute("href").replace(/^(mailto:|tel:)/, "");
+      navigator.clipboard?.writeText(val).catch(() => {});
+      showHudToast?.(`📋 Copied ${val} to clipboard!`);
+    });
+  });
+
+  // Global #37: Save-Data / Slow Network Auto-Turbo
+  try {
+    if (navigator.connection?.saveData) {
+      document.documentElement.classList.add("is-turbo-mode");
+    }
+  } catch { /* ignore */ }
+
+  // Global #39: Styled Developer Console Welcome Banner
+  try {
+    console.log(
+      "%c YETO-OS // LVL 77 %c Built with craft in Cebu City, PH — https://yetoaberasturi.com ",
+      "background:#0ea5e9;color:#040814;font-weight:900;padding:4px 8px;border-radius:4px 0 0 4px;",
+      "background:#0f172a;color:#e2e8f0;padding:4px 8px;border-radius:0 4px 4px 0;"
+    );
+  } catch { /* ignore */ }
+
+  // Global #40: Cross-Tab State Sync (keeps callsign & skin synced if user opens 2 tabs)
+  window.addEventListener("storage", (e) => {
+    if (e.key === "yeto-p2-skin" && e.newValue) {
+      const deck = document.getElementById("hero-visitor-banner");
+      if (deck) deck.dataset.p2Skin = e.newValue;
+    }
+  });
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initGrand40Expansion);
+} else {
+  initGrand40Expansion();
+}
+
+
+/* ==========================================================================
+   GLOBAL-30 APP FEATURES (DEEP LINKS, A11Y, FULLSCREEN, DRAFTS, ECO & MORE)
+   ========================================================================== */
+function initGlobal30Features() {
+  if (window._yetoGlobal30Bound) return;
+  window._yetoGlobal30Bound = true;
+  const bootStart = performance.now();
+
+  // Global #15: Reliable Clipboard Fallback Helper
+  window.copyYetoText = (text) => {
+    if (navigator.clipboard?.writeText) return navigator.clipboard.writeText(text).catch(() => {});
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch { /* ignore */ }
+    ta.remove();
+  };
+
+  // Global #1, #2, #3, #4: Extended Quick-Dock Actions (Top, Focus Dim, A+, Fullscreen)
+  const fontScales = [100, 108, 114];
+  let fsIdx = 0;
+  try {
+    const savedFs = Number(localStorage.getItem("yeto-font-scale") || 100);
+    const idx = fontScales.indexOf(savedFs);
+    if (idx >= 0) {
+      fsIdx = idx;
+      if (savedFs !== 100) document.documentElement.style.fontSize = `${savedFs}%`;
+    }
+  } catch { /* ignore */ }
+
+  const cycleFont = () => {
+    fsIdx = (fsIdx + 1) % fontScales.length;
+    const val = fontScales[fsIdx];
+    document.documentElement.style.fontSize = val === 100 ? "" : `${val}%`;
+    try { localStorage.setItem("yeto-font-scale", String(val)); } catch { /* ignore */ }
+    showHudToast?.(`Aa Global Text Size: ${val}%`);
+  };
+
+  const toggleFullscreen = () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.().catch(() => {});
+      showHudToast?.("⛶ Fullscreen Game-OS Mode ON");
+    } else {
+      document.exitFullscreen?.().catch(() => {});
+      showHudToast?.("⛶ Exited Fullscreen Mode");
+    }
+  };
+
+  const toggleFocusDim = () => {
+    const on = document.documentElement.classList.toggle("is-focus-dim");
+    showHudToast?.(on ? "🌙 Focus Dim Mode ON" : "🌙 Focus Dim Mode OFF");
+  };
+
+  document.querySelectorAll("#global-quick-dock .gqd-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const act = btn.dataset.gqd;
+      if (act === "top") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        document.querySelector(".os-view.is-active")?.scrollTo?.({ top: 0, behavior: "smooth" });
+      } else if (act === "focus") toggleFocusDim();
+      else if (act === "font") cycleFont();
+      else if (act === "full") toggleFullscreen();
+    });
+  });
+
+  // Global #5, #14, #30: Global Shortcuts (? Cheat Sheet, Alt+F Fullscreen, Alt+D Dim, Alt+S Share Tab)
+  window.addEventListener("keydown", (e) => {
+    const tag = (e.target?.tagName || "").toLowerCase();
+    if (tag === "input" || tag === "textarea" || e.target?.isContentEditable) return;
+    if (e.key === "?") {
+      showHudToast?.("⌨️ HOTKEYS: 1–5 Tabs · ⌘K Palette · Alt+1–4 Cockpit · Alt+8 8-Ball · Alt+F Full · Alt+D Dim · Alt+H Contrast · Alt+S Share");
+    } else if (e.altKey && e.key.toLowerCase() === "f") {
+      e.preventDefault();
+      toggleFullscreen();
+    } else if (e.altKey && e.key.toLowerCase() === "d") {
+      e.preventDefault();
+      toggleFocusDim();
+    } else if (e.altKey && e.key.toLowerCase() === "s") {
+      e.preventDefault();
+      const activeId = document.querySelector(".os-view.is-active")?.id || "home";
+      const url = `${window.location.origin}${window.location.pathname}#${activeId}`;
+      window.copyYetoText(url);
+      showHudToast?.(`🔗 Copied direct tab link: #${activeId}`);
+    }
+  });
+
+  // Global #6 & #7: Deep-Link Hash Activation + Browser Back/Forward Sync
+  const validViews = new Set(["home", "work", "services", "about", "contact"]);
+  const syncFromHash = () => {
+    const h = (window.location.hash || "").replace("#", "").toLowerCase();
+    if (validViews.has(h)) {
+      document.querySelector(`a[data-nav="${h}"]`)?.click();
+    }
+  };
+  if (window.location.hash) setTimeout(syncFromHash, 180);
+  window.addEventListener("hashchange", syncFromHash);
+
+  // Global #9: External Link Security Hardening
+  document.querySelectorAll('a[target="_blank"]').forEach((a) => {
+    const rel = (a.getAttribute("rel") || "").toLowerCase();
+    if (!rel.includes("noopener")) a.setAttribute("rel", `${rel} noopener noreferrer`.trim());
+  });
+
+  // Global #11: Gentle Idle Welcome-Back Spark (90s)
+  let idleTimer = null;
+  let wasIdle = false;
+  const resetIdle = () => {
+    if (wasIdle) {
+      wasIdle = false;
+      showHudToast?.("👋 Welcome back to YETO-OS!");
+    }
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => { wasIdle = true; }, 90000);
+  };
+  ["pointerdown", "keydown"].forEach((ev) => window.addEventListener(ev, resetIdle, { passive: true }));
+  resetIdle();
+
+  // Global #12: Battery-Aware Eco Mode (< 20% unplug -> Turbo)
+  try {
+    navigator.getBattery?.().then((bat) => {
+      if (bat && !bat.charging && bat.level <= 0.2) {
+        document.documentElement.classList.add("is-turbo-mode");
+      }
+    }).catch(() => {});
+  } catch { /* ignore */ }
+
+  // Global #16: Smooth Lazy-Image Reveal
+  document.querySelectorAll('img[loading="lazy"]').forEach((img) => {
+    img.setAttribute("data-img-fade", "1");
+    if (img.complete) img.classList.add("is-loaded");
+    else img.addEventListener("load", () => img.classList.add("is-loaded"), { once: true });
+  });
+
+  // Global #17: Contact Form Unsaved-Draft Auto-Save
+  const contactForm = document.querySelector("#contact form");
+  if (contactForm) {
+    const fields = contactForm.querySelectorAll("input[name], textarea[name]");
+    fields.forEach((f) => {
+      const k = `yeto-draft-${f.name}`;
+      try {
+        const saved = localStorage.getItem(k);
+        if (saved && !f.value) f.value = saved;
+      } catch { /* ignore */ }
+      f.addEventListener("input", () => {
+        try { localStorage.setItem(k, f.value); } catch { /* ignore */ }
+      }, { passive: true });
+    });
+    contactForm.addEventListener("submit", () => {
+      fields.forEach((f) => { try { localStorage.removeItem(`yeto-draft-${f.name}`); } catch { /* ignore */ } });
+    });
+  }
+
+  // Global #18: Auto-Sync Copyright Year
+  const yr = String(new Date().getFullYear());
+  document.querySelectorAll(".js-year").forEach((el) => { el.textContent = yr; });
+
+  // Global #21: Header Scroll-Shadow Elevation
+  const header = document.querySelector(".site-header");
+  if (header) {
+    window.addEventListener("scroll", () => {
+      header.classList.toggle("is-scrolled", window.scrollY > 12);
+    }, { passive: true });
+  }
+
+  // Global #22: Dynamic Mobile Browser Theme-Color Meta Sync
+  const themeColors = { blue: "#070b18", emerald: "#061a16", crimson: "#1a0810", gold: "#17130a" };
+  const syncMetaTheme = () => {
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (!meta) return;
+    const t = document.documentElement.getAttribute("data-theme") || "blue";
+    meta.setAttribute("content", themeColors[t] || "#070b18");
+  };
+  new MutationObserver(syncMetaTheme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  syncMetaTheme();
+
+  // Global #28 & #29: Boot Telemetry & Graceful Error Guard
+  window._yetoBootMs = Math.round(performance.now() - bootStart);
+  window.addEventListener("error", () => { /* graceful non-blocking guard */ });
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initGlobal30Features);
+} else {
+  initGlobal30Features();
 }
