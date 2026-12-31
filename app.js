@@ -622,7 +622,7 @@ function initGameOsRouter() {
     requestAnimationFrame(() => {
       window.dispatchEvent(new Event("resize"));
       const activeTitle = document.querySelector(`.os-view[data-view="${target}"] .section-title`);
-      if (activeTitle && typeof window.decodeYetoTitle === "function") {
+      if (activeTitle && !activeTitle.hasAttribute("data-no-decode") && typeof window.decodeYetoTitle === "function") {
         window.decodeYetoTitle(activeTitle);
       }
     });
@@ -943,10 +943,18 @@ function renderServices() {
         rctx.arc(cx, cy - 10, r, 0, Math.PI * 2);
         rctx.fill();
       }
-      requestAnimationFrame(drawPlasma);
+      requestAnimationFrame(drawPlasmaGated);
     };
 
-    requestAnimationFrame(drawPlasma);
+    // Speed Fix #1: yield off-tab instead of 60fps spin
+    const drawPlasmaGated = (ts) => {
+      if (document.hidden || document.documentElement.getAttribute("data-active-view") !== "services") {
+        setTimeout(() => requestAnimationFrame(drawPlasmaGated), 500);
+        return;
+      }
+      drawPlasma(ts);
+    };
+    requestAnimationFrame(drawPlasmaGated);
   }
 
   // GPU-only GSAP 3D Fan / CoverFlow Revolver positioning
@@ -4640,11 +4648,18 @@ function initAboutLoadoutFeatures() {
       if (radarProofEl) radarProofEl.textContent = "Hover any radar vertex to inspect live proof.";
     });
 
-    const drawRadar = () => {
-      if (document.documentElement.getAttribute("data-active-view") !== "about") {
+    let lastRadarTs = 0;
+    let cachedAccent = "#5C8DFF";
+    const drawRadar = (ts = 0) => {
+      if (document.hidden || document.documentElement.getAttribute("data-active-view") !== "about") {
+        setTimeout(() => requestAnimationFrame(drawRadar), 500);
+        return;
+      }
+      if (ts - lastRadarTs < 33) {
         requestAnimationFrame(drawRadar);
         return;
       }
+      lastRadarTs = ts;
       const rect = radarCanvas.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       const W = Math.max(240, rect.width || 300);
@@ -4652,6 +4667,7 @@ function initAboutLoadoutFeatures() {
       if (radarCanvas.width !== Math.floor(W * dpr) || radarCanvas.height !== Math.floor(H * dpr)) {
         radarCanvas.width = Math.floor(W * dpr);
         radarCanvas.height = Math.floor(H * dpr);
+        cachedAccent = getComputedStyle(document.documentElement).getPropertyValue("--blue-bright").trim() || "#5C8DFF";
       }
       rctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       rctx.clearRect(0, 0, W, H);
@@ -4664,7 +4680,7 @@ function initAboutLoadoutFeatures() {
       const cx = W / 2;
       const cy = H / 2 + 6;
       const maxR = Math.min(W, H) * 0.34;
-      const accent = getComputedStyle(document.documentElement).getPropertyValue("--blue-bright").trim() || "#5C8DFF";
+      const accent = cachedAccent;
 
       // Concentric pentagon rings
       [0.33, 0.66, 1].forEach((scale) => {
@@ -4817,11 +4833,17 @@ function initAboutLoadoutFeatures() {
   if (eegCanvas) {
     const ectx = eegCanvas.getContext("2d");
     let eegT = 0;
-    const drawEeg = () => {
-      if (document.documentElement.getAttribute("data-active-view") !== "about") {
+    let lastEegTs = 0;
+    const drawEeg = (ts = 0) => {
+      if (document.hidden || document.documentElement.getAttribute("data-active-view") !== "about") {
+        setTimeout(() => requestAnimationFrame(drawEeg), 500);
+        return;
+      }
+      if (ts - lastEegTs < 33) {
         requestAnimationFrame(drawEeg);
         return;
       }
+      lastEegTs = ts;
       const rect = eegCanvas.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       const W = Math.max(180, rect.width || 260);
@@ -7714,11 +7736,17 @@ function initContactForm() {
       return { x: cx + x, y: cy + y, z };
     };
 
-    const drawGlobe = () => {
-      if (document.documentElement.getAttribute("data-active-view") !== "contact") {
+    let lastGlobeTs = 0;
+    const drawGlobe = (ts = 0) => {
+      if (document.hidden || document.documentElement.getAttribute("data-active-view") !== "contact") {
+        setTimeout(() => requestAnimationFrame(drawGlobe), 500);
+        return;
+      }
+      if (ts - lastGlobeTs < 33) {
         requestAnimationFrame(drawGlobe);
         return;
       }
+      lastGlobeTs = ts;
       const rect = globeCanvas.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       const W = Math.max(260, rect.width || 440);
@@ -10475,7 +10503,7 @@ function initGameplay10Pack() {
       if (rank) rank.textContent = "★ LVL 77 LEGEND ★";
     }
   };
-  setInterval(checkPrestige, 2500);
+  setInterval(() => { if (!document.hidden) checkPrestige(); }, 6000);
 }
 
 
@@ -10731,7 +10759,8 @@ function initPlayer2CockpitV3() {
     }
   };
   syncCockpitTelemetry();
-  setInterval(syncCockpitTelemetry, 1500);
+  deck.addEventListener("click", () => setTimeout(syncCockpitTelemetry, 60), { passive: true });
+  setInterval(() => { if (!document.hidden) syncCockpitTelemetry(); }, 6000);
 
   // Track live action streak on the 4th Bento Stat Card
   let localStreak = 1;
@@ -11434,9 +11463,10 @@ function init77MedalsSystem() {
   };
 
   sync77Medals();
+  document.addEventListener("click", () => setTimeout(sync77Medals, 120), { passive: true });
   setInterval(() => {
     if (!document.hidden) sync77Medals();
-  }, 1800);
+  }, 6000);
 }
 
 if (document.readyState === "loading") {
@@ -12213,4 +12243,116 @@ if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", initGlobal30Features);
 } else {
   initGlobal30Features();
+}
+
+
+/* ==========================================================================
+   MOTIONSITES-INSPIRED INTERACTIVE CONTROLS (SEGMENTED CAPSULE, EDGE RAIL,
+   POINTER RIM SPOTLIGHT & PROGRESSIVE HOVER MICRO-HUD)
+   ========================================================================== */
+function initMotionSitesShowcase() {
+  if (window._yetoMotionSitesBound) return;
+  window._yetoMotionSitesBound = true;
+
+  // 1. Sliding Active Capsule inside Segmented Filter Bar
+  const track = document.querySelector(".ms-seg-track");
+  const indicator = document.getElementById("ms-seg-indicator");
+  const pills = track ? Array.from(track.querySelectorAll(".filter-pill")) : [];
+
+  const moveIndicator = (targetBtn) => {
+    if (!track || !indicator || !targetBtn) return;
+    const tr = track.getBoundingClientRect();
+    const br = targetBtn.getBoundingClientRect();
+    if (!br.width) return;
+    indicator.style.width = `${Math.round(br.width)}px`;
+    indicator.style.transform = `translate3d(${Math.round(br.left - tr.left - 4)}px, 0, 0)`;
+  };
+
+  pills.forEach((p) => {
+    p.addEventListener("click", () => {
+      requestAnimationFrame(() => moveIndicator(p));
+    });
+  });
+
+  // Position indicator once Work tab is visible or window resizes
+  const syncActivePill = () => {
+    const active = track?.querySelector(".filter-pill.is-active") || pills[0];
+    if (active) moveIndicator(active);
+  };
+  setTimeout(syncActivePill, 150);
+  window.addEventListener("resize", syncActivePill, { passive: true });
+  document.querySelectorAll('a[data-nav="work"], button[data-p2-tab="work"]').forEach((el) => {
+    el.addEventListener("click", () => setTimeout(syncActivePill, 120));
+  });
+
+  // 2. Edge-Faded Horizontal Category Rail + Chevron Scroller
+  const rail = document.getElementById("ms-cat-rail");
+  const railNext = document.getElementById("ms-rail-next");
+  railNext?.addEventListener("click", () => {
+    if (!rail) return;
+    const atEnd = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 8;
+    rail.scrollTo({ left: atEnd ? 0 : rail.scrollLeft + 180, behavior: "smooth" });
+    if (typeof playHudBlip === "function") playHudBlip(760, 0.035, "sine");
+  });
+
+  // Clicking a quick brand chip opens its spec modal or focuses the matching card
+  document.querySelectorAll("#ms-cat-rail [data-ms-jump]").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      const id = chip.dataset.msJump;
+      const specBtn = document.querySelector(`[data-project-id="${id}"]`);
+      if (specBtn) {
+        specBtn.click();
+      } else {
+        const card = document.querySelector(`.facecard[data-id*="${id}"], .facecard[data-project*="${id}"]`);
+        if (card) {
+          card.scrollIntoView({ behavior: "smooth", block: "center" });
+          card.click();
+        }
+      }
+      if (typeof playHudBlip === "function") playHudBlip(840, 0.04, "sine");
+    });
+  });
+
+  // 3. Pointer-Tracking Obsidian Spotlight + Progressive Hover Micro-HUD on Facecards
+  const attachCardPolish = () => {
+    const isFinePointer = window.matchMedia?.("(pointer: fine)")?.matches;
+    document.querySelectorAll("#facecard-grid .facecard").forEach((card) => {
+      if (card.dataset.msPolished === "1") return;
+      card.dataset.msPolished = "1";
+
+      // Add Progressive Hover Micro-HUD badge if not already present
+      if (!card.querySelector(".ms-card-hud")) {
+        const hud = document.createElement("span");
+        hud.className = "ms-card-hud";
+        hud.textContent = "INSPECT ↗";
+        card.appendChild(hud);
+      }
+
+      if (isFinePointer) {
+        let rafPending = false;
+        card.addEventListener("pointermove", (e) => {
+          if (rafPending) return;
+          rafPending = true;
+          requestAnimationFrame(() => {
+            const r = card.getBoundingClientRect();
+            card.style.setProperty("--ms-x", `${Math.round(e.clientX - r.left)}px`);
+            card.style.setProperty("--ms-y", `${Math.round(e.clientY - r.top)}px`);
+            rafPending = false;
+          });
+        }, { passive: true });
+      }
+    });
+  };
+
+  attachCardPolish();
+  const grid = document.getElementById("facecard-grid");
+  if (grid) {
+    new MutationObserver(attachCardPolish).observe(grid, { childList: true });
+  }
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initMotionSitesShowcase);
+} else {
+  initMotionSitesShowcase();
 }

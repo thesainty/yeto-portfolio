@@ -16081,3 +16081,543 @@ img[data-img-fade].is-loaded {
 .btn-hud:active {
   transform: scale(0.97);
 }
+
+
+/* ==========================================================================
+   MOTIONSITES-INSPIRED ANIMATED COMPONENTS (BLOOM HEADLINE, SEGMENTED RAIL,
+   OBSIDIAN HOVER MICRO-HUD & LUMINOUS PILL FINISH)
+   ========================================================================== */
+
+/* 1. Dual-Layer Shimmer + Synced Ambient Bloom Headline */
+.ms-hero-title {
+  letter-spacing: -0.025em;
+}
+
+.ms-slant {
+  font-style: italic;
+  font-weight: 800;
+  color: #e2e8f0;
+  padding-right: 0.06em;
+}
+
+.ms-bloom-word {
+  position: relative;
+  display: inline-block;
+  isolation: isolate;
+  background: linear-gradient(
+    110deg,
+    #fde68a 0%,
+    #f8fafc 26%,
+    #93c5fd 52%,
+    #c4b5fd 76%,
+    #fde68a 100%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: msBloomDrift 8.5s ease-in-out infinite;
+}
+
+.ms-bloom-word::before {
+  content: attr(data-bloom);
+  position: absolute;
+  inset: 0;
+  background: inherit;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: blur(16px);
+  opacity: 0.65;
+  z-index: -1;
+  pointer-events: none;
+  user-select: none;
+  transform: translateZ(0);
+}
+
+@keyframes msBloomDrift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+/* 2. Segmented Pill Switcher + Edge-Faded Horizontal Category Rail */
+.ms-control-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+.ms-seg-track {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(9, 9, 11, 0.88);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.ms-seg-indicator {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  height: calc(100% - 8px);
+  border-radius: 999px;
+  background: #1e1e24;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), width 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.ms-seg-track .filter-pill {
+  position: relative;
+  z-index: 1;
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 6px 13px;
+  border-radius: 999px;
+  color: #a1a1aa;
+  transition: color 0.18s ease;
+}
+
+.ms-seg-track .filter-pill.is-active,
+.ms-seg-track .filter-pill:hover {
+  color: #ffffff;
+}
+
+.ms-rail-shell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 220px;
+  max-width: 520px;
+}
+
+.ms-cat-rail {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 3px 40px 3px 2px;
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 84%, transparent 100%);
+  mask-image: linear-gradient(90deg, #000 0%, #000 84%, transparent 100%);
+  scroll-behavior: smooth;
+}
+
+.ms-cat-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.ms-rail-chip {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(17, 17, 20, 0.9);
+  color: #d4d4d8;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease, transform 0.16s ease;
+}
+
+.ms-rail-chip:hover {
+  border-color: rgba(147, 197, 253, 0.45);
+  background: rgba(30, 30, 38, 0.95);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.ms-rail-chip.is-gallery-chip {
+  border-color: rgba(248, 250, 252, 0.25);
+  background: linear-gradient(135deg, #f4f6ff, #e6ebff);
+  color: #09090b;
+  font-weight: 800;
+}
+
+.ms-rail-chip.is-gallery-chip:hover {
+  background: linear-gradient(135deg, #ffffff, #dbe4ff);
+  color: #09090b;
+}
+
+.ms-rail-next {
+  position: absolute;
+  right: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(14, 14, 18, 0.94);
+  color: #e4e4e7;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+  transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+}
+
+.ms-rail-next:hover {
+  transform: scale(1.06);
+  border-color: rgba(147, 197, 253, 0.6);
+  background: #1e1e26;
+  color: #ffffff;
+}
+
+/* 3. Obsidian Showcase Card Rim Spotlight & Progressive Hover Micro-HUD */
+.facecard-grid .facecard,
+.app-feature-card {
+  position: relative;
+  border-color: rgba(255, 255, 255, 0.09);
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease, box-shadow 0.24s ease;
+}
+
+.facecard-grid .facecard::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(280px circle at var(--ms-x, 50%) var(--ms-y, 50%), rgba(147, 197, 253, 0.14), transparent 60%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+
+.facecard-grid .facecard:hover {
+  transform: translateY(-4px);
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.55);
+}
+
+.facecard-grid .facecard:hover::after {
+  opacity: 1;
+}
+
+/* Progressive Hover Micro-HUD Badge on Facecards (clear of bookmark star) */
+.ms-card-hud {
+  position: absolute;
+  top: 10px;
+  right: 44px;
+  z-index: 4;
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(9, 9, 11, 0.78);
+  color: #f4f4f5;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  opacity: 0;
+  transform: translateY(-3px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  pointer-events: none;
+}
+
+.facecard-grid .facecard:hover .ms-card-hud,
+.facecard-grid .facecard:focus-within .ms-card-hud {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (max-width: 720px) {
+  .ms-control-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 9px;
+  }
+
+  .ms-rail-shell {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .ms-card-hud {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ms-bloom-word,
+  .ms-bloom-word::before {
+    animation: none !important;
+  }
+
+  .ms-seg-indicator,
+  .facecard-grid .facecard,
+  .ms-card-hud {
+    transition: none !important;
+  }
+}
+
+
+/* ==========================================================================
+   DEEP SPEED RESCUE PACK (5 CORE 60FPS FIXES)
+   ========================================================================== */
+
+/* Speed Rescue #2: Eliminate 60fps GPU framebuffer re-blurring across all cards & bars */
+.site-header,
+.p2-deck,
+.hud-panel,
+.dos-terminal,
+.global-quick-dock,
+.cebu-radar-popover,
+.ms-card-hud,
+.app-feature-card,
+.facecard,
+dialog {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.site-header {
+  background: rgba(7, 11, 22, 0.96) !important;
+}
+
+/* Speed Rescue #4: Freeze ALL animations & heavy ambient blur on inactive screens */
+.os-view:not(.is-active),
+.os-view:not(.is-active) * {
+  animation: none !important;
+  transition: none !important;
+}
+
+.hero-ambient-blue,
+.hero-ambient-red,
+.contact-orbital-bg {
+  filter: none !important;
+  animation: none !important;
+  opacity: 0.35;
+}
+
+/* Speed Rescue #5: Disable expensive drop-shadow/blur repaint on hover-heavy grids */
+.p2-deck.is-cockpit-v3 .p2-avatar-btn.is-conic-ring,
+.p2-deck.is-cockpit-v3 .hud-stat.is-bento-card {
+  will-change: auto;
+}
+
+
+/* ==========================================================================
+   MOBILE-FIRST PRECISION REDESIGN (<= 768px — ZERO OVERLAP, COMPACT, ALIGNED)
+   ========================================================================== */
+
+@media (max-width: 768px) {
+  /* 1. Top Header: Clean 3-Part Layout (Brand | Visitor Capsule | Menu) — Zero Overlap */
+  .verse-ribbon.is-inline {
+    display: none !important;
+  }
+
+  .header-inner {
+    gap: 8px !important;
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+  }
+
+  .header-left-group {
+    gap: 0 !important;
+    min-width: 0;
+  }
+
+  .header-actions {
+    gap: 6px !important;
+    flex-shrink: 0;
+  }
+
+  .header-visitor-capsule {
+    max-width: 155px;
+    padding: 3px 8px !important;
+    font-size: 0.64rem !important;
+  }
+
+  /* 2. Bottom Chrome: Single Sleek Bottom Nav Dock (Hide Redundant Utility Bar on Mobile) */
+  .global-quick-dock {
+    display: none !important;
+  }
+
+  .mobile-bottom-nav,
+  .os-dock,
+  .mobile-dock {
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px)) !important;
+    z-index: 920 !important;
+  }
+
+  /* Dock Floating AI Assistant Orb cleanly above Bottom Nav, never covering cards */
+  .yeto-ai-fab,
+  #yeto-ai-fab {
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+    right: 12px !important;
+    width: 40px !important;
+    height: 40px !important;
+    opacity: 0.92;
+  }
+
+  /* Give EVERY screen generous bottom breathing room above the fixed nav */
+  .os-view,
+  .hero,
+  .work-section,
+  .services-section,
+  .about-section,
+  .contact-section {
+    padding-bottom: 108px !important;
+  }
+
+  /* 3. Home Player 2 Cockpit: Crisp Compact Vertical Rhythm */
+  .p2-deck.is-cockpit-v3 {
+    padding: 11px !important;
+    gap: 9px !important;
+    border-radius: 16px !important;
+  }
+
+  .p2-telemetry-bar {
+    gap: 6px !important;
+    padding-bottom: 7px !important;
+  }
+
+  .p2-identity-card.is-holo-v3 {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    padding: 10px !important;
+  }
+
+  /* Row 1: Compact Avatar + Name neatly aligned side-by-side via CSS grid */
+  .p2-identity-card.is-holo-v3 {
+    display: grid !important;
+    grid-template-columns: 50px minmax(0, 1fr) !important;
+    column-gap: 10px !important;
+    row-gap: 8px !important;
+    align-items: start !important;
+  }
+
+  .p2-identity-card.is-holo-v3 .p2-avatar-btn {
+    width: 50px !important;
+    height: 50px !important;
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .p2-identity-card.is-holo-v3 .p2-id-main {
+    display: contents !important;
+  }
+
+  .p2-identity-card.is-holo-v3 .p2-name-row {
+    grid-column: 2;
+    grid-row: 1;
+    gap: 5px !important;
+    align-items: center !important;
+  }
+
+  .p2-identity-card.is-holo-v3 .p2-bio-row {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    gap: 6px !important;
+    flex-wrap: nowrap !important;
+  }
+
+  .p2-identity-card.is-holo-v3 .p2-lvl-wrap {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    gap: 5px !important;
+  }
+
+  .p2-big-name {
+    font-size: 1.15rem !important;
+  }
+
+  .p2-class-pill,
+  .p2-pet-pill,
+  .p2-mood-pill,
+  .hvb-role-tag {
+    font-size: 0.56rem !important;
+    padding: 2px 6px !important;
+  }
+
+  /* 4. Bento 5-Card Stat Grid: 2x2 + Full-Width 5th Trophy Card (No Orphan!) */
+  .p2-bento-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+
+  .p2-bento-stats .hud-stat.is-bento-card {
+    padding: 8px 10px !important;
+  }
+
+  .p2-bento-stats .hud-stat.is-bento-card:last-child {
+    grid-column: 1 / -1 !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 8px 12px !important;
+  }
+
+  /* Activity Header: Stack cleanly so Boost/Wave/Celebrate Me never collide */
+  .p2-act-head {
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+  }
+
+  .p2-act-actions {
+    width: 100%;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+
+  /* 5. Work / Java IDE / Skills / About / Contact Mobile Polish */
+  .flow-node {
+    white-space: nowrap !important;
+    padding: 4px 7px !important;
+    font-size: 0.62rem !important;
+  }
+
+  .vl-head {
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+  }
+
+  .vl-head-badges {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    flex-wrap: nowrap !important;
+  }
+
+  .vl-badge {
+    white-space: nowrap !important;
+    padding: 3px 8px !important;
+    font-size: 0.58rem !important;
+  }
+
+  .gb-feed {
+    max-height: 290px !important;
+  }
+
+  .vl-quick-links {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 7px !important;
+  }
+
+  .vl-quick-links .btn-hud {
+    font-size: 0.66rem !important;
+    padding: 8px 6px !important;
+    text-align: center;
+    justify-content: center;
+  }
+
+  /* Keep HUD Toasts cleanly above bottom nav on mobile */
+  .hud-toast {
+    bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+    max-width: calc(100vw - 24px) !important;
+  }
+}

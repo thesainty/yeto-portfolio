@@ -118,7 +118,7 @@
   />
   <meta name="color-scheme" content="dark" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <link rel="stylesheet" href="styles.css?v=20261229-global30" />
+  <link rel="stylesheet" href="styles.css?v=20261230-mobpro" />
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -887,7 +887,10 @@
               <span>01 // MISSION ARCHIVE</span>
               <span class="eyebrow-bar" aria-hidden="true"></span>
             </div>
-            <h2 class="section-title" id="work-title">Featured Builds &amp; Brands</h2>
+            <h2 class="section-title ms-hero-title" id="work-title" data-no-decode="1">
+              Featured <em class="ms-slant">Builds</em> &amp;
+              <span class="ms-bloom-word" data-bloom="Brands">Brands</span>
+            </h2>
           </div>
           <p class="section-lead">
             Live coded applications paired with compact logo facecards for my active brand &amp; digital campaign roster.
@@ -1020,11 +1023,28 @@
               <h3 class="roster-title">Active Brand Roster <span class="mono-muted">(Logo Facecards)</span></h3>
             </div>
 
-            <div class="filter-bar" role="tablist" aria-label="Filter brand facecards">
-              <button class="filter-pill is-active" type="button" role="tab" aria-selected="true" data-filter="all">All (6)</button>
-              <button class="filter-pill" type="button" role="tab" aria-selected="false" data-filter="branding">Brand Systems</button>
-              <button class="filter-pill" type="button" role="tab" aria-selected="false" data-filter="digital">Digital Campaigns</button>
-              <button class="filter-pill is-gallery-btn" type="button" id="open-gallery-btn">◈ Gallery Mode</button>
+            <div class="ms-control-bar" aria-label="Filter and explore brand facecards">
+              <div class="filter-bar ms-seg-track" role="tablist" aria-label="Filter brand facecards">
+                <span class="ms-seg-indicator" id="ms-seg-indicator" aria-hidden="true"></span>
+                <button class="filter-pill is-active" type="button" role="tab" aria-selected="true" data-filter="all">All (6)</button>
+                <button class="filter-pill" type="button" role="tab" aria-selected="false" data-filter="branding">Brand Systems</button>
+                <button class="filter-pill" type="button" role="tab" aria-selected="false" data-filter="digital">Digital Campaigns</button>
+              </div>
+              <div class="ms-rail-shell">
+                <div class="ms-cat-rail" id="ms-cat-rail" aria-label="Quick brand & specialty spotlight">
+                  <button type="button" class="ms-rail-chip" data-ms-jump="handyplay-app">HandyPlay App</button>
+                  <button type="button" class="ms-rail-chip" data-ms-jump="hesreal">HESREAL</button>
+                  <button type="button" class="ms-rail-chip" data-ms-jump="aplus">A-Plus Towing</button>
+                  <button type="button" class="ms-rail-chip" data-ms-jump="rockmaster">Rockmaster</button>
+                  <button type="button" class="ms-rail-chip" data-ms-jump="spacedepot">SpaceDepot</button>
+                  <button type="button" class="ms-rail-chip" data-ms-jump="hosaku">Hosaku Bio</button>
+                  <button type="button" class="ms-rail-chip" data-ms-jump="pumpngo">Pump n Go</button>
+                  <button type="button" class="ms-rail-chip is-gallery-chip" id="open-gallery-btn">◈ Gallery Mode</button>
+                </div>
+                <button type="button" class="ms-rail-next" id="ms-rail-next" aria-label="Scroll category rail right" title="Scroll tags">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
+              </div>
             </div>
           </div>
 
@@ -2653,7 +2673,7 @@
   <!-- Global Screen Transition Bar -->
   <div class="global-nav-flash" id="global-nav-flash" aria-hidden="true"></div>
 
-  <script src="app.js?v=20261229-global30" defer></script>
+  <script src="app.js?v=20261230-mobpro" defer></script>
   <noscript>
     <section style="max-width:760px;margin:2rem auto;padding:1.5rem;font-family:sans-serif;color:#e2e8f0;background:#0b1020;border-radius:12px;">
       <h1>Jacinto "Yeto" Aberasturi Jr. — Creative Director, Graphic Designer &amp; Web/App Developer (Cebu City, Philippines)</h1>
